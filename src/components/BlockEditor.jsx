@@ -22,28 +22,51 @@ export default function BlockEditor({ onSqlChange }) {
             <block type="sql_select"></block>
             <block type="sql_from"></block>
             <block type="sql_where"></block>
+            <block type="sql_group_by"></block>
+            <block type="sql_having"></block>
+            <block type="sql_order_by"></block>
+            <block type="sql_join"></block>
+            <block type="sql_limit"></block>
+            <sep></sep>
+            <block type="sql_distinct"></block>
+            <block type="sql_column_name"></block>
+            <block type="sql_column_star"></block>
+            <block type="sql_table_name"></block>
+            <block type="sql_null_check"></block>
+            <block type="sql_ops"></block>
+            <block type="sql_like"></block>
+            <block type="sql_in"></block>
+            <block type="sql_alias"></block>
+            <block type="sql_sort_dir"></block>
+            <block type="sql_offset"></block>
+            <block type="sql_value"></block>
+            <sep></sep>
+            <block type="sql_condition"></block>
+            <block type="sql_bool_op"></block>
+            <block type="sql_agg_func"></block>
+            <block type="sql_on"></block>
           </xml>
         `,
         toolboxPosition: 'end',
         theme: Blockly.Theme.defineTheme('sqleazy_theme', {
           base: Blockly.Themes.Classic,
           componentStyles: {
-            workspaceBackgroundColour: '#f8fafc', 
-            toolboxBackgroundColour: '#ffffff',   
-            toolboxForegroundColour: '#334155',   
-            flyoutBackgroundColour: '#ffffff',    
-            flyoutForegroundColour: '#334155',    
-            scrollbarColour: '#cbd5e1',           
-            insertionMarkerColour: '#4f46e5',     
+            workspaceBackgroundColour: '#020617',
+            toolboxBackgroundColour: '#0f172a',
+            toolboxForegroundColour: '#e2e8f0',
+            flyoutBackgroundColour: '#0b1220',
+            flyoutForegroundColour: '#e2e8f0',
+            scrollbarColour: '#334155',
+            insertionMarkerColour: '#a5b4fc',
           },
           fontStyle: {
-            family: 'Inter, ui-sans-serif, system-ui, sans-serif',
+            family: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace',
             weight: '600',
             size: 14,
           }
         }),
         trashcan: true,
-        grid: { spacing: 20, length: 3, colour: '#e5e7eb', snap: true },
+        grid: { spacing: 20, length: 0, colour: '#0f172a', snap: true },
         zoom: { controls: true, wheel: true, startScale: 1.0, maxScale: 3, minScale: 0.3 }
       });
 

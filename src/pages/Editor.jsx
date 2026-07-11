@@ -41,11 +41,11 @@ export default function Editor() {
   };
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-slate-50">
+    <div className="flex-1 flex flex-col min-h-0 bg-slate-950 text-slate-100">
       
       {/* Top Section: Workspace */}
       <div className="flex-1 flex min-h-0 relative">
-        <div className="absolute top-4 left-4 z-10 bg-white/90 backdrop-blur px-4 py-2 rounded-lg border border-slate-200 shadow-sm pointer-events-none">
+        <div className="absolute top-4 left-4 z-10 bg-slate-900/80 backdrop-blur px-4 py-2 rounded-lg border border-slate-800 shadow-sm pointer-events-none">
           <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
             Active DB: <span className="text-blue-600">{dbName}</span>
           </span>
@@ -56,10 +56,10 @@ export default function Editor() {
 
       {/* --- SUBTLE RESIZE DRAG HANDLE --- */}
       <div 
-        className="h-1.5 bg-slate-200 hover:bg-indigo-400 cursor-row-resize flex items-center justify-center transition-colors shrink-0 z-10 group"
+        className="h-1.5 bg-slate-800 hover:bg-indigo-500 cursor-row-resize flex items-center justify-center transition-colors shrink-0 z-10 group"
         onMouseDown={handleMouseDown}
       >
-        <div className="w-12 h-0.5 bg-slate-300 group-hover:bg-white rounded-full transition-colors pointer-events-none" />
+        <div className="w-12 h-0.5 bg-slate-600 group-hover:bg-white rounded-full transition-colors pointer-events-none" />
       </div>
 
       {/* Bottom Section */}
@@ -80,12 +80,12 @@ export default function Editor() {
         </div>
 
         {/* Bottom Bar: Results Table */}
-        <div className="flex-1 min-h-0 bg-white p-0 flex flex-col">
-          <div className="bg-slate-50 px-4 py-2 border-b border-slate-200 shrink-0">
+        <div className="flex-1 min-h-0 bg-slate-950 p-0 flex flex-col">
+          <div className="bg-slate-900 px-4 py-2 border-b border-slate-800 shrink-0">
              <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">Query Results</span>
           </div>
-          <div className="flex-1 flex items-center justify-center bg-white overflow-auto p-4">
-            <div className="w-full h-full border-2 border-dashed border-slate-200 rounded-lg flex items-center justify-center text-slate-400 bg-slate-50/50">
+          <div className="flex-1 flex items-center justify-center bg-slate-950 overflow-auto p-4">
+            <div className="w-full h-full border-2 border-dashed border-slate-800 rounded-lg flex items-center justify-center text-slate-400 bg-slate-900/40">
               <p className="font-medium text-sm">Table results will appear here</p>
             </div>
           </div>
