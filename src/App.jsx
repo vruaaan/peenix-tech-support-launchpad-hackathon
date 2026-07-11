@@ -6,7 +6,7 @@ import SandboxLayout from './layouts/SandboxLayout';
 
 // Import Pages
 import Home from './pages/Home';
-import DbSelection from './pages/DbSelection';
+import DBSelection from './pages/DBSelection';
 import Editor from './pages/Editor';
 
 export default function App() {
