@@ -16,7 +16,7 @@ export default function App() {
         <Route path="/" element={<Home />} />
         
         <Route element={<SandboxLayout />}>
-          <Route path="/sandbox" element={<DbSelection />} />
+          <Route path="/sandbox" element={<DBSelection />} />
           <Route path="/editor/:dbName" element={<Editor />} />
         </Route>
       </Routes>
