@@ -3,6 +3,9 @@ import * as Blockly from 'blockly/core';
 // 1. Initialize custom SQL Generator
 export const sqlGenerator = new Blockly.Generator('SQL');
 
+sqlGenerator.ORDER_ATOMIC = 0;
+sqlGenerator.ORDER_NONE = 0;
+
 // 2. Define Visual Blocks
 
 // VERTICAL BLOCKS---------------------------
@@ -338,18 +341,20 @@ sqlGenerator.forBlock['sql_in'] = function(block) {
 // AND/OR chaining wrapper: <cond> (AND|OR) <cond>
 Blockly.Blocks['sql_bool_op'] = {
   init: function() {
-    this.appendValueInput("LEFT") // socket on left for condition
+    // First notch (Left condition)
+    this.appendValueInput("LEFT") 
         .setCheck("Condition");
-    this.appendDummyInput()
+        
+    // Second notch (The AND/OR dropdown + Right condition)
+    this.appendValueInput("RIGHT")
+        .setCheck("Condition")
         .appendField(new Blockly.FieldDropdown([
           ["AND", "AND"],
           ["OR", "OR"],
         ]), "OP");
-    this.appendValueInput("RIGHT")
-        .setCheck("Condition");
 
-    // This makes it feel like a single horizontal chainable condition block
-    this.setInputsInline(true);
+    // FALSE removes the internal gaps and pushes notches to the outer edge
+    this.setInputsInline(false);
     this.setOutput(true, "Condition");
     this.setColour(290);
   }
@@ -399,7 +404,8 @@ sqlGenerator.forBlock['sql_condition'] = function(block) {
 // AGG_FUNC(column|*)
 Blockly.Blocks['sql_agg_func'] = {
   init: function() {
-    this.appendDummyInput()
+    this.appendValueInput("ARG")
+        .setCheck("Column")
         .appendField(new Blockly.FieldDropdown([
           ["COUNT", "COUNT"],
           ["SUM", "SUM"],
@@ -407,10 +413,13 @@ Blockly.Blocks['sql_agg_func'] = {
           ["MIN", "MIN"],
           ["MAX", "MAX"]
         ]), "FUNC")
-        .appendField("(");
-    this.appendValueInput("ARG")
-        .setCheck("Column");
-    this.appendDummyInput().appendField(")");
+        .appendField("("); 
+        
+    // We intentionally leave off the closing ")" in the UI here so it doesn't 
+    // drop to a new line. The generator still handles the closing bracket!
+
+    // FALSE removes the internal gaps
+    this.setInputsInline(false);
     this.setOutput(true, "Column");
     this.setColour(230);
   }

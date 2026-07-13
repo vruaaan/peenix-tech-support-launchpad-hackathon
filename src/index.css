@@ -1,1 +1,47 @@
 @import "tailwindcss";
+/* ==========================================
+   BLOCKLY SIDEBAR OVERRIDES (DARK MODE)
+========================================== */
+
+.blocklyToolboxDiv {
+  background-color: #0f172a !important; /* Matches your toolboxBackgroundColour */
+  border-left: 1px solid #1e293b !important; 
+  width: 160px !important;
+}
+
+/* Style the category row like a primary button */
+.blocklyTreeRow {
+  background-color: #4f46e5 !important;
+  border-radius: 8px !important;
+  margin: 16px 12px !important;
+  padding: 12px 0 !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5) !important;
+  transition: background-color 0.15s ease-in-out !important;
+}
+
+.blocklyTreeRow:hover {
+  background-color: #4338ca !important;
+}
+
+/* Hide the default folder icon */
+.blocklyTreeIcon {
+  display: none !important;
+}
+
+/* Style the button text to match your monospace font */
+.blocklyTreeLabel {
+  color: white !important;
+  font-weight: 700 !important;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
+  font-size: 13px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+}
+
+/* Hide the flyout scrollbar */
+.blocklyFlyoutScrollbar {
+  display: none !important;
+}

@@ -27,7 +27,6 @@ export default function BlockEditor({ onSqlChange }) {
             <block type="sql_order_by"></block>
             <block type="sql_join"></block>
             <block type="sql_limit"></block>
-            <sep></sep>
             <block type="sql_distinct"></block>
             <block type="sql_column_name"></block>
             <block type="sql_column_star"></block>
@@ -40,7 +39,6 @@ export default function BlockEditor({ onSqlChange }) {
             <block type="sql_sort_dir"></block>
             <block type="sql_offset"></block>
             <block type="sql_value"></block>
-            <sep></sep>
             <block type="sql_condition"></block>
             <block type="sql_bool_op"></block>
             <block type="sql_agg_func"></block>
@@ -67,7 +65,6 @@ export default function BlockEditor({ onSqlChange }) {
         }),
         trashcan: true,
         grid: { spacing: 20, length: 0, colour: '#0f172a', snap: true },
-        zoom: { controls: true, wheel: true, startScale: 1.0, maxScale: 3, minScale: 0.3 }
       });
 
       // 2. Attach the ResizeObserver to prevent white gaps
@@ -80,10 +77,17 @@ export default function BlockEditor({ onSqlChange }) {
 
       // 3. Optimized Listener
       workspace.current.addChangeListener((event) => {
-        if (event.isUiEvent) return; 
-        const code = sqlGenerator.workspaceToCode(workspace.current);
-        if (onSqlChange) {
-          onSqlChange(code);
+        
+        // This is the magic line. It ignores clicks/scrolling, 
+        // but fires on ANY physical change to the blocks.
+        if (!event.isUiEvent) {
+          
+          const rawCode = sqlGenerator.workspaceToCode(workspace.current);
+          const cleanCode = rawCode.replace(/\n/g, ' ').trim(); 
+          
+          if (onSqlChange) {
+            onSqlChange(cleanCode); // This sends the data up to Editor.jsx!
+          }
         }
       });
     }
