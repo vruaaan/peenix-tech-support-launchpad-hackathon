@@ -13,6 +13,20 @@ export const practiceLevels = [
     datasetName: 'cefest.csv',
     prompt: '20 questions uisng subqueries.'
   },
+  {
+    id: 'L3',
+    title: 'Level 3',
+    difficulty: 'Intermediate',
+    datasetName: 'UniversityEnrollmentDB',
+    prompt: '35 questions using JOIN and subqueries'
+  },
+  {
+    id: 'L4',
+    title: 'Level 4',
+    difficulty: 'Advanced',
+    datasetName: 'UniversityEnrollmentDB',
+    prompt: '10 questions using JOIN + subqueries.'
+  },
 ];
 
 export const practiceQuestions = [
@@ -377,5 +391,365 @@ export const practiceQuestions = [
     difficulty: 'Beginner',
     prompt: 'Find all students whose year is greater than the average year of all students.',
     ans: 'SELECT * FROM cefest WHERE year > (SELECT AVG(year) FROM cefest);'
+  },
+  {
+    id: 'L3Q1',
+    levelId: 'L3',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'Courses above avg hours',
+    difficulty: 'Intermediate',
+    prompt: 'List all courses with their department name where course_hours is higher than the average course_hours across all courses.',
+    ans: "SELECT c.course_code, c.course_name, d.department_name FROM course c JOIN department d ON c.department_code = d.department_code WHERE c.course_hours > (SELECT AVG(course_hours) FROM course);"
+  },
+  {
+    id: 'L3Q2',
+    levelId: 'L3',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'Courses in multi-course depts',
+    difficulty: 'Intermediate',
+    prompt: 'List all courses with their department name for departments that offer more than one course.',
+    ans: "SELECT c.course_code, c.course_name, d.department_name FROM course c JOIN department d ON c.department_code = d.department_code WHERE c.department_code IN (SELECT department_code FROM course GROUP BY department_code HAVING COUNT(*) > 1);"
+  },
+  {
+    id: 'L3Q3',
+    levelId: 'L3',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'Courses at highest level',
+    difficulty: 'Intermediate',
+    prompt: 'List all courses with their department name where course_level equals the highest course_level among all courses.',
+    ans: "SELECT c.course_code, c.course_name, d.department_name FROM course c JOIN department d ON c.department_code = d.department_code WHERE c.course_level = (SELECT MAX(course_level) FROM course);"
+  },
+  {
+    id: 'L3Q4',
+    levelId: 'L3',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'Courses never offered',
+    difficulty: 'Intermediate',
+    prompt: 'List all courses with their department name for courses that have never been offered in any section.',
+    ans: "SELECT c.course_code, c.course_name, d.department_name FROM course c JOIN department d ON c.department_code = d.department_code WHERE c.course_code NOT IN (SELECT course_code FROM section);"
+  },
+  {
+    id: 'L3Q5',
+    levelId: 'L3',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'Courses offered multiple times',
+    difficulty: 'Intermediate',
+    prompt: 'List all courses with their department name for courses that have been offered in more than one section.',
+    ans: "SELECT c.course_code, c.course_name, d.department_name FROM course c JOIN department d ON c.department_code = d.department_code WHERE c.course_code IN (SELECT course_code FROM section GROUP BY course_code HAVING COUNT(*) > 1);"
+  },
+  {
+    id: 'L3Q6',
+    levelId: 'L3',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'SOC full professors',
+    difficulty: 'Intermediate',
+    prompt: 'List all instructors with their department name for instructors who are "full professor" and belong to a department under faculty "SOC".',
+    ans: "SELECT i.instructor_name, d.department_name FROM instructor i JOIN department d ON i.department_code = d.department_code WHERE i.instructor_rank = 'full professor' AND i.department_code IN (SELECT department_code FROM department WHERE faculty_name = 'SOC');"
+  },
+  {
+    id: 'L3Q7',
+    levelId: 'L3',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'Instructors who are heads',
+    difficulty: 'Intermediate',
+    prompt: 'List all instructors with their department name for instructors who are also serving as the head of a department.',
+    ans: 'SELECT i.instructor_name, d.department_name FROM instructor i JOIN department d ON i.department_code = d.department_code WHERE i.instructor_id IN (SELECT head_id FROM department);'
+  },
+  {
+    id: 'L3Q8',
+    levelId: 'L3',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'Instructors who are not deans',
+    difficulty: 'Intermediate',
+    prompt: 'List all instructors with their department name for instructors who are not currently the dean of any faculty.',
+    ans: 'SELECT i.instructor_name, d.department_name FROM instructor i JOIN department d ON i.department_code = d.department_code WHERE i.instructor_id NOT IN (SELECT dean_id FROM faculty);'
+  },
+  {
+    id: 'L3Q9',
+    levelId: 'L3',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'Depts with >2 instructors',
+    difficulty: 'Intermediate',
+    prompt: 'List all instructors with their department name for departments that have more than 2 instructors.',
+    ans: 'SELECT i.instructor_name, d.department_name FROM instructor i JOIN department d ON i.department_code = d.department_code WHERE i.department_code IN (SELECT department_code FROM instructor GROUP BY department_code HAVING COUNT(*) > 2);'
+  },
+  {
+    id: 'L3Q10',
+    levelId: 'L3',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'Instructors teaching Tuesday',
+    difficulty: 'Intermediate',
+    prompt: 'List all instructors with their department name for instructors who teach at least one section held on "Tuesday".',
+    ans: "SELECT i.instructor_name, d.department_name FROM instructor i JOIN department d ON i.department_code = d.department_code WHERE i.instructor_id IN (SELECT instructor_id FROM section WHERE section_daytime LIKE 'Tuesday%');"
+  },
+  {
+    id: 'L3Q11',
+    levelId: 'L3',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'Students in top faculty (by dept count)',
+    difficulty: 'Intermediate',
+    prompt: 'List all students with their department name for departments belonging to the faculty with the most departments.',
+    ans: 'SELECT s.student_firstname, s.student_lastname, d.department_name FROM student s JOIN department d ON s.department_code = d.department_code WHERE d.faculty_name = (SELECT faculty_name FROM department GROUP BY faculty_name ORDER BY COUNT(*) DESC LIMIT 1);'
+  },
+  {
+    id: 'L3Q12',
+    levelId: 'L3',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'Students in earliest department',
+    difficulty: 'Intermediate',
+    prompt: 'List all students with their department name for students enrolled in the department(s) with the earliest start_date.',
+    ans: 'SELECT s.student_firstname, s.student_lastname, d.department_name FROM student s JOIN department d ON s.department_code = d.department_code WHERE d.start_date = (SELECT MIN(start_date) FROM department);'
+  },
+  {
+    id: 'L3Q13',
+    levelId: 'L3',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'Students in early-start departments',
+    difficulty: 'Intermediate',
+    prompt: "List all students with their department name for departments whose start_date is earlier than '2020-01-01'.",
+    ans: "SELECT s.student_firstname, s.student_lastname, d.department_name FROM student s JOIN department d ON s.department_code = d.department_code WHERE d.department_code IN (SELECT department_code FROM department WHERE start_date < DATE('2020-01-01'));"
+  },
+  {
+    id: 'L3Q14',
+    levelId: 'L3',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'Students with A-range grade',
+    difficulty: 'Intermediate',
+    prompt: 'List all students with their department name for students who have obtained at least one grade of "A" or better.',
+    ans: "SELECT s.student_firstname, s.student_lastname, d.department_name FROM student s JOIN department d ON s.department_code = d.department_code WHERE s.student_id IN (SELECT student_id FROM take WHERE grade IN ('A', 'A+', 'A-'));"
+  },
+  {
+    id: 'L3Q15',
+    levelId: 'L3',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'Students above avg sections taken',
+    difficulty: 'Intermediate',
+    prompt: 'List all students with their department name for students who have taken more sections than the average number of sections taken per student.',
+    ans: 'SELECT s.student_firstname, s.student_lastname, d.department_name FROM student s JOIN department d ON s.department_code = d.department_code WHERE s.student_id IN (SELECT student_id FROM take GROUP BY student_id HAVING COUNT(*) > (SELECT AVG(cnt) FROM (SELECT COUNT(*) AS cnt FROM take GROUP BY student_id) sub));'
+  },
+  {
+    id: 'L3Q16',
+    levelId: 'L3',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'Sections where course > avg hours',
+    difficulty: 'Intermediate',
+    prompt: 'List all sections with their course name for courses with course_hours above the average course_hours.',
+    ans: 'SELECT sec.section_id, c.course_name FROM section sec JOIN course c ON sec.course_code = c.course_code WHERE c.course_hours > (SELECT AVG(course_hours) FROM course);'
+  },
+  {
+    id: 'L3Q17',
+    levelId: 'L3',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'Sections for multi-section courses',
+    difficulty: 'Intermediate',
+    prompt: 'List all sections with their course name for courses taught in more than one section.',
+    ans: 'SELECT sec.section_id, c.course_name FROM section sec JOIN course c ON sec.course_code = c.course_code WHERE c.course_code IN (SELECT course_code FROM section GROUP BY course_code HAVING COUNT(*) > 1);'
+  },
+  {
+    id: 'L3Q18',
+    levelId: 'L3',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'Sections taught by dept heads',
+    difficulty: 'Intermediate',
+    prompt: 'List all sections with their course name for sections whose instructor is also the head of a department.',
+    ans: 'SELECT sec.section_id, c.course_name FROM section sec JOIN course c ON sec.course_code = c.course_code WHERE sec.instructor_id IN (SELECT head_id FROM department);'
+  },
+  {
+    id: 'L3Q19',
+    levelId: 'L3',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'Sections for FASS courses',
+    difficulty: 'Intermediate',
+    prompt: 'List all sections with their course name for courses that belong to a department under faculty "FASS".',
+    ans: "SELECT sec.section_id, c.course_name FROM section sec JOIN course c ON sec.course_code = c.course_code WHERE c.department_code IN (SELECT department_code FROM department WHERE faculty_name = 'FASS');"
+  },
+  {
+    id: 'L3Q20',
+    levelId: 'L3',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'Sections above avg enrollment',
+    difficulty: 'Intermediate',
+    prompt: 'List all sections with their course name for sections whose enrolled student count (from take) is above the average enrollment per section.',
+    ans: 'SELECT sec.section_id, c.course_name FROM section sec JOIN course c ON sec.course_code = c.course_code WHERE sec.section_id IN (SELECT section_id FROM take GROUP BY section_id HAVING COUNT(*) > (SELECT AVG(cnt) FROM (SELECT COUNT(*) AS cnt FROM take GROUP BY section_id) sub));'
+  },
+  {
+    id: 'L3Q21',
+    levelId: 'L3',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'Sections taught by busy instructors',
+    difficulty: 'Intermediate',
+    prompt: "List all sections with their instructor's name for instructors who teach more than one section.",
+    ans: 'SELECT sec.section_id, i.instructor_name FROM section sec JOIN instructor i ON sec.instructor_id = i.instructor_id WHERE sec.instructor_id IN (SELECT instructor_id FROM section GROUP BY instructor_id HAVING COUNT(*) > 1);'
+  },
+  {
+    id: 'L3Q22',
+    levelId: 'L3',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'Sections held in COM1',
+    difficulty: 'Intermediate',
+    prompt: "List all sections with their classroom's building for sections held in classrooms located in building \"COM1\".",
+    ans: "SELECT sec.section_id, cl.building FROM section sec JOIN classroom cl ON sec.classroom_id = cl.classroom_id WHERE cl.classroom_id IN (SELECT classroom_id FROM classroom WHERE building = 'COM1');"
+  },
+  {
+    id: 'L3Q23',
+    levelId: 'L3',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'Classrooms above avg hosted sections',
+    difficulty: 'Intermediate',
+    prompt: 'List all classrooms with their building for classrooms that have hosted more sections than the average number of sections per classroom.',
+    ans: 'SELECT cl.classroom_id, cl.building FROM classroom cl JOIN section sec ON cl.classroom_id = sec.classroom_id GROUP BY cl.classroom_id, cl.building HAVING COUNT(*) > (SELECT AVG(cnt) FROM (SELECT COUNT(*) AS cnt FROM section GROUP BY classroom_id) sub);'
+  },
+  {
+    id: 'L3Q24',
+    levelId: 'L3',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'Sections by assoc profs in early depts',
+    difficulty: 'Intermediate',
+    prompt: "List all sections with their instructor's name for sections taught by instructors ranked \"associate professor\" who belong to a department starting a program before '2020-01-01'.",
+    ans: "SELECT sec.section_id, i.instructor_name FROM section sec JOIN instructor i ON sec.instructor_id = i.instructor_id WHERE i.instructor_rank = 'associate professor' AND i.department_code IN (SELECT department_code FROM department WHERE start_date < DATE('2020-01-01'));"
+  },
+  {
+    id: 'L3Q25',
+    levelId: 'L3',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'Take records for heavy takers',
+    difficulty: 'Intermediate',
+    prompt: "List all take records with the student's name for students who have taken more than 2 sections.",
+    ans: 'SELECT t.student_id, s.student_firstname, s.student_lastname, t.section_id, t.grade FROM take t JOIN student s ON t.student_id = s.student_id WHERE t.student_id IN (SELECT student_id FROM take GROUP BY student_id HAVING COUNT(*) > 2);'
+  },
+  {
+    id: 'L3Q26',
+    levelId: 'L3',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'A+ CS majors take records',
+    difficulty: 'Intermediate',
+    prompt: 'List all take records with the student name for students whose grade is "A+" and whose major is "computer science".',
+    ans: "SELECT t.student_id, s.student_firstname, s.student_lastname, t.section_id, t.grade FROM take t JOIN student s ON t.student_id = s.student_id WHERE t.grade = 'A+' AND t.student_id IN (SELECT student_id FROM student WHERE student_major = 'computer science');"
+  },
+  {
+    id: 'L3Q27',
+    levelId: 'L3',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'Monday take records',
+    difficulty: 'Intermediate',
+    prompt: "List all take records with the section's daytime for sections held on \"Monday\".",
+    ans: "SELECT t.student_id, t.section_id, sec.section_daytime FROM take t JOIN section sec ON t.section_id = sec.section_id WHERE t.section_id IN (SELECT section_id FROM section WHERE section_daytime LIKE 'Monday%');"
+  },
+  {
+    id: 'L3Q28',
+    levelId: 'L3',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'Take records for BIZ faculty students',
+    difficulty: 'Intermediate',
+    prompt: "List all take records with the student's name for students enrolled in a department that belongs to faculty \"BIZ\".",
+    ans: "SELECT t.student_id, s.student_firstname, s.student_lastname, t.section_id FROM take t JOIN student s ON t.student_id = s.student_id WHERE s.department_code IN (SELECT department_code FROM department WHERE faculty_name = 'BIZ');"
+  },
+  {
+    id: 'L3Q29',
+    levelId: 'L3',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'Take records for assoc prof sections',
+    difficulty: 'Intermediate',
+    prompt: 'List all take records with the section course_code for sections taught by an instructor ranked "associate professor".',
+    ans: "SELECT t.student_id, t.section_id, sec.course_code FROM take t JOIN section sec ON t.section_id = sec.section_id WHERE sec.instructor_id IN (SELECT instructor_id FROM instructor WHERE instructor_rank = 'associate professor');"
+  },
+  {
+    id: 'L3Q30',
+    levelId: 'L3',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'Faculties above avg department count',
+    difficulty: 'Intermediate',
+    prompt: "List all faculties with the dean's name for faculties whose total number of departments exceeds the average number of departments per faculty.",
+    ans: 'SELECT f.faculty_name, i.instructor_name AS dean_name FROM faculty f JOIN instructor i ON f.dean_id = i.instructor_id WHERE f.faculty_name IN (SELECT faculty_name FROM department GROUP BY faculty_name HAVING COUNT(*) > (SELECT AVG(cnt) FROM (SELECT COUNT(*) AS cnt FROM department GROUP BY faculty_name) sub));'
+  },
+  {
+    id: 'L4Q1',
+    levelId: 'L4',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'Students completed all CS sections',
+    difficulty: 'Advanced',
+    prompt: 'List students who have completed every section offered under the "CS" department.',
+    ans: "SELECT s.student_id, s.student_firstname, s.student_lastname FROM student s JOIN take t ON s.student_id = t.student_id JOIN section sec ON t.section_id = sec.section_id JOIN course c ON sec.course_code = c.course_code WHERE c.department_code = 'CS' GROUP BY s.student_id, s.student_firstname, s.student_lastname HAVING COUNT(DISTINCT sec.section_id) = (SELECT COUNT(*) FROM section sec2 JOIN course c2 ON sec2.course_code = c2.course_code WHERE c2.department_code = 'CS');"
+  },
+  {
+    id: 'L4Q2',
+    levelId: 'L4',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'Instructors above avg distinct courses',
+    difficulty: 'Advanced',
+    prompt: 'List instructors who teach more distinct courses than the average number of distinct courses taught per instructor.',
+    ans: 'SELECT i.instructor_id, i.instructor_name, COUNT(DISTINCT sec.course_code) AS num_courses FROM instructor i JOIN section sec ON i.instructor_id = sec.instructor_id GROUP BY i.instructor_id, i.instructor_name HAVING COUNT(DISTINCT sec.course_code) > (SELECT AVG(course_cnt) FROM (SELECT COUNT(DISTINCT course_code) AS course_cnt FROM section GROUP BY instructor_id) sub);'
+  },
+  {
+    id: 'L4Q3',
+    levelId: 'L4',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'Students across multiple departments',
+    difficulty: 'Advanced',
+    prompt: 'List students who have taken courses from more than one distinct department, along with the number of distinct departments.',
+    ans: 'SELECT s.student_id, s.student_firstname, s.student_lastname, COUNT(DISTINCT c.department_code) AS num_departments FROM student s JOIN take t ON s.student_id = t.student_id JOIN section sec ON t.section_id = sec.section_id JOIN course c ON sec.course_code = c.course_code GROUP BY s.student_id, s.student_firstname, s.student_lastname HAVING COUNT(DISTINCT c.department_code) > 1;'
+  },
+  {
+    id: 'L4Q4',
+    levelId: 'L4',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'Courses with most instructors',
+    difficulty: 'Advanced',
+    prompt: 'List the course(s) that have been taught by the highest number of distinct instructors.',
+    ans: 'SELECT c.course_code, c.course_name, COUNT(DISTINCT sec.instructor_id) AS num_instructors FROM course c JOIN section sec ON c.course_code = sec.course_code GROUP BY c.course_code, c.course_name HAVING COUNT(DISTINCT sec.instructor_id) = (SELECT MAX(instr_cnt) FROM (SELECT COUNT(DISTINCT instructor_id) AS instr_cnt FROM section GROUP BY course_code) sub);'
+  },
+  {
+    id: 'L4Q5',
+    levelId: 'L4',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'Never below A- (2+ sections)',
+    difficulty: 'Advanced',
+    prompt: 'List students who have taken at least 2 sections and have never received a grade below "A-".',
+    ans: "SELECT s.student_id, s.student_firstname, s.student_lastname FROM student s WHERE s.student_id IN (SELECT student_id FROM take GROUP BY student_id HAVING COUNT(*) >= 2) AND s.student_id NOT IN (SELECT student_id FROM take WHERE grade NOT IN ('A+', 'A', 'A-'));"
+  },
+  {
+    id: 'L4Q6',
+    levelId: 'L4',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'Departments with highest avg enrollment',
+    difficulty: 'Advanced',
+    prompt: 'List the department(s) with the highest average number of enrolled students per section.',
+    ans: 'SELECT d.department_code, d.department_name, AVG(sc.num_students) AS avg_enrollment FROM department d JOIN course c ON d.department_code = c.department_code JOIN section sec ON c.course_code = sec.course_code JOIN (SELECT section_id, COUNT(*) AS num_students FROM take GROUP BY section_id) sc ON sec.section_id = sc.section_id GROUP BY d.department_code, d.department_name HAVING AVG(sc.num_students) = (SELECT MAX(avg_enroll) FROM (SELECT d2.department_code, AVG(sc2.num_students) AS avg_enroll FROM department d2 JOIN course c2 ON d2.department_code = c2.department_code JOIN section sec2 ON c2.course_code = sec2.course_code JOIN (SELECT section_id, COUNT(*) AS num_students FROM take GROUP BY section_id) sc2 ON sec2.section_id = sc2.section_id GROUP BY d2.department_code) sub);'
+  },
+  {
+    id: 'L4Q7',
+    levelId: 'L4',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'Faculties above avg sections',
+    difficulty: 'Advanced',
+    prompt: 'List the faculty(ies) whose total number of sections offered exceeds the average number of sections offered per faculty.',
+    ans: 'SELECT f.faculty_name, COUNT(sec.section_id) AS total_sections FROM faculty f JOIN department d ON f.faculty_name = d.faculty_name JOIN course c ON d.department_code = c.department_code JOIN section sec ON c.course_code = sec.course_code GROUP BY f.faculty_name HAVING COUNT(sec.section_id) > (SELECT AVG(cnt) FROM (SELECT f2.faculty_name, COUNT(sec2.section_id) AS cnt FROM faculty f2 JOIN department d2 ON f2.faculty_name = d2.faculty_name JOIN course c2 ON d2.department_code = c2.department_code JOIN section sec2 ON c2.course_code = sec2.course_code GROUP BY f2.faculty_name) sub);'
+  },
+  {
+    id: 'L4Q8',
+    levelId: 'L4',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'Heads not teaching',
+    difficulty: 'Advanced',
+    prompt: 'List department heads (instructors listed as a head_id) who are not currently teaching any section.',
+    ans: 'SELECT i.instructor_id, i.instructor_name FROM instructor i WHERE i.instructor_id IN (SELECT head_id FROM department) AND i.instructor_id NOT IN (SELECT instructor_id FROM section);'
+  },
+  {
+    id: 'L4Q9',
+    levelId: 'L4',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'Students taught by home department instructors',
+    difficulty: 'Advanced',
+    prompt: 'List students who are taking at least one course taught by an instructor from their own home department.',
+    ans: 'SELECT DISTINCT s.student_id, s.student_firstname, s.student_lastname FROM student s WHERE s.student_id IN (SELECT t.student_id FROM take t JOIN section sec ON t.section_id = sec.section_id JOIN instructor i ON sec.instructor_id = i.instructor_id WHERE i.department_code = s.department_code);'
+  },
+  {
+    id: 'L4Q10',
+    levelId: 'L4',
+    datasetName: 'UniversityEnrollmentDB',
+    title: 'Classrooms with multi-instructor & multi-dept',
+    difficulty: 'Advanced',
+    prompt: 'List classrooms that have hosted sections taught by more than one distinct instructor and belonging to more than one distinct department.',
+    ans: 'SELECT cl.classroom_id, cl.building, COUNT(DISTINCT sec.instructor_id) AS num_instructors, COUNT(DISTINCT c.department_code) AS num_departments FROM classroom cl JOIN section sec ON cl.classroom_id = sec.classroom_id JOIN course c ON sec.course_code = c.course_code GROUP BY cl.classroom_id, cl.building HAVING COUNT(DISTINCT sec.instructor_id) > 1 AND COUNT(DISTINCT c.department_code) > 1;'
   },
 ];

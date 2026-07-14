@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import BlockEditor from '../components/BlockEditor';
 import { practiceQuestions } from '../challenges/challenges';
 
 export default function Editor() {
   const { dbName } = useParams();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const challengeId = searchParams.get('challenge');
   const challenge =
@@ -50,9 +51,20 @@ export default function Editor() {
       
       {/* Top Section: Workspace */}
       <div className="flex-1 flex min-h-0 relative">
-        <div className="absolute top-4 left-4 z-10 bg-slate-900/80 backdrop-blur px-4 py-2 rounded-lg border border-slate-800 shadow-sm pointer-events-none">
+        <div className="absolute top-4 left-4 z-10 bg-slate-900/80 backdrop-blur px-4 py-2 rounded-lg border border-slate-800 shadow-sm">
           <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-            Active DB: <span className="text-blue-600">{dbName}</span>
+            Active DB:{' '}
+            <button
+              type="button"
+              onClick={() =>
+                navigate(
+                  `/csv/${encodeURIComponent(dbName)}?challenge=${encodeURIComponent(challengeId ?? '')}`,
+                )
+              }
+              className="text-blue-600 hover:text-blue-400 underline underline-offset-2"
+            >
+              {dbName}
+            </button>
           </span>
           {challenge ? (
             <div className="mt-1 text-xs text-slate-400">

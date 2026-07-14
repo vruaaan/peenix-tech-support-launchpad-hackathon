@@ -1,4 +1,3 @@
-import React from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 
 // Import Layouts
@@ -11,6 +10,8 @@ import Questions from './pages/Questions';
 import DBSelection from './pages/DBSelection';
 import Editor from './pages/Editor';
 import PracticeEditor from './pages/PracticeEditor';
+import CSVViewer from './pages/CSVViewer';
+import DBViewer from './pages/DBViewer';
 
 export default function App() {
   return (
@@ -24,6 +25,8 @@ export default function App() {
           <Route path="/sandbox" element={<DBSelection />} />
           <Route path="/editor/:dbName" element={<Editor />} />
           <Route path="/practice/editor/:dbName" element={<PracticeEditor />} />
+          <Route path="/practice/database/:dbName" element={<CSVViewer />} />
+          <Route path="/practice/db/:dbName" element={<DBViewer />} />
         </Route>
       </Routes>
     </Router>

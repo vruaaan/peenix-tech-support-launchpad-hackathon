@@ -50,3 +50,60 @@ export async function ensureCsvLoaded({ db, dbName, tableName = 'cefest' }) {
     await conn.close();
   }
 }
+
+let relationalLoadedFor;
+const relationalLoadPromises = new Map();
+
+export async function ensureRelationalLoaded({ db, dbName }) {
+  if (relationalLoadedFor === dbName) return;
+  if (relationalLoadPromises.has(dbName)) {
+    await relationalLoadPromises.get(dbName);
+    return;
+  }
+
+  const base = `/datasets/${encodeURIComponent(dbName)}`;
+  const schemaUrl = `${base}/schema.sql`;
+  const seedUrl = `${base}/seed.sql`;
+
+  const loadPromise = (async () => {
+    const [schemaResp, seedResp] = await Promise.all([fetch(schemaUrl), fetch(seedUrl)]);
+    if (!schemaResp.ok) {
+      throw new Error(`Failed to load relational schema: ${schemaUrl} (${schemaResp.status})`);
+    }
+    if (!seedResp.ok) {
+      throw new Error(`Failed to load relational seed: ${seedUrl} (${seedResp.status})`);
+    }
+
+    const schemaSql = await schemaResp.text();
+    const seedSql = await seedResp.text();
+
+    const conn = await db.connect();
+    try {
+      // Make repeated loads safe (e.g. hot reload, multiple components calling ensureRelationalLoaded).
+      // Drop any existing user tables before re-creating + seeding.
+      const existing = await conn.query('SHOW TABLES;');
+      const arr = typeof existing?.toArray === 'function' ? existing.toArray() : [];
+      const tables = arr
+        .map((r) => r?.name ?? r?.table_name ?? r?.table ?? Object.values(r ?? {})[0])
+        .filter(Boolean)
+        .map(String);
+
+      for (const t of tables) {
+        await conn.query(`DROP TABLE IF EXISTS ${t};`);
+      }
+
+      await conn.query(schemaSql);
+      await conn.query(seedSql);
+      relationalLoadedFor = dbName;
+    } finally {
+      await conn.close();
+    }
+  })();
+
+  relationalLoadPromises.set(dbName, loadPromise);
+  try {
+    await loadPromise;
+  } finally {
+    relationalLoadPromises.delete(dbName);
+  }
+}

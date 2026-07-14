@@ -1,11 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import BlockEditor from '../components/BlockEditor';
 import { practiceQuestions } from '../challenges/challenges';
-import { ensureCsvLoaded, getDuckDb } from '../db/duckdb';
+import { ensureCsvLoaded, ensureRelationalLoaded, getDuckDb } from '../db/duckdb';
 
 export default function PracticeEditor() {
   const { dbName } = useParams();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const challengeId = searchParams.get('challenge');
   const challenge =
@@ -94,7 +95,11 @@ export default function PracticeEditor() {
     try {
       setExpectedError('');
       const db = await getDuckDb();
-      await ensureCsvLoaded({ db, dbName, tableName: 'cefest' });
+      if (String(dbName).toLowerCase().endsWith('.csv')) {
+        await ensureCsvLoaded({ db, dbName, tableName: 'cefest' });
+      } else {
+        await ensureRelationalLoaded({ db, dbName });
+      }
 
       const conn = await db.connect();
       try {
@@ -128,9 +133,24 @@ export default function PracticeEditor() {
   return (
     <div className="flex-1 flex flex-col min-h-0 bg-slate-950 text-slate-100">
       <div className="flex-1 flex min-h-0 relative">
-        <div className="absolute top-4 left-4 z-10 bg-slate-900/80 backdrop-blur px-4 py-2 rounded-lg border border-slate-800 shadow-sm pointer-events-none max-w-[48rem]">
+        <div className="absolute top-4 left-4 z-10 bg-slate-900/80 backdrop-blur px-4 py-2 rounded-lg border border-slate-800 shadow-sm max-w-[48rem]">
           <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-            Active DB: <span className="text-blue-600">{dbName}</span>
+            Active DB:{' '}
+            <button
+              type="button"
+              onClick={() =>
+                navigate(
+                  `${
+                    String(dbName).toLowerCase().endsWith('.csv')
+                      ? '/practice/database/'
+                      : '/practice/db/'
+                  }${encodeURIComponent(dbName)}?challenge=${encodeURIComponent(challengeId ?? '')}`,
+                )
+              }
+              className="text-blue-600 hover:text-blue-400 underline underline-offset-2 pointer-events-auto"
+            >
+              {dbName}
+            </button>
           </span>
           {challenge ? (
             <div className="mt-1 text-xs text-slate-400">

@@ -18,7 +18,13 @@ export default function SandboxLayout() {
 
   const isEditor =
     location.pathname.startsWith('/editor/') || location.pathname.startsWith('/practice/editor/');
-  const showPracticeBreadcrumb = isEditor && Boolean(challengeId);
+  const isPracticeDatabase =
+    location.pathname.startsWith('/practice/database/') || location.pathname.startsWith('/practice/db/');
+  const showPracticeBreadcrumb = (isEditor || isPracticeDatabase) && Boolean(challengeId);
+
+  const dbCrumbLabel = isPracticeDatabase
+    ? decodeURIComponent(location.pathname.split('/').filter(Boolean).at(-1) ?? '').toLowerCase()
+    : null;
 
   return (
     <div className="flex flex-col h-screen w-screen overflow-hidden font-mono bg-slate-950 text-slate-100">
@@ -35,7 +41,15 @@ export default function SandboxLayout() {
                   to: `/practice/questions?dataset=${encodeURIComponent(challenge?.datasetName ?? '')}&level=${encodeURIComponent(level.id)}`,
                 }
               : { label: (challenge?.levelId ?? 'level').toLowerCase(), to: '/practice' },
-            { label: (challenge?.title ?? 'question').toLowerCase() },
+            ...(isPracticeDatabase
+              ? [
+                  {
+                    label: (challenge?.title ?? 'question').toLowerCase(),
+                    to: `/practice/editor/${encodeURIComponent(challenge?.datasetName ?? '')}?challenge=${encodeURIComponent(challengeId)}`,
+                  },
+                ]
+              : [{ label: (challenge?.title ?? 'question').toLowerCase() }]),
+            ...(dbCrumbLabel ? [{ label: dbCrumbLabel }] : []),
           ]}
         />
       ) : (
