@@ -1,0 +1,301 @@
+﻿email,name,tele_handle,year,house,gender,faculty,major,first_choice,second_choice,third_choice
+e1597196@u.nus.edu,Jia Tan,@testdata3,2,Dragon,Prefer not to say,Faculty of Engineering,Mechanical Engineering,12,2,11
+e1503905@u.nus.edu,Sarah Tan,@testdata4,2,Dragon,Prefer not to say,Faculty of Medicine,Nursing,10,1,9
+e1536463@u.nus.edu,Harris Hamzah,@testdata5,4,Dragon,Male,School of Design & Environment,Architecture,5,3,4
+e1547052@u.nus.edu,Rui Lim,@testdata6,3,Tulpar,Female,School of Computing,Computer Science,12,8,9
+e1582397@u.nus.edu,Ting Wong,@testdata7,2,Garuda,Female,Faculty of Arts & Social Sciences,Psychology,1,11,4
+e1549823@u.nus.edu,Sarah Lim,@testdata8,3,Phoenix,Female,Faculty of Engineering,Mechanical Engineering,6,13,4
+e1570010@u.nus.edu,Kai Lee,@testdata9,4,Dragon,Prefer not to say,Faculty of Law,Law,5,11,9
+e1504207@u.nus.edu,Jia Patel,@testdata10,3,Phoenix,Female,Faculty of Arts & Social Sciences,Psychology,4,10,6
+e1584259@u.nus.edu,Ethan Williams,@testdata11,3,Dragon,Male,Faculty of Engineering,Mechanical Engineering,4,12,9
+e1576484@u.nus.edu,Ming Goh,@testdata12,2,Garuda,Prefer not to say,Faculty of Engineering,Mechanical Engineering,9,8,2
+e1589192@u.nus.edu,Aisha Lee,@testdata13,1,Tulpar,Female,Faculty of Law,Law,7,10,8
+e1589166@u.nus.edu,Raj Tan,@testdata14,3,Tulpar,Prefer not to say,School of Design & Environment,Architecture,2,5,7
+e1594329@u.nus.edu,Priya Williams,@testdata15,2,Tulpar,Female,Faculty of Medicine,Nursing,2,11,5
+e1531571@u.nus.edu,Ming Tan,@testdata17,1,Roc,Male,Yong Siew Toh Conservatory of Music,Music,2,9,3
+e1569163@u.nus.edu,Qi Wong,@testdata18,2,Phoenix,Prefer not to say,Faculty of Medicine,Nursing,13,12,4
+e1557422@u.nus.edu,Kai Chen,@testdata19,1,Phoenix,Prefer not to say,NUS Business School,Accountancy,4,2,6
+e1509305@u.nus.edu,Si Tan,@testdata20,2,Roc,Prefer not to say,Faculty of Arts & Social Sciences,Psychology,1,6,2
+e1528080@u.nus.edu,Arjun Chua,@testdata21,4,Dragon,Male,NUS Business School,Accountancy,13,8,7
+e1546438@u.nus.edu,Aisha Goh,@testdata22,4,Phoenix,Female,School of Computing,Computer Science,11,13,12
+e1514322@u.nus.edu,Vikram Chen,@testdata23,2,Dragon,Male,Faculty of Medicine,Nursing,8,3,7
+e1509880@u.nus.edu,Ming Patel,@testdata24,1,Tulpar,Male,School of Computing,Computer Science,11,9,1
+e1563092@u.nus.edu,Rui Chua,@testdata25,1,Phoenix,Female,Faculty of Engineering,Mechanical Engineering,7,1,13
+e1595748@u.nus.edu,Rong Singh,@testdata26,2,Phoenix,Male,NUS Business School,Accountancy,5,4,1
+e1506572@u.nus.edu,Aisha Tan,@testdata27,2,Phoenix,Prefer not to say,School of Computing,Computer Science,9,2,3
+e1552923@u.nus.edu,Raj Ng,@testdata28,2,Tulpar,Prefer not to say,School of Computing,Information Systems,10,1,13
+e1598548@u.nus.edu,Kai Williams,@testdata30,4,Roc,Male,School of Computing,Information Systems,10,2,12
+e1545745@u.nus.edu,Ting Lee,@testdata31,3,Dragon,Prefer not to say,Faculty of Science,Mathematics,3,8,9
+e1539240@u.nus.edu,Vikram Ong,@testdata32,2,Roc,Prefer not to say,Faculty of Science,Mathematics,2,13,9
+e1594058@u.nus.edu,Yong Ng,@testdata33,3,Dragon,Male,Faculty of Medicine,Nursing,8,5,1
+e1590573@u.nus.edu,Xin Williams,@testdata35,1,Tulpar,Female,School of Design & Environment,Architecture,10,9,3
+e1505229@u.nus.edu,Ling Chen,@testdata36,2,Dragon,Female,Faculty of Arts & Social Sciences,Psychology,6,9,7
+e1523206@u.nus.edu,Sarah Lee,@testdata37,2,Roc,Female,School of Design & Environment,Architecture,13,7,11
+e1514168@u.nus.edu,Kavya Singh,@testdata38,4,Roc,Female,NUS Business School,Accountancy,4,8,6
+e1525313@u.nus.edu,Mei Kumar,@testdata39,3,Garuda,Female,Faculty of Arts & Social Sciences,Psychology,13,5,6
+e1541114@u.nus.edu,Vikram Sharma,@testdata41,1,Tulpar,Male,Faculty of Law,Law,10,4,5
+e1570575@u.nus.edu,Ting Williams,@testdata42,3,Dragon,Female,Faculty of Law,Law,2,11,6
+e1594339@u.nus.edu,Raj Lim,@testdata43,3,Tulpar,Prefer not to say,Faculty of Law,Law,6,7,5
+e1549695@u.nus.edu,Rui Kumar,@testdata44,3,Dragon,Female,Faculty of Law,Law,9,1,5
+e1579516@u.nus.edu,Raj Koh,@testdata45,4,Garuda,Male,Yong Siew Toh Conservatory of Music,Music,8,11,4
+e1511114@u.nus.edu,Qi Kumar,@testdata46,3,Tulpar,Prefer not to say,Faculty of Arts & Social Sciences,Psychology,13,4,11
+e1506057@u.nus.edu,Hui Tan,@testdata47,1,Phoenix,Female,Yong Siew Toh Conservatory of Music,Music,7,11,10
+e1519342@u.nus.edu,Rong Ng,@testdata48,1,Roc,Male,Faculty of Law,Law,4,3,9
+e1520861@u.nus.edu,Emma Williams,@testdata50,3,Phoenix,Prefer not to say,NUS Business School,Accountancy,11,5,9
+e1593525@u.nus.edu,Sheng Lim,@testdata51,3,Dragon,Male,School of Design & Environment,Architecture,6,9,2
+e1520028@u.nus.edu,Rui Singh,@testdata52,4,Roc,Female,Faculty of Law,Law,6,9,8
+e1549018@u.nus.edu,Ming Ng,@testdata51,2,Phoenix,Prefer not to say,Faculty of Engineering,Mechanical Engineering,10,6,2
+e1511508@u.nus.edu,Jun Kumar,@testdata52,3,Phoenix,Prefer not to say,Faculty of Law,Law,9,1,7
+e1570033@u.nus.edu,Qi Williams,@testdata53,4,Roc,Female,Faculty of Medicine,Nursing,1,6,3
+e1521077@u.nus.edu,Emma Singh,@testdata54,2,Phoenix,Female,Faculty of Medicine,Nursing,2,1,3
+e1554922@u.nus.edu,Arjun Patel,@testdata55,4,Roc,Male,Faculty of Arts & Social Sciences,Psychology,10,1,7
+e1553127@u.nus.edu,Hao Ong,@testdata56,1,Dragon,Male,NUS Business School,Accountancy,9,7,3
+e1507316@u.nus.edu,Vikram Chua,@testdata57,2,Dragon,Male,School of Computing,Information Systems,2,13,3
+e1553723@u.nus.edu,Hao Lee,@testdata58,2,Dragon,Male,Faculty of Medicine,Nursing,13,4,5
+e1547409@u.nus.edu,Sarah Patel,@testdata59,1,Dragon,Female,Faculty of Medicine,Nursing,10,1,6
+e1544139@u.nus.edu,Rui Goh,@testdata60,4,Phoenix,Female,Faculty of Law,Law,3,1,6
+e1558192@u.nus.edu,Raj Goh,@testdata61,3,Dragon,Prefer not to say,NUS Business School,Accountancy,12,13,6
+e1538126@u.nus.edu,Rong Williams,@testdata64,2,Phoenix,Male,Faculty of Science,Mathematics,4,7,6
+e1587433@u.nus.edu,Qi Tan,@testdata65,3,Garuda,Female,NUS Business School,Accountancy,11,7,4
+e1545290@u.nus.edu,James Patel,@testdata66,1,Phoenix,Male,Faculty of Arts & Social Sciences,Psychology,1,9,5
+e1566992@u.nus.edu,Tao Lee,@testdata67,2,Phoenix,Prefer not to say,Faculty of Science,Mathematics,9,13,11
+e1507643@u.nus.edu,Yun Tan,@testdata69,3,Phoenix,Female,School of Design & Environment,Architecture,4,2,7
+e1534708@u.nus.edu,Raj Lee,@testdata70,3,Phoenix,Male,Faculty of Engineering,Mechanical Engineering,12,13,7
+e1523440@u.nus.edu,Tao Singh,@testdata71,3,Garuda,Male,NUS Business School,Accountancy,10,12,7
+e1562806@u.nus.edu,Sarah Williams,@testdata72,4,Tulpar,Female,Faculty of Engineering,Mechanical Engineering,8,9,1
+e1541823@u.nus.edu,Mei Koh,@testdata74,3,Phoenix,Prefer not to say,Faculty of Engineering,Mechanical Engineering,7,1,12
+e1572779@u.nus.edu,Tao Ng,@testdata75,2,Garuda,Male,Yong Siew Toh Conservatory of Music,Music,4,13,2
+e1599507@u.nus.edu,Hui Tan,@testdata78,4,Tulpar,Prefer not to say,Faculty of Engineering,Mechanical Engineering,10,13,12
+e1506922@u.nus.edu,Qi Sharma,@testdata79,4,Garuda,Female,NUS Business School,Accountancy,12,2,3
+e1578965@u.nus.edu,Emma Singh,@testdata81,2,Roc,Prefer not to say,Faculty of Engineering,Mechanical Engineering,5,6,10
+e1541592@u.nus.edu,Yun Kumar,@testdata84,3,Garuda,Female,School of Computing,Computer Science,10,4,9
+e1502430@u.nus.edu,Priya Kumar,@testdata85,4,Garuda,Female,Faculty of Law,Law,3,9,7
+e1584909@u.nus.edu,Jia Ng,@testdata86,2,Garuda,Female,School of Computing,Information Systems,1,10,13
+e1523559@u.nus.edu,Hui Williams,@testdata87,1,Garuda,Female,Faculty of Science,Mathematics,3,1,11
+e1558490@u.nus.edu,Ting Goh,@testdata88,2,Roc,Female,School of Computing,Information Systems,7,3,8
+e1565793@u.nus.edu,Hui Chen,@testdata89,2,Dragon,Prefer not to say,School of Computing,Information Systems,12,2,7
+e1522751@u.nus.edu,Rui Williams,@testdata90,4,Dragon,Prefer not to say,NUS Business School,Accountancy,3,11,9
+e1571201@u.nus.edu,Arjun Ong,@testdata91,2,Roc,Prefer not to say,NUS Business School,Accountancy,11,12,7
+e1509500@u.nus.edu,Tao Ong,@testdata92,3,Dragon,Male,School of Design & Environment,Architecture,8,4,2
+e1557246@u.nus.edu,Mei Tan,@testdata93,3,Roc,Prefer not to say,NUS Business School,Accountancy,3,5,11
+e1569509@u.nus.edu,Wei Koh,@testdata94,2,Garuda,Male,School of Design & Environment,Architecture,6,7,3
+e1534128@u.nus.edu,Yun Ong,@testdata95,4,Dragon,Prefer not to say,School of Computing,Computer Science,4,3,10
+e1549753@u.nus.edu,Sarah Patel,@testdata96,3,Roc,Female,School of Design & Environment,Architecture,9,3,2
+e1514937@u.nus.edu,Mei Goh,@testdata98,1,Phoenix,Prefer not to say,School of Design & Environment,Architecture,9,7,13
+e1531864@u.nus.edu,Yong Koh,@testdata101,4,Dragon,Male,Yong Siew Toh Conservatory of Music,Music,10,12,5
+e1579294@u.nus.edu,Tao Ng,@testdata103,1,Tulpar,Male,Faculty of Science,Mathematics,2,10,5
+e1544366@u.nus.edu,Vikram Chua,@testdata104,1,Tulpar,Male,School of Computing,Computer Science,11,3,7
+e1586902@u.nus.edu,Rui Williams,@testdata105,1,Tulpar,Female,School of Computing,Computer Science,4,13,11
+e1556323@u.nus.edu,Jia Tan,@testdata106,2,Garuda,Prefer not to say,Faculty of Engineering,Mechanical Engineering,12,7,2
+e1598534@u.nus.edu,James Lee,@testdata107,4,Phoenix,Male,Faculty of Arts & Social Sciences,Psychology,9,5,12
+e1535930@u.nus.edu,Qi Sharma,@testdata108,1,Roc,Prefer not to say,School of Computing,Information Systems,8,7,3
+e1528508@u.nus.edu,Yong Chua,@testdata109,3,Tulpar,Male,Yong Siew Toh Conservatory of Music,Music,11,3,8
+e1543138@u.nus.edu,Hao Ng,@testdata110,2,Tulpar,Male,Faculty of Medicine,Nursing,10,9,2
+e1518950@u.nus.edu,Ting Goh,@testdata111,1,Tulpar,Female,School of Design & Environment,Architecture,1,7,2
+e1510965@u.nus.edu,Sheng Lim,@testdata112,2,Roc,Male,Faculty of Arts & Social Sciences,Psychology,4,2,3
+e1528575@u.nus.edu,Wei Patel,@testdata114,4,Garuda,Male,School of Design & Environment,Architecture,8,11,5
+e1545802@u.nus.edu,Tao Koh,@testdata115,3,Dragon,Male,Faculty of Engineering,Mechanical Engineering,12,9,11
+e1582321@u.nus.edu,Sarah Ng,@testdata116,4,Tulpar,Female,Yong Siew Toh Conservatory of Music,Music,9,3,13
+e1502151@u.nus.edu,Yun Tan,@testdata117,3,Tulpar,Prefer not to say,Faculty of Engineering,Mechanical Engineering,1,2,9
+e1504315@u.nus.edu,Hao Wong,@testdata119,4,Garuda,Prefer not to say,NUS Business School,Accountancy,3,11,2
+e1571317@u.nus.edu,Rong Goh,@testdata120,4,Tulpar,Male,School of Design & Environment,Architecture,5,2,4
+e1534305@u.nus.edu,Hao Lim,@testdata121,1,Roc,Male,School of Design & Environment,Architecture,10,4,13
+e1537920@u.nus.edu,Yun Kumar,@testdata122,4,Garuda,Female,Faculty of Engineering,Mechanical Engineering,5,12,11
+e1570129@u.nus.edu,Ting Ong,@testdata123,2,Garuda,Female,NUS Business School,Accountancy,5,13,7
+e1545301@u.nus.edu,Kavya Lim,@testdata124,4,Roc,Prefer not to say,NUS Business School,Accountancy,8,5,4
+e1559471@u.nus.edu,Xin Lee,@testdata125,3,Roc,Prefer not to say,Faculty of Medicine,Nursing,13,12,9
+e1597196@u.nus.edu,Aisha Tan,@testdata126,3,Phoenix,Male,School of Design & Environment,Architecture,12,2,11
+e1577397@u.nus.edu,Rosa Lee,@testdata127,4,Dragon,Male,Faculty of Medicine,Nursing,4,13,9
+e1573563@u.nus.edu,Lily Tan,@testdata128,2,Roc,Female,School of Computing,Computer Science,8,10,5
+e1591506@u.nus.edu,Jia Ng,@testdata129,4,Garuda,Female,School of Design & Environment,Architecture,4,6,2
+e1512676@u.nus.edu,Kai Kumar,@testdata130,3,Garuda,Prefer not to say,School of Computing,Information Systems,13,1,8
+e1549615@u.nus.edu,Rosa Wong,@testdata131,1,Roc,Female,Yong Siew Toh Conservatory of Music,Music,6,10,4
+e1586673@u.nus.edu,Ting Lim,@testdata132,2,Garuda,Male,School of Computing,Computer Science,2,7,5
+e1521319@u.nus.edu,Lena Sharma,@testdata133,3,Garuda,Male,School of Computing,Information Systems,12,11,13
+e1570010@u.nus.edu,Ting Ng,@testdata134,2,Phoenix,Female,Faculty of Law,Law,5,11,9
+e1507331@u.nus.edu,Hao Patel,@testdata135,2,Dragon,Female,Faculty of Law,Law,5,2,4
+e1527869@u.nus.edu,Mia Patel,@testdata136,4,Tulpar,Prefer not to say,NUS Business School,Accountancy,3,5,13
+e1570644@u.nus.edu,Wei Bte,@testdata137,3,Roc,Female,Yong Siew Toh Conservatory of Music,Music,7,6,4
+e1564686@u.nus.edu,Raj Rahman,@testdata138,1,Dragon,Male,School of Design & Environment,Architecture,11,3,13
+e1550432@u.nus.edu,James Lee,@testdata139,4,Roc,Female,Faculty of Science,Mathematics,5,9,1
+e1598419@u.nus.edu,Aisha Bte,@testdata140,3,Garuda,Male,School of Computing,Information Systems,7,3,8
+e1565612@u.nus.edu,Jia Ong,@testdata141,2,Roc,Male,School of Computing,Information Systems,11,9,10
+e1549009@u.nus.edu,Jun Goh,@testdata142,2,Roc,Prefer not to say,Faculty of Engineering,Mechanical Engineering,10,6,8
+e1547576@u.nus.edu,Sarah Wong,@testdata143,3,Phoenix,Male,School of Computing,Computer Science,10,2,12
+e1599693@u.nus.edu,Dhruv Lee,@testdata144,2,Phoenix,Prefer not to say,NUS Business School,Accountancy,9,3,5
+e1527760@u.nus.edu,Felix Singh,@testdata145,2,Garuda,Female,Faculty of Arts & Social Sciences,Psychology,8,9,13
+e1529451@u.nus.edu,Aisha Chua,@testdata146,1,Garuda,Male,Yong Siew Toh Conservatory of Music,Music,9,4,10
+e1509305@u.nus.edu,Hao Tan,@testdata147,1,Phoenix,Male,Faculty of Engineering,Mechanical Engineering,6,2,9
+e1587684@u.nus.edu,Wei Ong,@testdata148,4,Phoenix,Prefer not to say,School of Design & Environment,Architecture,12,10,13
+e1561993@u.nus.edu,Zara Chua,@testdata149,4,Phoenix,Male,Faculty of Medicine,Nursing,11,7,6
+e1561213@u.nus.edu,James Singh,@testdata150,1,Dragon,Male,Faculty of Law,Law,12,6,2
+e1524931@u.nus.edu,Wei Koh,@testdata151,4,Phoenix,Female,School of Design & Environment,Architecture,5,8,4
+e1572132@u.nus.edu,Ting Williams,@testdata152,1,Dragon,Prefer not to say,Faculty of Science,Mathematics,1,2,4
+e1563653@u.nus.edu,Vikram Singh,@testdata153,4,Phoenix,Female,Faculty of Engineering,Mechanical Engineering,3,7,1
+e1559638@u.nus.edu,Ling Ong,@testdata154,3,Tulpar,Prefer not to say,Faculty of Science,Mathematics,11,12,8
+e1538890@u.nus.edu,Priya Koh,@testdata155,2,Dragon,Prefer not to say,Faculty of Science,Mathematics,1,12,6
+e1576569@u.nus.edu,Rui Lim,@testdata156,4,Roc,Prefer not to say,School of Design & Environment,Architecture,1,9,2
+e1577992@u.nus.edu,Emma Lee,@testdata157,1,Phoenix,Female,Faculty of Medicine,Nursing,10,4,13
+e1581183@u.nus.edu,Lily Lim,@testdata158,1,Tulpar,Prefer not to say,Yong Siew Toh Conservatory of Music,Music,10,9,6
+e1587782@u.nus.edu,Yong Koh,@testdata159,3,Phoenix,Female,Faculty of Law,Law,3,11,12
+e1541441@u.nus.edu,Mei Williams,@testdata160,1,Dragon,Female,Yong Siew Toh Conservatory of Music,Music,10,2,12
+e1566307@u.nus.edu,Rosa Koh,@testdata161,3,Phoenix,Female,Faculty of Medicine,Nursing,4,6,5
+e1571200@u.nus.edu,Vikram Williams,@testdata162,3,Roc,Prefer not to say,Faculty of Science,Mathematics,1,11,9
+e1517601@u.nus.edu,Mei Wong,@testdata163,3,Dragon,Male,Faculty of Science,Mathematics,3,5,12
+e1594058@u.nus.edu,Lily Koh,@testdata164,3,Phoenix,Prefer not to say,School of Computing,Information Systems,9,8,5
+e1583136@u.nus.edu,Rui Lee,@testdata165,4,Garuda,Male,Faculty of Engineering,Mechanical Engineering,6,3,11
+e1597154@u.nus.edu,Yong Ng,@testdata166,4,Roc,Prefer not to say,Faculty of Law,Law,9,1,2
+e1571511@u.nus.edu,Ting Goh,@testdata167,1,Garuda,Prefer not to say,Faculty of Science,Mathematics,3,7,13
+e1547795@u.nus.edu,Si Chen,@testdata168,1,Garuda,Male,School of Computing,Computer Science,11,2,6
+e1581351@u.nus.edu,Ivan Singh,@testdata169,2,Phoenix,Male,School of Design & Environment,Architecture,7,1,3
+e1587806@u.nus.edu,Kavya Singh,@testdata170,2,Garuda,Male,Faculty of Medicine,Nursing,7,1,8
+e1560332@u.nus.edu,Hao Koh,@testdata171,3,Garuda,Male,School of Computing,Computer Science,1,11,4
+e1536517@u.nus.edu,Sheng Patel,@testdata172,1,Garuda,Female,Faculty of Science,Mathematics,7,11,9
+e1515118@u.nus.edu,Kavya Tan,@testdata173,3,Phoenix,Prefer not to say,School of Computing,Information Systems,1,2,10
+e1595491@u.nus.edu,James Sharma,@testdata174,3,Tulpar,Prefer not to say,Faculty of Science,Mathematics,2,7,10
+e1505817@u.nus.edu,Jun Ong,@testdata175,4,Dragon,Prefer not to say,Faculty of Science,Mathematics,11,12,13
+e1556531@u.nus.edu,Jun Sharma,@testdata176,1,Garuda,Prefer not to say,Faculty of Arts & Social Sciences,Psychology,11,2,5
+e1587410@u.nus.edu,Nadia Chen,@testdata177,4,Garuda,Female,School of Computing,Information Systems,9,3,4
+e1588777@u.nus.edu,Yun Kumar,@testdata178,2,Roc,Prefer not to say,School of Computing,Information Systems,7,9,1
+e1527549@u.nus.edu,Mei Chen,@testdata179,4,Roc,Prefer not to say,Faculty of Arts & Social Sciences,Psychology,8,13,12
+e1562021@u.nus.edu,Qi Rahman,@testdata180,2,Dragon,Female,Faculty of Science,Mathematics,11,13,10
+e1598453@u.nus.edu,Kavya Lee,@testdata181,2,Garuda,Male,School of Computing,Computer Science,3,1,12
+e1580120@u.nus.edu,Wei Ong,@testdata182,1,Tulpar,Female,Yong Siew Toh Conservatory of Music,Music,4,12,7
+e1531979@u.nus.edu,Dhruv Kumar,@testdata183,2,Dragon,Male,Faculty of Law,Law,4,3,9
+e1573060@u.nus.edu,Lena Lim,@testdata184,2,Dragon,Female,School of Design & Environment,Architecture,13,8,11
+e1578047@u.nus.edu,Felix Bte,@testdata185,3,Tulpar,Prefer not to say,Faculty of Science,Mathematics,7,9,8
+e1558991@u.nus.edu,Vikram Ong,@testdata186,3,Phoenix,Prefer not to say,School of Computing,Information Systems,13,9,8
+e1557654@u.nus.edu,Wei Ong,@testdata187,1,Garuda,Male,School of Computing,Information Systems,6,13,9
+e1519769@u.nus.edu,Kai Goh,@testdata188,2,Tulpar,Prefer not to say,School of Design & Environment,Architecture,12,4,2
+e1543369@u.nus.edu,Yun Singh,@testdata189,4,Tulpar,Male,School of Computing,Computer Science,7,13,10
+e1549857@u.nus.edu,Sarah Nair,@testdata190,4,Dragon,Female,School of Computing,Information Systems,13,7,12
+e1579069@u.nus.edu,Rosa Bte,@testdata191,2,Tulpar,Male,School of Computing,Information Systems,7,8,1
+e1587670@u.nus.edu,Ling Patel,@testdata192,4,Phoenix,Female,School of Design & Environment,Architecture,10,9,1
+e1573975@u.nus.edu,Sheng Nair,@testdata193,1,Dragon,Prefer not to say,Faculty of Law,Law,3,8,13
+e1549689@u.nus.edu,Rui Ong,@testdata194,3,Phoenix,Female,Faculty of Arts & Social Sciences,Psychology,6,7,5
+e1510735@u.nus.edu,Yun Ong,@testdata195,4,Dragon,Prefer not to say,Faculty of Science,Mathematics,1,6,4
+e1598858@u.nus.edu,Ting Lim,@testdata196,1,Phoenix,Male,Faculty of Engineering,Mechanical Engineering,10,3,4
+e1587747@u.nus.edu,Raj Ong,@testdata197,1,Roc,Male,NUS Business School,Accountancy,12,5,6
+e1521465@u.nus.edu,Vikram Wong,@testdata198,3,Dragon,Prefer not to say,Faculty of Engineering,Mechanical Engineering,5,10,11
+e1593718@u.nus.edu,Ling Kumar,@testdata199,2,Dragon,Prefer not to say,School of Computing,Computer Science,2,12,5
+e1574177@u.nus.edu,Lily Wong,@testdata200,1,Garuda,Prefer not to say,Faculty of Law,Law,11,6,2
+e1501658@u.nus.edu,Nadia Patel,@testdata201,4,Tulpar,Male,Faculty of Law,Law,6,11,8
+e1523086@u.nus.edu,Priya Singh,@testdata202,3,Roc,Prefer not to say,NUS Business School,Accountancy,8,7,10
+e1532177@u.nus.edu,Hui Patel,@testdata203,1,Garuda,Female,School of Computing,Computer Science,13,8,10
+e1544092@u.nus.edu,Sven Kumar,@testdata204,1,Tulpar,Female,School of Design & Environment,Architecture,8,4,6
+e1536655@u.nus.edu,Yong Patel,@testdata205,3,Roc,Male,Faculty of Science,Mathematics,4,2,13
+e1572768@u.nus.edu,Yun Ong,@testdata206,2,Tulpar,Prefer not to say,NUS Business School,Accountancy,8,1,2
+e1553005@u.nus.edu,Tao Chua,@testdata207,2,Garuda,Prefer not to say,Yong Siew Toh Conservatory of Music,Music,6,8,9
+e1555771@u.nus.edu,Felix Sharma,@testdata208,3,Garuda,Prefer not to say,NUS Business School,Accountancy,5,13,12
+e1594540@u.nus.edu,Hao Wong,@testdata209,2,Garuda,Male,Faculty of Science,Mathematics,13,12,3
+e1596810@u.nus.edu,Jun Koh,@testdata210,4,Garuda,Prefer not to say,Yong Siew Toh Conservatory of Music,Music,13,9,10
+e1525443@u.nus.edu,Tao Wong,@testdata211,3,Phoenix,Female,School of Design & Environment,Architecture,5,1,9
+e1505965@u.nus.edu,Raj Ong,@testdata212,1,Roc,Female,School of Design & Environment,Architecture,11,8,2
+e1537268@u.nus.edu,Jia Nair,@testdata213,4,Tulpar,Female,Faculty of Arts & Social Sciences,Psychology,3,1,5
+e1508564@u.nus.edu,Zara Wong,@testdata214,4,Tulpar,Male,Yong Siew Toh Conservatory of Music,Music,11,13,1
+e1573772@u.nus.edu,Priya Goh,@testdata215,3,Dragon,Male,Faculty of Medicine,Nursing,9,7,10
+e1568494@u.nus.edu,Lily Chua,@testdata216,4,Tulpar,Female,School of Computing,Information Systems,10,7,5
+e1579905@u.nus.edu,Mia Lim,@testdata217,1,Phoenix,Prefer not to say,School of Computing,Computer Science,5,11,2
+e1522782@u.nus.edu,Vikram Chua,@testdata218,1,Phoenix,Male,Faculty of Law,Law,8,12,10
+e1504278@u.nus.edu,Zara Chen,@testdata219,2,Garuda,Prefer not to say,School of Computing,Information Systems,12,8,2
+e1581927@u.nus.edu,Hao Ong,@testdata220,2,Tulpar,Male,Faculty of Science,Mathematics,4,11,3
+e1509359@u.nus.edu,Hui Goh,@testdata221,1,Phoenix,Female,Yong Siew Toh Conservatory of Music,Music,12,10,5
+e1561433@u.nus.edu,Ethan Wong,@testdata222,3,Tulpar,Female,Faculty of Science,Mathematics,9,8,12
+e1556626@u.nus.edu,Kai Lim,@testdata223,3,Roc,Female,Faculty of Engineering,Mechanical Engineering,2,4,11
+e1502719@u.nus.edu,Mia Nair,@testdata224,3,Roc,Male,School of Design & Environment,Architecture,8,9,11
+e1523788@u.nus.edu,Ethan Ong,@testdata225,4,Tulpar,Male,NUS Business School,Accountancy,6,7,13
+e1521079@u.nus.edu,Arjun Wong,@testdata226,3,Tulpar,Prefer not to say,NUS Business School,Accountancy,5,11,7
+e1559614@u.nus.edu,Ivan Lim,@testdata227,1,Garuda,Female,Faculty of Arts & Social Sciences,Psychology,2,7,9
+e1560552@u.nus.edu,Jia Bte,@testdata228,4,Dragon,Male,Faculty of Science,Mathematics,6,10,8
+e1526680@u.nus.edu,Ethan Lim,@testdata229,3,Roc,Male,School of Computing,Information Systems,8,12,13
+e1582578@u.nus.edu,Aisha Tan,@testdata230,2,Phoenix,Female,Faculty of Science,Mathematics,1,9,7
+e1514871@u.nus.edu,Kai Chua,@testdata231,4,Dragon,Prefer not to say,School of Design & Environment,Architecture,8,12,5
+e1554459@u.nus.edu,Nadia Ong,@testdata232,4,Tulpar,Male,NUS Business School,Accountancy,9,3,7
+e1597818@u.nus.edu,Jun Rahman,@testdata233,2,Dragon,Female,Faculty of Law,Law,6,9,5
+e1595164@u.nus.edu,Jia Chen,@testdata234,3,Roc,Prefer not to say,NUS Business School,Accountancy,3,8,9
+e1543573@u.nus.edu,Zara Sharma,@testdata235,4,Tulpar,Female,School of Computing,Computer Science,12,4,10
+e1553841@u.nus.edu,Ling Chua,@testdata236,1,Garuda,Prefer not to say,NUS Business School,Accountancy,12,7,13
+e1504852@u.nus.edu,Priya Ong,@testdata237,2,Roc,Prefer not to say,Faculty of Arts & Social Sciences,Psychology,2,8,13
+e1502011@u.nus.edu,Felix Williams,@testdata238,2,Tulpar,Prefer not to say,School of Design & Environment,Architecture,2,8,5
+e1585175@u.nus.edu,Kavya Kumar,@testdata239,1,Garuda,Prefer not to say,Faculty of Science,Mathematics,7,6,11
+e1504705@u.nus.edu,Dhruv Bte,@testdata240,1,Phoenix,Prefer not to say,School of Computing,Information Systems,4,12,2
+e1599663@u.nus.edu,James Wong,@testdata241,1,Tulpar,Male,School of Computing,Information Systems,1,13,6
+e1546984@u.nus.edu,Rui Chen,@testdata242,3,Tulpar,Male,School of Computing,Computer Science,9,7,10
+e1522946@u.nus.edu,Emma Ng,@testdata243,1,Roc,Female,Yong Siew Toh Conservatory of Music,Music,11,4,8
+e1530433@u.nus.edu,Omar Goh,@testdata244,4,Garuda,Female,School of Computing,Information Systems,11,1,8
+e1520706@u.nus.edu,Tao Bte,@testdata245,1,Tulpar,Female,Yong Siew Toh Conservatory of Music,Music,5,11,7
+e1539599@u.nus.edu,Yong Williams,@testdata246,2,Tulpar,Female,Faculty of Medicine,Nursing,4,7,10
+e1538780@u.nus.edu,Rong Nair,@testdata247,3,Dragon,Prefer not to say,Faculty of Law,Law,5,1,10
+e1537512@u.nus.edu,Rui Ong,@testdata248,2,Roc,Female,School of Computing,Computer Science,11,4,10
+e1582345@u.nus.edu,Yong Goh,@testdata249,1,Dragon,Female,NUS Business School,Accountancy,1,10,6
+e1538680@u.nus.edu,Raj Lee,@testdata250,3,Tulpar,Male,School of Computing,Computer Science,3,9,6
+e1535720@u.nus.edu,Felix Rahman,@testdata251,2,Garuda,Female,School of Computing,Information Systems,12,6,2
+e1518449@u.nus.edu,Lena Lee,@testdata252,2,Tulpar,Prefer not to say,Faculty of Arts & Social Sciences,Psychology,2,7,1
+e1516199@u.nus.edu,Yong Bte,@testdata253,4,Garuda,Prefer not to say,School of Computing,Information Systems,10,7,11
+e1588452@u.nus.edu,Xin Wong,@testdata254,2,Tulpar,Male,Yong Siew Toh Conservatory of Music,Music,9,6,10
+e1583283@u.nus.edu,Hao Lee,@testdata255,4,Garuda,Prefer not to say,Faculty of Law,Law,2,3,1
+e1564569@u.nus.edu,Si Chen,@testdata256,1,Dragon,Male,Faculty of Science,Mathematics,3,7,8
+e1554935@u.nus.edu,Xin Bte,@testdata257,2,Tulpar,Prefer not to say,Faculty of Medicine,Nursing,8,10,7
+e1590476@u.nus.edu,Hui Lim,@testdata258,3,Phoenix,Female,NUS Business School,Accountancy,4,6,2
+e1584518@u.nus.edu,Xin Bte,@testdata259,3,Dragon,Female,School of Computing,Information Systems,4,2,8
+e1584109@u.nus.edu,Kai Koh,@testdata260,1,Dragon,Female,School of Computing,Computer Science,3,10,4
+e1527152@u.nus.edu,Ting Bte,@testdata261,2,Phoenix,Female,School of Design & Environment,Architecture,13,10,1
+e1517038@u.nus.edu,Hui Goh,@testdata262,3,Phoenix,Male,Faculty of Engineering,Mechanical Engineering,3,1,6
+e1542437@u.nus.edu,Wei Nair,@testdata263,1,Phoenix,Female,Faculty of Engineering,Mechanical Engineering,3,12,7
+e1597735@u.nus.edu,Felix Wong,@testdata264,1,Tulpar,Female,Faculty of Arts & Social Sciences,Psychology,9,10,2
+e1529038@u.nus.edu,Ethan Rahman,@testdata265,1,Roc,Female,NUS Business School,Accountancy,11,1,12
+e1555872@u.nus.edu,Zara Kumar,@testdata266,1,Tulpar,Prefer not to say,NUS Business School,Accountancy,2,13,6
+e1508609@u.nus.edu,Lily Goh,@testdata267,2,Garuda,Prefer not to say,Yong Siew Toh Conservatory of Music,Music,9,12,6
+e1538652@u.nus.edu,Ling Rahman,@testdata268,4,Roc,Prefer not to say,Faculty of Law,Law,2,12,13
+e1556370@u.nus.edu,Ivan Koh,@testdata269,4,Phoenix,Female,Faculty of Arts & Social Sciences,Psychology,8,7,12
+e1555936@u.nus.edu,Ming Patel,@testdata270,3,Garuda,Female,School of Design & Environment,Architecture,11,8,2
+e1512219@u.nus.edu,Kai Lee,@testdata271,4,Dragon,Prefer not to say,Faculty of Arts & Social Sciences,Psychology,13,3,9
+e1573608@u.nus.edu,Rui Nair,@testdata272,3,Dragon,Female,Faculty of Arts & Social Sciences,Psychology,11,7,1
+e1546090@u.nus.edu,Tao Chen,@testdata273,1,Roc,Prefer not to say,School of Computing,Computer Science,3,11,8
+e1545890@u.nus.edu,Hao Wong,@testdata274,3,Dragon,Female,Yong Siew Toh Conservatory of Music,Music,4,7,9
+e1503441@u.nus.edu,Sven Bte,@testdata275,3,Dragon,Male,School of Computing,Information Systems,12,5,6
+e1523777@u.nus.edu,Rong Tan,@testdata276,2,Roc,Prefer not to say,Faculty of Law,Law,2,3,11
+e1597794@u.nus.edu,Sarah Lee,@testdata277,2,Tulpar,Female,NUS Business School,Accountancy,6,3,13
+e1574395@u.nus.edu,Mei Patel,@testdata278,1,Dragon,Male,School of Design & Environment,Architecture,13,10,1
+e1558079@u.nus.edu,Kai Ong,@testdata279,4,Tulpar,Prefer not to say,NUS Business School,Accountancy,7,5,4
+e1545242@u.nus.edu,Nadia Wong,@testdata280,4,Dragon,Female,Yong Siew Toh Conservatory of Music,Music,8,9,11
+e1528903@u.nus.edu,Mei Lim,@testdata281,4,Roc,Male,Faculty of Engineering,Mechanical Engineering,4,5,13
+e1537938@u.nus.edu,Raj Ong,@testdata282,3,Dragon,Male,NUS Business School,Accountancy,12,7,3
+e1569806@u.nus.edu,Raj Kumar,@testdata283,2,Roc,Prefer not to say,Faculty of Arts & Social Sciences,Psychology,2,7,1
+e1560260@u.nus.edu,James Tan,@testdata284,1,Garuda,Prefer not to say,Faculty of Law,Law,10,7,11
+e1515096@u.nus.edu,Yun Chen,@testdata285,4,Dragon,Female,School of Design & Environment,Architecture,13,10,8
+e1557240@u.nus.edu,Xin Lee,@testdata286,1,Phoenix,Female,Yong Siew Toh Conservatory of Music,Music,7,9,2
+e1597754@u.nus.edu,Sheng Chen,@testdata287,3,Phoenix,Female,School of Design & Environment,Architecture,2,9,11
+e1566840@u.nus.edu,Aisha Rahman,@testdata288,2,Garuda,Female,School of Design & Environment,Architecture,4,2,3
+e1522740@u.nus.edu,Yong Koh,@testdata289,2,Dragon,Male,NUS Business School,Accountancy,8,10,12
+e1584278@u.nus.edu,Ethan Nair,@testdata290,3,Garuda,Male,NUS Business School,Accountancy,2,8,12
+e1577518@u.nus.edu,Mei Ong,@testdata291,1,Garuda,Prefer not to say,Faculty of Medicine,Nursing,5,8,12
+e1548331@u.nus.edu,Si Lim,@testdata292,3,Dragon,Prefer not to say,Faculty of Medicine,Nursing,10,13,9
+e1576064@u.nus.edu,Ling Williams,@testdata293,1,Tulpar,Prefer not to say,School of Computing,Computer Science,6,10,8
+e1508109@u.nus.edu,Nadia Goh,@testdata294,4,Dragon,Female,Faculty of Medicine,Nursing,9,11,3
+e1592749@u.nus.edu,Si Chua,@testdata295,4,Tulpar,Prefer not to say,Faculty of Science,Mathematics,10,3,6
+e1550779@u.nus.edu,Xin Chen,@testdata296,4,Garuda,Prefer not to say,Yong Siew Toh Conservatory of Music,Music,1,11,12
+e1543213@u.nus.edu,Kavya Lee,@testdata297,1,Roc,Prefer not to say,Faculty of Law,Law,5,13,11
+e1543694@u.nus.edu,Lily Goh,@testdata298,1,Roc,Prefer not to say,School of Design & Environment,Architecture,6,5,11
+e1577993@u.nus.edu,Sheng Goh,@testdata299,1,Garuda,Prefer not to say,Faculty of Law,Law,11,6,3
+e1584675@u.nus.edu,Felix Lee,@testdata300,4,Roc,Female,Faculty of Engineering,Mechanical Engineering,6,5,3
+e1563736@u.nus.edu,Qi Patel,@testdata301,2,Phoenix,Male,School of Design & Environment,Architecture,2,5,13
+e1596815@u.nus.edu,Nadia Bte,@testdata302,1,Garuda,Prefer not to say,School of Design & Environment,Architecture,10,7,3
+e1590812@u.nus.edu,Vikram Ng,@testdata303,2,Tulpar,Male,Faculty of Law,Law,6,11,4
+e1598617@u.nus.edu,Ethan Chen,@testdata304,4,Phoenix,Prefer not to say,School of Computing,Computer Science,5,8,4
+e1557749@u.nus.edu,Xin Nair,@testdata305,4,Garuda,Female,Faculty of Science,Mathematics,9,7,3
+e1532768@u.nus.edu,Jun Goh,@testdata306,1,Tulpar,Female,Faculty of Science,Mathematics,2,12,9
+e1510993@u.nus.edu,Aisha Chen,@testdata307,2,Garuda,Female,Faculty of Science,Mathematics,3,7,2
+e1545820@u.nus.edu,Hao Williams,@testdata308,1,Tulpar,Male,Faculty of Law,Law,9,6,4
+e1549140@u.nus.edu,Ling Lee,@testdata309,2,Dragon,Female,Faculty of Medicine,Nursing,12,11,6
+e1505020@u.nus.edu,Priya Goh,@testdata310,3,Tulpar,Prefer not to say,School of Design & Environment,Architecture,13,12,8
+e1510384@u.nus.edu,Ethan Tan,@testdata311,1,Garuda,Male,School of Design & Environment,Architecture,9,12,10
+e1514573@u.nus.edu,Felix Singh,@testdata312,3,Phoenix,Female,Faculty of Medicine,Nursing,1,4,7
+e1508232@u.nus.edu,Sven Williams,@testdata313,1,Tulpar,Prefer not to say,Faculty of Science,Mathematics,1,11,9
+e1594181@u.nus.edu,Mia Chua,@testdata314,2,Garuda,Female,Faculty of Engineering,Mechanical Engineering,10,6,4
+e1524551@u.nus.edu,Mia Singh,@testdata315,1,Roc,Female,Faculty of Medicine,Nursing,9,13,12
+e1502665@u.nus.edu,Nadia Bte,@testdata316,4,Tulpar,Male,Faculty of Law,Law,6,5,1
+e1545193@u.nus.edu,Rong Lee,@testdata317,2,Dragon,Prefer not to say,Faculty of Arts & Social Sciences,Psychology,3,1,6
+e1584252@u.nus.edu,Rosa Patel,@testdata318,2,Tulpar,Prefer not to say,NUS Business School,Accountancy,11,3,12
+e1504847@u.nus.edu,Ting Williams,@testdata319,3,Phoenix,Male,School of Computing,Computer Science,1,6,5
+e1571176@u.nus.edu,Nadia Kumar,@testdata320,4,Garuda,Male,School of Computing,Computer Science,5,6,1
