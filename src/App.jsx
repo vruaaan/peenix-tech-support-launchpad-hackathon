@@ -7,11 +7,12 @@ import SandboxLayout from './layouts/SandboxLayout';
 import Home from './pages/Home';
 import Practice from './pages/Practice';
 import Questions from './pages/Questions';
-import DBSelection from './pages/DBSelection';
+import Sandbox from './pages/Sandbox';
 import Editor from './pages/Editor';
 import PracticeEditor from './pages/PracticeEditor';
 import CSVViewer from './pages/CSVViewer';
 import DBViewer from './pages/DBViewer';
+import UploadDB from './pages/UploadDB';
 
 export default function App() {
   return (
@@ -22,7 +23,8 @@ export default function App() {
         <Route path="/practice/questions" element={<Questions />} />
         
         <Route element={<SandboxLayout />}>
-          <Route path="/sandbox" element={<DBSelection />} />
+          <Route path="/sandbox" element={<Sandbox />} />
+          <Route path="/sandbox/upload" element={<UploadDB />} />
           <Route path="/editor/:dbName" element={<Editor />} />
           <Route path="/sandbox/editor/:dbName" element={<Editor />} />
           <Route path="/practice/editor/:dbName" element={<PracticeEditor />} />

@@ -11,7 +11,7 @@ export const practiceLevels = [ // details for rendering inside questions page
     title: 'Level 2',
     difficulty: 'Beginner',
     datasetName: 'cefest.csv',
-    prompt: '20 questions uisng subqueries.'
+    prompt: '20 questions using subqueries.'
   },
   {
     id: 'L3',

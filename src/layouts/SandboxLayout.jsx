@@ -7,11 +7,12 @@ export default function SandboxLayout() {
   const [searchParams] = useSearchParams();
 
   const isSandboxHome = location.pathname === '/sandbox';
+  const isSandboxUpload = location.pathname === '/sandbox/upload';
   const isSandboxEditor =
     location.pathname.startsWith('/sandbox/editor/') || location.pathname.startsWith('/editor/');
   const isSandboxDatabase =
     location.pathname.startsWith('/sandbox/database/') || location.pathname.startsWith('/sandbox/db/');
-  const showSandboxBreadcrumb = isSandboxHome || isSandboxEditor || isSandboxDatabase;
+  const showSandboxBreadcrumb = isSandboxHome || isSandboxUpload || isSandboxEditor || isSandboxDatabase;
 
   const sandboxDbCrumbLabel = (isSandboxEditor || isSandboxDatabase)
     ? decodeURIComponent(location.pathname.split('/').filter(Boolean).at(-1) ?? '').toLowerCase()
@@ -70,6 +71,7 @@ export default function SandboxLayout() {
             ...(isSandboxEditor
               ? [{ label: 'sandbox', to: -1 }]
               : [{ label: 'sandbox', to: '/sandbox' }]),
+            ...(isSandboxUpload ? [{ label: 'upload' }] : []),
             ...(sandboxDbCrumbLabel ? [{ label: sandboxDbCrumbLabel }] : []),
           ]}
         />
@@ -81,7 +83,7 @@ export default function SandboxLayout() {
         />
       )}
       
-      {/* Renders nested routes (DbSelection or Editor) here */}
+      {/* Renders nested routes (Sandbox or Editor) here */}
       <Outlet />
       
     </div>

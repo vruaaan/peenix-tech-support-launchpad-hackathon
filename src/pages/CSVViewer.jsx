@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { getUploadedDatabaseTables } from '../db/uploadStore';
 
 export default function CSVViewer() {
   const { dbName } = useParams();
@@ -14,19 +15,47 @@ export default function CSVViewer() {
         setError('');
         setRaw('');
 
-        const resp = await fetch(`/datasets/${encodeURIComponent(dbName)}`);
-        if (!resp.ok) throw new Error(`Failed to load /datasets/${dbName} (${resp.status})`);
-
-        const t = await resp.text();
-        const sniff = t.trimStart().slice(0, 50).toLowerCase();
-        if (sniff.startsWith('<!doctype html') || sniff.startsWith('<html')) {
-          throw new Error(
-            `Dataset URL did not return a CSV. Got HTML instead from /datasets/${dbName}. ` +
-              `Make sure the file exists at public/datasets/${dbName}.`,
-          );
+        const url = `/datasets/${encodeURIComponent(dbName)}`;
+        const resp = await fetch(url);
+        if (resp.ok) {
+          const t = await resp.text();
+          const sniff = t.trimStart().slice(0, 50).toLowerCase();
+          if (sniff.startsWith('<!doctype html') || sniff.startsWith('<html')) {
+            throw new Error(
+              `Dataset URL did not return a CSV. Got HTML instead from ${url}. ` +
+                `Make sure the file exists at public/datasets/${dbName}.`,
+            );
+          }
+          if (!cancelled) setRaw(t);
+          return;
         }
 
-        if (!cancelled) setRaw(t);
+        // Fallback: uploaded sandbox DB with exactly one table.
+        const tables = await getUploadedDatabaseTables(dbName);
+        if (!tables || tables.length === 0) {
+          throw new Error(`Failed to load ${url} (${resp.status}). No uploaded tables found for "${dbName}".`);
+        }
+        if (tables.length !== 1) {
+          throw new Error(`"${dbName}" has ${tables.length} tables. Use the DB viewer instead.`);
+        }
+
+        const t0 = tables[0];
+        const fileName = String(t0.fileName || '').toLowerCase();
+        const fileType = String(t0.fileType || '').toLowerCase();
+        const bytes = new Uint8Array(t0.bytes);
+
+        let csvText = '';
+        if (fileName.endsWith('.xlsx') || fileName.endsWith('.xls') || fileType.includes('spreadsheet')) {
+          const { read, utils } = await import('xlsx');
+          const workbook = read(bytes, { type: 'array' });
+          const firstSheetName = workbook.SheetNames?.[0];
+          if (!firstSheetName) throw new Error('Excel file has no sheets.');
+          csvText = utils.sheet_to_csv(workbook.Sheets[firstSheetName]);
+        } else {
+          csvText = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+        }
+
+        if (!cancelled) setRaw(csvText);
       } catch (e) {
         if (!cancelled) setError(e?.message ?? String(e));
       }

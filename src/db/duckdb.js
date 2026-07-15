@@ -51,6 +51,117 @@ export async function ensureCsvLoaded({ db, dbName, tableName = 'cefest' }) {
   }
 }
 
+function sanitizeIdentifier(input) {
+  const base = String(input ?? 'table')
+    .trim()
+    .replace(/\.[^/.]+$/, '')
+    .replace(/[^a-zA-Z0-9_]+/g, '_')
+    .replace(/^_+|_+$/g, '');
+
+  if (!base) return 'table';
+  if (/^[0-9]/.test(base)) return `t_${base}`;
+  return base;
+}
+
+export async function loadCsvFileAsTable({ db, fileName, buffer, tableName }) {
+  const csvPath = fileName || `${tableName}.csv`;
+  const finalTableName = sanitizeIdentifier(tableName || fileName);
+
+  await db.registerFileBuffer(csvPath, buffer);
+  const conn = await db.connect();
+  try {
+    await conn.query(
+      `CREATE OR REPLACE TABLE ${finalTableName} AS SELECT * FROM read_csv_auto('${csvPath}', HEADER=true);`,
+    );
+  } finally {
+    await conn.close();
+  }
+
+  return finalTableName;
+}
+
+export async function loadXlsxFileAsTable({ db, fileName, buffer, tableName }) {
+  const { read, utils } = await import('xlsx');
+
+  const bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
+  const workbook = read(bytes, { type: 'array' });
+  const firstSheetName = workbook.SheetNames?.[0];
+  if (!firstSheetName) throw new Error('Excel file has no sheets.');
+
+  const sheet = workbook.Sheets[firstSheetName];
+  const csvText = utils.sheet_to_csv(sheet);
+  const csvBuf = new TextEncoder().encode(csvText);
+
+  return loadCsvFileAsTable({
+    db,
+    fileName: fileName ? fileName.replace(/\.(xlsx|xls)$/i, '.csv') : 'sheet.csv',
+    buffer: csvBuf,
+    tableName: tableName || (fileName ? fileName.replace(/\.[^/.]+$/, '') : firstSheetName),
+  });
+}
+
+const uploadedLoadedFor = new Set();
+
+export async function ensureUploadedDbLoaded({ db, dbName }) {
+  const name = String(dbName ?? '').trim();
+  if (!name) throw new Error('dbName is required.');
+
+  const { getUploadedDatabaseTables } = await import('./uploadStore');
+  const tables = await getUploadedDatabaseTables(name);
+  if (!tables || tables.length === 0) {
+    throw new Error(`No uploaded tables found for database "${name}".`);
+  }
+
+  if (uploadedLoadedFor.has(name)) {
+    const expected = tables.map((t) => sanitizeIdentifier(t.tableName));
+    const conn = await db.connect();
+    try {
+      const existing = await conn.query('SHOW TABLES;');
+      const arr = typeof existing?.toArray === 'function' ? existing.toArray() : [];
+      const present = new Set(
+        arr
+          .map((r) => r?.name ?? r?.table_name ?? r?.table ?? Object.values(r ?? {})[0])
+          .filter(Boolean)
+          .map(String),
+      );
+
+      const ok = expected.every((t) => present.has(t));
+      if (ok) return;
+    } finally {
+      await conn.close();
+    }
+  }
+
+  for (const t of tables) {
+    const bytes = new Uint8Array(t.bytes);
+    const fileName = t.fileName || `${t.tableName}.csv`;
+    const fileType = String(t.fileType || '').toLowerCase();
+
+    if (
+      fileName.toLowerCase().endsWith('.xlsx') ||
+      fileName.toLowerCase().endsWith('.xls') ||
+      fileType.includes('spreadsheet')
+    ) {
+      await loadXlsxFileAsTable({
+        db,
+        fileName,
+        buffer: bytes,
+        tableName: t.tableName,
+      });
+      continue;
+    }
+
+    await loadCsvFileAsTable({
+      db,
+      fileName,
+      buffer: bytes,
+      tableName: t.tableName,
+    });
+  }
+
+  uploadedLoadedFor.add(name);
+}
+
 let relationalLoadedFor;
 const relationalLoadPromises = new Map();
 
@@ -95,6 +206,7 @@ export async function ensureRelationalLoaded({ db, dbName }) {
       await conn.query(schemaSql);
       await conn.query(seedSql);
       relationalLoadedFor = dbName;
+      uploadedLoadedFor.clear();
     } finally {
       await conn.close();
     }

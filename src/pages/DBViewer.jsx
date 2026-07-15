@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
-import { ensureRelationalLoaded, getDuckDb } from '../db/duckdb';
+import { useLocation, useParams, useSearchParams } from 'react-router-dom';
+import { ensureRelationalLoaded, ensureUploadedDbLoaded, getDuckDb } from '../db/duckdb';
+import { getUploadedDatabaseMeta } from '../db/uploadStore';
 
 export default function DBViewer() {
   const { dbName } = useParams();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   const challengeId = searchParams.get('challenge');
 
@@ -14,6 +16,15 @@ export default function DBViewer() {
   const [selectedTable, setSelectedTable] = useState('');
   const [columns, setColumns] = useState([]);
   const [rows, setRows] = useState([]);
+
+  const ensureDbLoaded = async (db) => {
+    try {
+      await ensureRelationalLoaded({ db, dbName });
+      return;
+    } catch {
+      await ensureUploadedDbLoaded({ db, dbName });
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -27,14 +38,37 @@ export default function DBViewer() {
         setColumns([]);
         setRows([]);
 
-        const descResp = await fetch(`/datasets/${encodeURIComponent(dbName)}/description.md`);
-        if (descResp.ok) {
-          const txt = await descResp.text();
-          if (!cancelled) setDescription(txt);
+        const isSandbox = location.pathname.startsWith('/sandbox/');
+
+        if (isSandbox) {
+          // Sandbox: only show a description if the user submitted one.
+          try {
+            const meta = await getUploadedDatabaseMeta(dbName);
+            const txt = String(meta?.description || '').trim();
+            if (txt && !cancelled) setDescription(txt);
+          } catch {
+            // ignore
+          }
+        } else {
+          // Practice/other: use dataset-provided description.md if present.
+          const descResp = await fetch(`/datasets/${encodeURIComponent(dbName)}/description.md`);
+          if (descResp.ok) {
+            const txt = await descResp.text();
+            if (!cancelled) setDescription(txt);
+          } else {
+            // Fallback: uploaded sandbox DB description.
+            try {
+              const meta = await getUploadedDatabaseMeta(dbName);
+              const txt = String(meta?.description || '').trim();
+              if (txt && !cancelled) setDescription(txt);
+            } catch {
+              // ignore
+            }
+          }
         }
 
         const db = await getDuckDb();
-        await ensureRelationalLoaded({ db, dbName });
+        await ensureDbLoaded(db);
 
         const conn = await db.connect();
         try {
@@ -45,7 +79,6 @@ export default function DBViewer() {
             .filter(Boolean)
             .map(String)
             .sort((a, b) => a.localeCompare(b));
-
           if (!cancelled) {
             setTables(names);
             setSelectedTable(names[0] ?? '');
@@ -62,7 +95,7 @@ export default function DBViewer() {
     return () => {
       cancelled = true;
     };
-  }, [dbName]);
+  }, [dbName, location.pathname]);
 
   useEffect(() => {
     let cancelled = false;
@@ -75,7 +108,7 @@ export default function DBViewer() {
         setRows([]);
 
         const db = await getDuckDb();
-        await ensureRelationalLoaded({ db, dbName });
+        await ensureDbLoaded(db);
 
         const conn = await db.connect();
         try {
