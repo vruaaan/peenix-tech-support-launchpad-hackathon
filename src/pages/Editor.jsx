@@ -166,8 +166,10 @@ export default function Editor() {
       <div ref={panelRef} style={{ height: '288px' }} className="flex flex-col shrink-0 shadow-2xl z-20">
         {/* Top Bar: Live Generated SQL with Execute Button */}
         <div className="h-28 shrink-0 bg-slate-900 border-b border-slate-800 p-4 flex flex-col justify-between">
-          <div className="flex justify-between items-center">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Generated SQL</span>
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0 font-mono text-emerald-400 text-sm whitespace-pre-wrap">
+              {generatedSql || '-- Drag blocks to generate query...'}
+            </div>
             <button
               onClick={handleExecute}
               className="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold rounded-md shadow-lg shadow-indigo-900/20 transition-all active:scale-95 flex items-center space-x-2"
@@ -188,9 +190,6 @@ export default function Editor() {
               </svg>
               <span>Execute Query</span>
             </button>
-          </div>
-          <div className="font-mono text-emerald-400 text-lg whitespace-pre-wrap">
-            {generatedSql || '-- Drag blocks to generate query...'}
           </div>
         </div>
 

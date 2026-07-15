@@ -171,8 +171,11 @@ export default function PracticeEditor() {
       </div>
 
       <div ref={panelRef} style={{ height: '288px' }} className="flex flex-col shrink-0 shadow-2xl z-20">
-        <div className="h-20 shrink-0 bg-slate-900 border-b border-slate-800 p-4 flex flex-col justify-between">
-          <div className="flex justify-end items-center">
+        <div className="min-h-20 shrink-0 bg-slate-900 border-b border-slate-800 p-4 flex flex-col justify-between">
+          <div className="flex items-start gap-4 min-w-0">
+            <div className="flex-1 min-w-0 font-mono text-emerald-400 text-lg whitespace-pre-wrap break-words">
+              {generatedSql || '-- Drag blocks to generate query...'}
+            </div>
             <button
               onClick={handleExecute}
               className="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold rounded-md shadow-lg shadow-indigo-900/20 transition-all active:scale-95 flex items-center space-x-2"
@@ -193,9 +196,6 @@ export default function PracticeEditor() {
               </svg>
               <span>Execute Query</span>
             </button>
-          </div>
-          <div className="font-mono text-emerald-400 text-lg whitespace-pre-wrap">
-            {generatedSql || '-- Drag blocks to generate query...'}
           </div>
         </div>
 
