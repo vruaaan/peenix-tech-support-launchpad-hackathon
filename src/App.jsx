@@ -24,9 +24,12 @@ export default function App() {
         <Route element={<SandboxLayout />}>
           <Route path="/sandbox" element={<DBSelection />} />
           <Route path="/editor/:dbName" element={<Editor />} />
+          <Route path="/sandbox/editor/:dbName" element={<Editor />} />
           <Route path="/practice/editor/:dbName" element={<PracticeEditor />} />
           <Route path="/practice/database/:dbName" element={<CSVViewer />} />
           <Route path="/practice/db/:dbName" element={<DBViewer />} />
+          <Route path="/sandbox/database/:dbName" element={<CSVViewer />} />
+          <Route path="/sandbox/db/:dbName" element={<DBViewer />} />
         </Route>
       </Routes>
     </Router>

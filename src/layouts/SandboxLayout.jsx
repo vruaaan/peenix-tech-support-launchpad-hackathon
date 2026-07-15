@@ -1,4 +1,3 @@
-import React from 'react';
 import { Outlet, useLocation, useSearchParams } from 'react-router-dom';
 import Header from '../components/Header'; // Import the new component
 import { practiceLevels, practiceQuestions } from '../challenges/challenges';
@@ -6,6 +5,17 @@ import { practiceLevels, practiceQuestions } from '../challenges/challenges';
 export default function SandboxLayout() {
   const location = useLocation();
   const [searchParams] = useSearchParams();
+
+  const isSandboxHome = location.pathname === '/sandbox';
+  const isSandboxEditor =
+    location.pathname.startsWith('/sandbox/editor/') || location.pathname.startsWith('/editor/');
+  const isSandboxDatabase =
+    location.pathname.startsWith('/sandbox/database/') || location.pathname.startsWith('/sandbox/db/');
+  const showSandboxBreadcrumb = isSandboxHome || isSandboxEditor || isSandboxDatabase;
+
+  const sandboxDbCrumbLabel = (isSandboxEditor || isSandboxDatabase)
+    ? decodeURIComponent(location.pathname.split('/').filter(Boolean).at(-1) ?? '').toLowerCase()
+    : null;
 
   const challengeId = searchParams.get('challenge');
   const challenge =
@@ -50,6 +60,17 @@ export default function SandboxLayout() {
                 ]
               : [{ label: (challenge?.title ?? 'question').toLowerCase() }]),
             ...(dbCrumbLabel ? [{ label: dbCrumbLabel }] : []),
+          ]}
+        />
+      ) : showSandboxBreadcrumb ? (
+        <Header
+          title="SQLEAZY"
+          breadcrumbs={[
+            { label: 'home', to: '/' },
+            ...(isSandboxEditor
+              ? [{ label: 'sandbox', to: -1 }]
+              : [{ label: 'sandbox', to: '/sandbox' }]),
+            ...(sandboxDbCrumbLabel ? [{ label: sandboxDbCrumbLabel }] : []),
           ]}
         />
       ) : (

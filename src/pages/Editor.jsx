@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import BlockEditor from '../components/BlockEditor';
 import { practiceQuestions } from '../challenges/challenges';
@@ -58,7 +58,11 @@ export default function Editor() {
               type="button"
               onClick={() =>
                 navigate(
-                  `/csv/${encodeURIComponent(dbName)}?challenge=${encodeURIComponent(challengeId ?? '')}`,
+                  `${
+                    String(dbName).toLowerCase().endsWith('.csv')
+                      ? '/sandbox/database/'
+                      : '/sandbox/db/'
+                  }${encodeURIComponent(dbName)}?challenge=${encodeURIComponent(challengeId ?? '')}`,
                 )
               }
               className="text-blue-600 hover:text-blue-400 underline underline-offset-2"

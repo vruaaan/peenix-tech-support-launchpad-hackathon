@@ -1,4 +1,4 @@
-export const practiceLevels = [
+export const practiceLevels = [ // details for rendering inside questions page
   {
     id: 'L1',
     title: 'Level 1',
@@ -29,7 +29,7 @@ export const practiceLevels = [
   },
 ];
 
-export const practiceQuestions = [
+export const practiceQuestions = [ // question bank
   {
     id: 'L1Q1',
     levelId: 'L1',

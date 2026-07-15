@@ -15,7 +15,9 @@ export default function Header({
         <nav className="flex items-center gap-2 text-slate-300">
           {breadcrumbs.map((c, idx) => {
             const isLast = idx === breadcrumbs.length - 1;
-            const isLink = !isLast && typeof c?.to === 'string' && c.to.length > 0;
+            const isLink =
+              !isLast &&
+              ((typeof c?.to === 'string' && c.to.length > 0) || typeof c?.to === 'number');
 
             return (
               <React.Fragment key={`${c?.label ?? 'crumb'}-${idx}`}>

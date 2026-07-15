@@ -22,7 +22,7 @@ export default function DbSelection() {
           {mockDatabases.map((db) => (
             <div 
               key={db.id}
-              onClick={() => navigate(`/editor/${db.name}`)}
+              onClick={() => navigate(`/sandbox/editor/${encodeURIComponent(db.name)}`)}
               className="flex items-center justify-between p-5 bg-slate-900 border border-slate-800 rounded-xl hover:border-indigo-500 hover:shadow-md hover:shadow-black/30 cursor-pointer transition-all"
             >
               <div className="flex items-center space-x-4">
