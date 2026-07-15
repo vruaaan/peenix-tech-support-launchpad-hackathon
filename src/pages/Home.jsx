@@ -13,10 +13,12 @@ export default function Home() {
       
       <div className="flex space-x-6">
         <button 
+          onClick={() => navigate('/practice')}
           className="px-8 py-4 w-64 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl shadow-lg shadow-indigo-900/20 transition-transform hover:scale-105"
         >
           Practice Mode
         </button>
+
         <button 
           onClick={() => navigate('/sandbox')}
           className="px-8 py-4 w-64 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl shadow-lg shadow-black/30 transition-transform hover:scale-105"

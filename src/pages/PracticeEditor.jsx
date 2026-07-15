@@ -1,0 +1,278 @@
+import { useEffect, useRef, useState } from 'react';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import BlockEditor from '../components/BlockEditor';
+import { practiceQuestions } from '../challenges/challenges';
+import { ensureCsvLoaded, ensureRelationalLoaded, getDuckDb } from '../db/duckdb';
+
+export default function PracticeEditor() {
+  const { dbName } = useParams();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const challengeId = searchParams.get('challenge');
+  const challenge =
+    challengeId ? practiceQuestions.find((c) => String(c.id) === String(challengeId)) : null;
+
+  const [generatedSql, setGeneratedSql] = useState('');
+  const [resultsSplitPct, setResultsSplitPct] = useState(50);
+  const [executeCount, setExecuteCount] = useState(0);
+  const [expectedRows, setExpectedRows] = useState([]);
+  const [expectedColumns, setExpectedColumns] = useState([]);
+  const [expectedError, setExpectedError] = useState('');
+
+  const panelRef = useRef(null);
+  const isDraggingRef = useRef(false);
+
+  const resultsContainerRef = useRef(null);
+  const isResultsDraggingRef = useRef(false);
+
+  useEffect(() => {
+    setExecuteCount(0);
+    setExpectedRows([]);
+    setExpectedColumns([]);
+    setExpectedError('');
+  }, [challengeId]);
+
+  useEffect(() => {
+    const handleMouseMove = (e) => {
+      if (!isDraggingRef.current) return;
+      let newHeight = window.innerHeight - e.clientY;
+      if (newHeight < 150) newHeight = 150;
+      if (newHeight > window.innerHeight - 150) newHeight = window.innerHeight - 150;
+      if (panelRef.current) panelRef.current.style.height = `${newHeight}px`;
+    };
+
+    const handleMouseUp = () => {
+      isDraggingRef.current = false;
+      isResultsDraggingRef.current = false;
+      document.body.classList.remove('select-none');
+    };
+
+    document.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('mouseup', handleMouseUp);
+
+    return () => {
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+    };
+  }, []);
+
+  useEffect(() => {
+    const handleResultsMouseMove = (e) => {
+      if (!isResultsDraggingRef.current) return;
+      const el = resultsContainerRef.current;
+      if (!el) return;
+
+      const rect = el.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const pct = (x / rect.width) * 100;
+
+      const minPct = 20;
+      const maxPct = 80;
+      const clamped = Math.min(maxPct, Math.max(minPct, pct));
+      setResultsSplitPct(clamped);
+    };
+
+    document.addEventListener('mousemove', handleResultsMouseMove);
+    return () => document.removeEventListener('mousemove', handleResultsMouseMove);
+  }, []);
+
+  const handleMouseDown = () => {
+    isDraggingRef.current = true;
+    document.body.classList.add('select-none');
+  };
+
+  const handleResultsDividerMouseDown = () => {
+    isResultsDraggingRef.current = true;
+    document.body.classList.add('select-none');
+  };
+
+  const runExpectedQuery = async () => {
+    if (!challenge?.ans) {
+      setExpectedError('No answer key (ans) found for this question.');
+      return;
+    }
+
+    try {
+      setExpectedError('');
+      const db = await getDuckDb();
+      if (String(dbName).toLowerCase().endsWith('.csv')) {
+        await ensureCsvLoaded({ db, dbName, tableName: 'cefest' });
+      } else {
+        await ensureRelationalLoaded({ db, dbName });
+      }
+
+      const conn = await db.connect();
+      try {
+        const result = await conn.query(challenge.ans);
+
+        const cols = result?.schema?.fields?.map((f) => f.name) ?? [];
+        const rows = typeof result?.toArray === 'function' ? result.toArray() : [];
+
+        setExpectedColumns(cols);
+        setExpectedRows(rows);
+      } finally {
+        await conn.close();
+      }
+    } catch (e) {
+      setExpectedColumns([]);
+      setExpectedRows([]);
+      setExpectedError(e?.message ?? String(e));
+    }
+  };
+
+  const handleExecute = async () => {
+    setExecuteCount((c) => {
+      const next = c + 1;
+      if (next === 3) {
+        void runExpectedQuery();
+      }
+      return next;
+    });
+  };
+
+  return (
+    <div className="flex-1 flex flex-col min-h-0 bg-slate-950 text-slate-100">
+      <div className="flex-1 flex min-h-0 relative">
+        <div className="absolute top-4 left-4 z-10 bg-slate-900/80 backdrop-blur px-4 py-2 rounded-lg border border-slate-800 shadow-sm max-w-[48rem]">
+          <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+            Active DB:{' '}
+            <button
+              type="button"
+              onClick={() =>
+                navigate(
+                  `${
+                    String(dbName).toLowerCase().endsWith('.csv')
+                      ? '/practice/database/'
+                      : '/practice/db/'
+                  }${encodeURIComponent(dbName)}?challenge=${encodeURIComponent(challengeId ?? '')}`,
+                )
+              }
+              className="text-blue-600 hover:text-blue-400 underline underline-offset-2 pointer-events-auto"
+            >
+              {dbName}
+            </button>
+          </span>
+          {challenge ? (
+            <div className="mt-1 text-xs text-slate-400">
+              Challenge:{' '}
+              <span className="text-slate-200 whitespace-normal break-words">{challenge.prompt}</span>
+            </div>
+          ) : null}
+        </div>
+
+        <BlockEditor onSqlChange={setGeneratedSql} />
+      </div>
+
+      <div
+        className="h-1.5 bg-slate-800 hover:bg-indigo-500 cursor-row-resize flex items-center justify-center transition-colors shrink-0 z-10 group"
+        onMouseDown={handleMouseDown}
+      >
+        <div className="w-12 h-0.5 bg-slate-600 group-hover:bg-white rounded-full transition-colors pointer-events-none" />
+      </div>
+
+      <div ref={panelRef} style={{ height: '288px' }} className="flex flex-col shrink-0 shadow-2xl z-20">
+        <div className="h-20 shrink-0 bg-slate-900 border-b border-slate-800 p-4 flex flex-col justify-between">
+          <div className="flex justify-end items-center">
+            <button
+              onClick={handleExecute}
+              className="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold rounded-md shadow-lg shadow-indigo-900/20 transition-all active:scale-95 flex items-center space-x-2"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2.5"
+                  d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"
+                ></path>
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                ></path>
+              </svg>
+              <span>Execute Query</span>
+            </button>
+          </div>
+          <div className="font-mono text-emerald-400 text-lg whitespace-pre-wrap">
+            {generatedSql || '-- Drag blocks to generate query...'}
+          </div>
+        </div>
+
+        <div className="flex-1 min-h-0 bg-slate-950 p-0 flex flex-col">
+          <div className="bg-slate-900 px-4 py-2 border-b border-slate-800 shrink-0">
+            <div className="flex items-center min-w-0">
+              <div style={{ width: `${resultsSplitPct}%` }} className="min-w-0">
+                <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">
+                  Query Results
+                </span>
+              </div>
+              <div className="w-3 mx-2" aria-hidden="true" />
+              <div className="flex-1 min-w-0">
+                <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">
+                  Expected Result
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div ref={resultsContainerRef} className="flex-1 min-h-0 bg-slate-950 overflow-hidden p-4">
+            <div className="h-full flex min-h-0">
+              <div
+                className="h-full border-2 border-dashed border-slate-800 rounded-lg flex items-center justify-center text-slate-400 bg-slate-900/40 overflow-auto min-w-0"
+                style={{ width: `${resultsSplitPct}%` }}
+              >
+              <p className="font-medium text-sm">Query results will appear here</p>
+              </div>
+
+              <div
+                className="w-3 mx-2 cursor-col-resize flex items-center justify-center group"
+                onMouseDown={handleResultsDividerMouseDown}
+                role="separator"
+                aria-orientation="vertical"
+                aria-label="Resize results panes"
+              >
+                <div className="h-10 w-1 rounded-full bg-slate-800 group-hover:bg-indigo-500 transition-colors" />
+              </div>
+
+              <div className="flex-1 h-full min-w-0 border-2 border-dashed border-slate-800 rounded-lg flex items-center justify-center text-slate-400 bg-slate-900/40 overflow-auto">
+                {expectedError ? (
+                  <div className="w-full h-full p-4 text-xs text-red-300 font-mono whitespace-pre-wrap">
+                    {expectedError}
+                  </div>
+                ) : expectedRows.length === 0 ? (
+                  <p className="font-medium text-sm">Expected results will appear here</p>
+                ) : (
+                  <div className="w-full h-full overflow-auto p-2">
+                    <table className="w-full text-xs text-left border-separate border-spacing-0">
+                      <thead className="sticky top-0 bg-slate-950">
+                        <tr>
+                          {expectedColumns.map((c) => (
+                            <th key={c} className="px-2 py-1 border-b border-slate-800 text-slate-300">
+                              {c}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {expectedRows.map((row, idx) => (
+                          <tr key={idx} className="odd:bg-slate-950 even:bg-slate-900/30">
+                            {expectedColumns.map((c) => (
+                              <td key={c} className="px-2 py-1 border-b border-slate-900 text-slate-200">
+                                {row?.[c] == null ? '' : String(row[c])}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
