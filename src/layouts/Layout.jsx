@@ -2,7 +2,7 @@ import { Outlet, useLocation, useSearchParams } from 'react-router-dom';
 import Header from '../components/Header'; // Import the new component
 import { practiceLevels, practiceQuestions } from '../challenges/challenges';
 
-export default function SandboxLayout() {
+export default function Layout() {
   const location = useLocation();
   const [searchParams] = useSearchParams();
 
@@ -13,10 +13,6 @@ export default function SandboxLayout() {
   const isSandboxDatabase =
     location.pathname.startsWith('/sandbox/database/') || location.pathname.startsWith('/sandbox/db/');
   const showSandboxBreadcrumb = isSandboxHome || isSandboxUpload || isSandboxEditor || isSandboxDatabase;
-
-  const sandboxDbCrumbLabel = (isSandboxEditor || isSandboxDatabase)
-    ? decodeURIComponent(location.pathname.split('/').filter(Boolean).at(-1) ?? '').toLowerCase()
-    : null;
 
   const challengeId = searchParams.get('challenge');
   const challenge =
@@ -40,47 +36,10 @@ export default function SandboxLayout() {
   return (
     <div className="flex flex-col h-screen w-screen overflow-hidden font-mono bg-slate-950 text-slate-100">
       
-      {showPracticeBreadcrumb ? (
-        <Header
-          title="SQLEAZY"
-          breadcrumbs={[
-            { label: 'home', to: '/' },
-            { label: 'practice', to: '/practice' },
-            level
-              ? {
-                  label: level.title.toLowerCase(),
-                  to: `/practice/questions?dataset=${encodeURIComponent(challenge?.datasetName ?? '')}&level=${encodeURIComponent(level.id)}`,
-                }
-              : { label: (challenge?.levelId ?? 'level').toLowerCase(), to: '/practice' },
-            ...(isPracticeDatabase
-              ? [
-                  {
-                    label: (challenge?.title ?? 'question').toLowerCase(),
-                    to: `/practice/editor/${encodeURIComponent(challenge?.datasetName ?? '')}?challenge=${encodeURIComponent(challengeId)}`,
-                  },
-                ]
-              : [{ label: (challenge?.title ?? 'question').toLowerCase() }]),
-            ...(dbCrumbLabel ? [{ label: dbCrumbLabel }] : []),
-          ]}
-        />
-      ) : showSandboxBreadcrumb ? (
-        <Header
-          title="SQLEAZY"
-          breadcrumbs={[
-            { label: 'home', to: '/' },
-            ...(isSandboxEditor
-              ? [{ label: 'sandbox', to: -1 }]
-              : [{ label: 'sandbox', to: '/sandbox' }]),
-            ...(isSandboxUpload ? [{ label: 'upload' }] : []),
-            ...(sandboxDbCrumbLabel ? [{ label: sandboxDbCrumbLabel }] : []),
-          ]}
-        />
+      {showPracticeBreadcrumb || showSandboxBreadcrumb ? (
+        <Header title="SQLEAZY" />
       ) : (
-        <Header 
-          title="Sandbox" 
-          backText="Exit to Home Page" 
-          backTo="/" 
-        />
+        <Header title="Sandbox" backText="Exit to Home Page" backTo="/" />
       )}
       
       {/* Renders nested routes (Sandbox or Editor) here */}

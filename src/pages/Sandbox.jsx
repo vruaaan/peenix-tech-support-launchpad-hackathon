@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { mockDatabases } from '../data/mockData';
 import { deleteUploadedDatabase, listUploadedDatabases } from '../db/uploadStore';
 
 export default function Sandbox() {
@@ -34,15 +33,12 @@ export default function Sandbox() {
 
   const uploadedNameSet = useMemo(() => new Set(uploadedDbs.map((d) => String(d.dbName))), [uploadedDbs]);
 
-  const databases =
-    uploadedDbs.length > 0
-      ? uploadedDbs.map((d) => ({
-          id: String(d?.dbName ?? 'uploaded'),
-          name: String(d?.dbName ?? 'uploaded'),
-          date: new Date(d?.updatedAt || Date.now()).toLocaleString(),
-          size: `${(d?.tables?.length ?? 0)} table(s)`,
-        }))
-      : mockDatabases;
+  const databases = uploadedDbs.map((d) => ({
+    id: String(d?.dbName ?? 'uploaded'),
+    name: String(d?.dbName ?? 'uploaded'),
+    date: new Date(d?.updatedAt || Date.now()).toLocaleString(),
+    size: `${(d?.tables?.length ?? 0)} table(s)`,
+  }));
 
   const toggleSelected = (dbName) => {
     setSelectedToDelete((prev) => {

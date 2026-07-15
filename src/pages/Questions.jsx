@@ -28,14 +28,7 @@ export default function Questions() {
 
   return (
     <div className="flex flex-col h-screen w-screen overflow-hidden font-mono bg-slate-950 text-slate-100">
-      <Header
-        title=""
-        breadcrumbs={[
-          { label: 'home', to: '/' },
-          { label: 'practice', to: '/practice' },
-          { label: (levelMeta?.title ?? level ?? 'level').toLowerCase() },
-        ]}
-      />
+      <Header title="" />
 
       <main className="flex-1 p-6 overflow-auto">
         <div className="w-full space-y-6">

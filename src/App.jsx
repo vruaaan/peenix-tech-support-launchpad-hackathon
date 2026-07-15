@@ -1,7 +1,7 @@
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 
 // Import Layouts
-import SandboxLayout from './layouts/SandboxLayout';
+import Layout from './layouts/Layout';
 
 // Import Pages
 import Home from './pages/Home';
@@ -22,7 +22,7 @@ export default function App() {
         <Route path="/practice" element={<Practice />} />
         <Route path="/practice/questions" element={<Questions />} />
         
-        <Route element={<SandboxLayout />}>
+        <Route element={<Layout />}>
           <Route path="/sandbox" element={<Sandbox />} />
           <Route path="/sandbox/upload" element={<UploadDB />} />
           <Route path="/editor/:dbName" element={<Editor />} />

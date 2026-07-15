@@ -1,4 +1,3 @@
-import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../components/Header';
 import { practiceLevels } from '../challenges/challenges';
@@ -8,13 +7,7 @@ export default function Practice() {
 
   return (
     <div className="flex flex-col h-screen w-screen overflow-hidden font-mono bg-slate-950 text-slate-100">
-      <Header
-        title=""
-        breadcrumbs={[
-          { label: 'home', to: '/' },
-          { label: 'practice' },
-        ]}
-      />
+      <Header title="" />
 
       <main className="flex-1 p-6 overflow-auto">
         <div className="w-full space-y-6">
