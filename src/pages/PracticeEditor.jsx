@@ -24,6 +24,7 @@ export default function PracticeEditor() {
   const [expectedRows, setExpectedRows] = useState([]);
   const [expectedColumns, setExpectedColumns] = useState([]);
   const [expectedError, setExpectedError] = useState('');
+  const [isHintOpen, setIsHintOpen] = useState(false);
 
   const panelRef = useRef(null);
   const isDraggingRef = useRef(false);
@@ -40,6 +41,7 @@ export default function PracticeEditor() {
     setResultColumns([]);
     setResultRows([]);
     setDbLoadError('');
+    setIsHintOpen(false);
   }, [challengeId]);
 
   useEffect(() => {
@@ -210,13 +212,33 @@ export default function PracticeEditor() {
           </span>
           {challenge ? (
             <div className="mt-1 text-xs text-slate-400">
-              Challenge:{' '}
+              Qn:{' '}
               <span className="text-slate-200 whitespace-normal break-words">{challenge.prompt}</span>
+              {challenge.hint ? (
+                <div className="mt-1">
+                  <div className="flex items-start gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setIsHintOpen((v) => !v)}
+                      className="shrink-0 text-[10px] font-bold uppercase tracking-widest text-white border border-indigo-400/30 rounded px-2 py-0.5 bg-indigo-600/80 hover:bg-indigo-500/80 shadow-sm shadow-indigo-900/20 transition-colors"
+                    >
+                      {isHintOpen ? 'Hint>' : 'Hint<'}
+                    </button>
+                    {isHintOpen ? (
+                      <div className="text-xs text-slate-500 leading-snug">
+                        <span className="text-slate-500"></span>{' '}
+                        <span className="text-slate-300">{challenge.hint}</span>
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
+              ) : null}
             </div>
           ) : null}
         </div>
 
         <BlockEditor
+          cacheKey={`practice:${dbName}:${challengeId ?? 'free'}`}
           onQueryChange={({ sql, params, displaySql }) => {
             setExecuteSql(sql);
             setGeneratedSql(displaySql);
@@ -236,7 +258,7 @@ export default function PracticeEditor() {
         <div className="min-h-20 shrink-0 bg-slate-900 border-b border-slate-800 p-4 flex flex-col justify-between">
           <div className="flex items-start gap-4 min-w-0">
             <div className="flex-1 min-w-0 font-mono text-emerald-400 text-lg whitespace-pre-wrap break-words">
-              {generatedSql || '-- Drag blocks to generate query...'}
+              {generatedSql || '-- Drag blocks to generate query --'}
             </div>
             <button
               onClick={handleExecute}
@@ -256,7 +278,7 @@ export default function PracticeEditor() {
                   d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
                 ></path>
               </svg>
-              <span>Execute Query</span>
+              <span>Execute</span>
             </button>
           </div>
         </div>

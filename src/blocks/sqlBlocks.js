@@ -42,6 +42,9 @@ Blockly.Blocks['sql_select'] = {
         .appendField("SELECT");
     this.appendValueInput("COLUMNS") // socket for COL block
         .setCheck("Column");
+    // Only allow a SELECT to be placed "inside" a SUBQUERY statement input.
+    // Top-level SELECTs can remain unconnected above.
+    this.setPreviousStatement(true, "SUBQUERY");
     this.setNextStatement(true, ["FROM"]);   // only FROM may follow
     this.setTooltip('Start a query by selecting columns.');
     this.setColour(230);
@@ -51,6 +54,27 @@ Blockly.Blocks['sql_select'] = {
 sqlGenerator.forBlock['sql_select'] = function(block) {
   const columns = sqlGenerator.valueToCode(block, 'COLUMNS', sqlGenerator.ORDER_ATOMIC) || '';
   return columns ? `SELECT ${columns} ` : 'SELECT ';
+};
+
+// ( <query> ) [AS alias] - outputs a Table so it can plug into FROM/JOIN
+Blockly.Blocks['sql_subquery'] = {
+  init: function() {
+    this.appendDummyInput().appendField('SUBQUERY');
+    // Only allow a SELECT to start inside the subquery body.
+    this.appendStatementInput('QUERY').setCheck("SUBQUERY");
+    this.appendValueInput('ALIAS').setCheck('Alias').appendField(' ');
+    this.setOutput(true, 'Table');
+    this.setTooltip('Wrap a nested SELECT ... query so it can be used as a table.');
+    this.setColour(120);
+  },
+};
+
+sqlGenerator.forBlock['sql_subquery'] = function(block) {
+  const raw = sqlGenerator.statementToCode(block, 'QUERY') || '';
+  const inner = raw.replace(/\s+/g, ' ').trim().replace(/;$/, '');
+  const alias = sqlGenerator.valueToCode(block, 'ALIAS', sqlGenerator.ORDER_ATOMIC) || '';
+  const aliasSql = alias ? ` ${alias}` : '';
+  return [`(${inner})${aliasSql}`.trim(), sqlGenerator.ORDER_ATOMIC];
 };
 
 //FROM 

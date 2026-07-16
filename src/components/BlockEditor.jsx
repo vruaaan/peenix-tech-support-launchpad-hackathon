@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import * as Blockly from 'blockly/core';
 import 'blockly/blocks';
 import * as En from 'blockly/msg/en'; 
@@ -6,19 +6,43 @@ import { formatSqlForDisplay, generateParameterizedSQL, sqlGenerator } from '../
 
 Blockly.setLocale(En);
 
-export default function BlockEditor({ onSqlChange, onQueryChange }) {
+export default function BlockEditor({ onSqlChange, onQueryChange, cacheKey }) {
   const blocklyDiv = useRef(null);
   const workspace = useRef(null);
+  const saveTimerRef = useRef(null);
+  const isRestoringRef = useRef(false);
+
+  const storageKey = useMemo(() => {
+    if (!cacheKey) return null;
+    return `sqleazy:blockly:${cacheKey}`;
+  }, [cacheKey]);
+
+  const scheduleSave = () => {
+    if (!storageKey) return;
+    if (!workspace.current) return;
+    if (isRestoringRef.current) return;
+
+    if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
+    saveTimerRef.current = window.setTimeout(() => {
+      try {
+        const dom = Blockly.Xml.workspaceToDom(workspace.current);
+        const xmlText = Blockly.Xml.domToText(dom);
+        window.localStorage.setItem(storageKey, xmlText);
+      } catch {
+        // Ignore storage/quota errors.
+      }
+    }, 250);
+  };
 
   useEffect(() => {
     // 1. Define the observer so we can disconnect it later
     let resizeObserver = null;
 
     if (!workspace.current && blocklyDiv.current) {
-      
       workspace.current = Blockly.inject(blocklyDiv.current, {
         toolbox: `
           <xml xmlns="https://developers.google.com/blockly/xml">
+            <label text="VERTICAL BLOCKS" web-class="sqleazy-toolbox-label"></label>
             <block type="sql_select"></block>
             <block type="sql_from"></block>
             <block type="sql_where"></block>
@@ -27,15 +51,19 @@ export default function BlockEditor({ onSqlChange, onQueryChange }) {
             <block type="sql_order_by"></block>
             <block type="sql_join"></block>
             <block type="sql_limit"></block>
+
+            <sep gap="24"></sep>
+            <label text="HORIZONTAL BLOCKS" web-class="sqleazy-toolbox-label"></label>
             <block type="sql_distinct"></block>
             <block type="sql_column_name"></block>
             <block type="sql_column_star"></block>
             <block type="sql_table_name"></block>
+            <block type="sql_subquery"></block>
+            <block type="sql_alias"></block>
             <block type="sql_null_check"></block>
             <block type="sql_ops"></block>
             <block type="sql_like"></block>
             <block type="sql_in"></block>
-            <block type="sql_alias"></block>
             <block type="sql_sort_dir"></block>
             <block type="sql_offset"></block>
             <block type="sql_bool_op"></block>
@@ -65,6 +93,21 @@ export default function BlockEditor({ onSqlChange, onQueryChange }) {
         grid: { spacing: 20, length: 0, colour: '#0f172a', snap: true },
       });
 
+      if (storageKey) {
+        try {
+          const xmlText = window.localStorage.getItem(storageKey);
+          if (xmlText) {
+            isRestoringRef.current = true;
+            const dom = Blockly.utils.xml.textToDom(xmlText);
+            Blockly.Xml.domToWorkspace(dom, workspace.current);
+          }
+        } catch {
+          // Ignore invalid/corrupt cached XML.
+        } finally {
+          isRestoringRef.current = false;
+        }
+      }
+
       // 2. Attach the ResizeObserver to prevent white gaps
       resizeObserver = new ResizeObserver(() => {
         if (workspace.current) {
@@ -76,8 +119,7 @@ export default function BlockEditor({ onSqlChange, onQueryChange }) {
       // 3. Optimized Listener
       workspace.current.addChangeListener((event) => {
         
-        // Ignore only pure UI events (click/scroll/selection). We still want
-        // field edits (e.g. dropdown/value changes) to regenerate SQL.
+        // Ignore only pure UI events (click/scroll/selection). We still want field edits (e.g. dropdown/value changes) to regenerate SQL.
         if (event.type !== Blockly.Events.UI) {
           const { sql, params } = generateParameterizedSQL(workspace.current);
           const cleanSql = sql.replace(/\n/g, ' ').trim();
@@ -85,12 +127,14 @@ export default function BlockEditor({ onSqlChange, onQueryChange }) {
 
           if (onQueryChange) onQueryChange({ sql: cleanSql, params, displaySql });
           if (onSqlChange) onSqlChange(displaySql);
+          scheduleSave();
         }
       });
     }
 
     // 4. Proper Cleanup
     return () => {
+      if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
       if (resizeObserver) {
         resizeObserver.disconnect();
       }
