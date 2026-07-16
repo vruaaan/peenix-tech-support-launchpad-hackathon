@@ -23,6 +23,7 @@ export default function Editor() {
   const [dbLoadError, setDbLoadError] = useState('');
   const [uploadedTableCount, setUploadedTableCount] = useState(null);
   const [isHintOpen, setIsHintOpen] = useState(false);
+  const [isInfoCollapsed, setIsInfoCollapsed] = useState(false);
 
   // Dragging logic refs
   const panelRef = useRef(null);
@@ -139,54 +140,77 @@ export default function Editor() {
     <div className="flex-1 flex flex-col min-h-0 bg-slate-950 text-slate-100">
       {/* Top Section: Workspace */}
       <div className="flex-1 flex min-h-0 relative">
-        <div className="absolute top-4 left-4 z-10 bg-slate-900/80 backdrop-blur px-4 py-2 rounded-lg border border-slate-800 shadow-sm">
-          <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-            Active DB:{' '}
+        {isInfoCollapsed ? (
+          <button
+            type="button"
+            onClick={() => setIsInfoCollapsed(false)}
+            className="absolute top-4 left-4 z-10 px-3 py-2 rounded-lg border border-slate-800 bg-slate-900/70 backdrop-blur text-xs font-bold uppercase tracking-widest text-slate-200 hover:bg-slate-900/85 transition-colors shadow-sm"
+            title="Show info"
+          >
+            Info
+          </button>
+        ) : (
+          <div className="absolute top-4 left-4 z-10 bg-slate-900/80 backdrop-blur px-4 py-2 rounded-lg border border-slate-800 shadow-sm relative max-h-28 overflow-auto">
             <button
               type="button"
-              onClick={() =>
-                navigate(
-                  `${
-                    uploadedTableCount === 1
-                      ? '/sandbox/database/'
-                      : uploadedTableCount != null && uploadedTableCount > 1
-                        ? '/sandbox/db/'
-                        : String(dbName).toLowerCase().endsWith('.csv')
-                          ? '/sandbox/database/'
-                          : '/sandbox/db/'
-                  }${encodeURIComponent(dbName)}?challenge=${encodeURIComponent(challengeId ?? '')}`,
-                )
-              }
-              className="text-blue-600 hover:text-blue-400 underline underline-offset-2"
+              onClick={() => setIsInfoCollapsed(true)}
+              className="absolute top-1.5 right-1.5 text-slate-400 hover:text-slate-200 transition-colors"
+              title="Collapse"
+              aria-label="Collapse info"
             >
-              {dbName}
+              <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" />
+              </svg>
             </button>
-          </span>
-          {challenge ? (
-            <div className="mt-1 text-xs text-slate-400">
-              Challenge: <span className="text-slate-200">{challenge.prompt}</span>
-              {challenge.hint ? (
-                <div className="mt-1">
-                  <div className="flex items-start gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setIsHintOpen((v) => !v)}
-                      className="shrink-0 text-[10px] font-bold uppercase tracking-widest text-white border border-indigo-400/30 rounded px-2 py-0.5 bg-indigo-600/80 hover:bg-indigo-500/80 shadow-sm shadow-indigo-900/20 transition-colors"
-                    >
-                      {isHintOpen ? 'Hide Hint' : 'Show Hint'}
-                    </button>
-                    {isHintOpen ? (
-                      <div className="text-xs text-slate-500 leading-snug">
-                        <span className="text-slate-500">Hint:</span>{' '}
-                        <span className="text-slate-300">{challenge.hint}</span>
-                      </div>
-                    ) : null}
+
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+              Active DB:{' '}
+              <button
+                type="button"
+                onClick={() =>
+                  navigate(
+                    `${
+                      uploadedTableCount === 1
+                        ? '/sandbox/database/'
+                        : uploadedTableCount != null && uploadedTableCount > 1
+                          ? '/sandbox/db/'
+                          : String(dbName).toLowerCase().endsWith('.csv')
+                            ? '/sandbox/database/'
+                            : '/sandbox/db/'
+                    }${encodeURIComponent(dbName)}?challenge=${encodeURIComponent(challengeId ?? '')}`,
+                  )
+                }
+                className="text-blue-600 hover:text-blue-400 underline underline-offset-2"
+              >
+                {dbName}
+              </button>
+            </span>
+            {challenge ? (
+              <div className="mt-1 text-xs text-slate-400">
+                Challenge: <span className="text-slate-200">{challenge.prompt}</span>
+                {challenge.hint ? (
+                  <div className="mt-1">
+                    <div className="flex items-start gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setIsHintOpen((v) => !v)}
+                        className="shrink-0 text-[10px] font-bold uppercase tracking-widest text-white border border-indigo-400/30 rounded px-2 py-0.5 bg-indigo-600/80 hover:bg-indigo-500/80 shadow-sm shadow-indigo-900/20 transition-colors"
+                      >
+                        {isHintOpen ? 'Hide Hint' : 'Show Hint'}
+                      </button>
+                      {isHintOpen ? (
+                        <div className="text-xs text-slate-500 leading-snug">
+                          <span className="text-slate-500">Hint:</span>{' '}
+                          <span className="text-slate-300">{challenge.hint}</span>
+                        </div>
+                      ) : null}
+                    </div>
                   </div>
-                </div>
-              ) : null}
-            </div>
-          ) : null}
-        </div>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+        )}
 
         <BlockEditor
           cacheKey={`sandbox:${dbName}`}
@@ -214,26 +238,36 @@ export default function Editor() {
             <div className="min-w-0 font-mono text-emerald-400 text-sm whitespace-pre-wrap">
               {generatedSql || '-- Drag blocks to generate query --'}
             </div>
-            <button
-              onClick={handleExecute}
-              className="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold rounded-md shadow-lg shadow-indigo-900/20 transition-all active:scale-95 flex items-center space-x-2"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2.5"
-                  d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"
-                ></path>
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="2"
-                  d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                ></path>
-              </svg>
-              <span>Execute</span>
-            </button>
+            <div className="flex flex-col items-end gap-2 shrink-0">
+              <button
+                onClick={handleExecute}
+                className="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold rounded-md shadow-lg shadow-indigo-900/20 transition-all active:scale-95 flex items-center space-x-2"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2.5"
+                    d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"
+                  ></path>
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2"
+                    d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                  ></path>
+                </svg>
+                <span>Execute</span>
+              </button>
+              <button
+                type="button"
+                disabled
+                title="Coming soon"
+                className="px-4 py-1.5 bg-slate-700/60 text-slate-200 text-sm font-bold rounded-md shadow-lg shadow-slate-950/20 opacity-60 cursor-not-allowed"
+              >
+                Suggest
+              </button>
+            </div>
           </div>
         </div>
 

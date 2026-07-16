@@ -345,6 +345,7 @@ export const practiceQuestions = [ // question bank
     title: 'Dragon house students',
     difficulty: 'Beginner',
     prompt: 'Select all columns for every student in "Dragon" house.',
+    hint: 'Use WHERE house = \'Dragon\'.',
     ans: "SELECT * FROM cefest WHERE house = 'Dragon';"
   },
   {
@@ -354,6 +355,7 @@ export const practiceQuestions = [ // question bank
     title: 'Year 4 contacts',
     difficulty: 'Beginner',
     prompt: 'List the name and email of all students in Year 4.',
+    hint: 'Select only name and email, then filter with WHERE year = 4.',
     ans: 'SELECT name, email FROM cefest WHERE year = 4;'
   },
   {
@@ -363,6 +365,7 @@ export const practiceQuestions = [ // question bank
     title: 'Distinct faculties',
     difficulty: 'Beginner',
     prompt: 'Find all distinct values in the faculty column.',
+    hint: 'Use SELECT DISTINCT faculty FROM cefest.',
     ans: 'SELECT DISTINCT faculty FROM cefest;'
   },
   {
@@ -372,6 +375,7 @@ export const practiceQuestions = [ // question bank
     title: 'Total students count',
     difficulty: 'Beginner',
     prompt: 'Count the total number of students in the dataset.',
+    hint: 'Use COUNT(*): SELECT COUNT(*) FROM cefest.',
     ans: 'SELECT COUNT(*) FROM cefest;'
   },
   {
@@ -381,6 +385,7 @@ export const practiceQuestions = [ // question bank
     title: 'Female students (A→Z)',
     difficulty: 'Beginner',
     prompt: 'List all students whose gender is "Female", ordered by name alphabetically.',
+    hint: 'Use WHERE gender = \'Female\' and ORDER BY name ASC.',
     ans: "SELECT * FROM cefest WHERE gender = 'Female' ORDER BY name ASC;"
   },
   {
@@ -390,6 +395,7 @@ export const practiceQuestions = [ // question bank
     title: 'Students per house',
     difficulty: 'Beginner',
     prompt: 'Find the number of students in each house.',
+    hint: 'Group by house: SELECT house, COUNT(*) ... GROUP BY house.',
     ans: 'SELECT house, COUNT(*) AS num_students FROM cefest GROUP BY house;'
   },
   {
@@ -399,6 +405,7 @@ export const practiceQuestions = [ // question bank
     title: 'Computer Science majors',
     difficulty: 'Beginner',
     prompt: 'List all students majoring in "Computer Science".',
+    hint: 'Filter with WHERE major = \'Computer Science\'.',
     ans: "SELECT * FROM cefest WHERE major = 'Computer Science';"
   },
   {
@@ -408,6 +415,7 @@ export const practiceQuestions = [ // question bank
     title: 'Average year',
     difficulty: 'Beginner',
     prompt: 'Find the average year of all students.',
+    hint: 'Use AVG(year): SELECT AVG(year) FROM cefest.',
     ans: 'SELECT AVG(year) FROM cefest;'
   },
   {
@@ -417,6 +425,7 @@ export const practiceQuestions = [ // question bank
     title: 'First choice = 12',
     difficulty: 'Beginner',
     prompt: 'List students whose first_choice is 12.',
+    hint: 'Use WHERE first_choice = 12.',
     ans: 'SELECT * FROM cefest WHERE first_choice = 12;'
   },
   {
@@ -426,6 +435,7 @@ export const practiceQuestions = [ // question bank
     title: 'Max/min year',
     difficulty: 'Beginner',
     prompt: 'Find the maximum and minimum year values in the dataset.',
+    hint: 'Use MAX(year) and MIN(year) in the same SELECT.',
     ans: 'SELECT MAX(year) AS max_year, MIN(year) AS min_year FROM cefest;'
   },
   {
@@ -527,6 +537,7 @@ export const practiceQuestions = [ // question bank
     title: 'Year above overall avg',
     difficulty: 'Beginner',
     prompt: 'Find all students whose year is greater than the average year of all students.',
+    hint: 'Put a subquery in WHERE: year > (SELECT AVG(year) FROM cefest).',
     ans: 'SELECT * FROM cefest WHERE year > (SELECT AVG(year) FROM cefest);'
   },
   {
@@ -536,6 +547,7 @@ export const practiceQuestions = [ // question bank
     title: 'First choice above overall avg',
     difficulty: 'Beginner',
     prompt: 'List students whose first_choice is higher than the average first_choice across all students.',
+    hint: 'Compare to a scalar subquery: first_choice > (SELECT AVG(first_choice) FROM cefest).',
     ans: 'SELECT * FROM cefest WHERE first_choice > (SELECT AVG(first_choice) FROM cefest);'
   },
   {
@@ -545,6 +557,7 @@ export const practiceQuestions = [ // question bank
     title: 'Third choice above overall avg',
     difficulty: 'Beginner',
     prompt: 'List all students whose third_choice is above the overall average third_choice.',
+    hint: 'Same pattern: third_choice > (SELECT AVG(third_choice) FROM cefest).',
     ans: 'SELECT * FROM cefest WHERE third_choice > (SELECT AVG(third_choice) FROM cefest);'
   },
   {
@@ -554,6 +567,7 @@ export const practiceQuestions = [ // question bank
     title: 'First choice above faculty avg',
     difficulty: 'Beginner',
     prompt: 'Find students whose first_choice is higher than the average first_choice of students in their own faculty.',
+    hint: 'Use a correlated subquery matching faculty: WHERE c2.faculty = c1.faculty.',
     ans: 'SELECT * FROM cefest c1 WHERE first_choice > (SELECT AVG(c2.first_choice) FROM cefest c2 WHERE c2.faculty = c1.faculty);'
   },
   {
@@ -563,6 +577,7 @@ export const practiceQuestions = [ // question bank
     title: 'Year above house avg',
     difficulty: 'Beginner',
     prompt: 'Find students whose year is above the average year of students in their own house.',
+    hint: 'Use a correlated subquery matching house: WHERE c2.house = c1.house.',
     ans: 'SELECT * FROM cefest c1 WHERE year > (SELECT AVG(c2.year) FROM cefest c2 WHERE c2.house = c1.house);'
   },
   {
@@ -572,6 +587,7 @@ export const practiceQuestions = [ // question bank
     title: 'Oldest in each house',
     difficulty: 'Beginner',
     prompt: 'List students who are the oldest (highest year) within their own house, including the name, house and year.',
+    hint: 'Compare year to a correlated MAX(year) for the same house.',
     ans: 'SELECT name, house, year FROM cefest c1 WHERE year = (SELECT MAX(c2.year) FROM cefest c2 WHERE c2.house = c1.house);'
   },
   {
@@ -581,6 +597,7 @@ export const practiceQuestions = [ // question bank
     title: 'Faculties with > 30 students',
     difficulty: 'Beginner',
     prompt: 'List all students whose faculty is one of the faculties that has more than 30 students.',
+    hint: 'Use IN with a GROUP BY subquery: faculty IN (SELECT faculty ... HAVING COUNT(*) > 30).',
     ans: 'SELECT * FROM cefest WHERE faculty IN (SELECT faculty FROM cefest GROUP BY faculty HAVING COUNT(*) > 30);'
   },
   {
@@ -590,6 +607,7 @@ export const practiceQuestions = [ // question bank
     title: 'Majors with < 10 students',
     difficulty: 'Beginner',
     prompt: 'Find students whose major is one of the majors with fewer than 10 students.',
+    hint: 'Use IN with a GROUP BY subquery: major IN (SELECT major ... HAVING COUNT(*) < 10).',
     ans: 'SELECT * FROM cefest WHERE major IN (SELECT major FROM cefest GROUP BY major HAVING COUNT(*) < 10);'
   },
   {
@@ -599,6 +617,7 @@ export const practiceQuestions = [ // question bank
     title: 'tele_handle not in first_choice=12',
     difficulty: 'Beginner',
     prompt: 'List students whose tele_handle is not among students who selected first_choice = 12.',
+    hint: 'Use NOT IN with a subquery of tele_handle values for first_choice = 12.',
     ans: 'SELECT * FROM cefest WHERE tele_handle NOT IN (SELECT tele_handle FROM cefest WHERE first_choice = 12);'
   },
   {
@@ -608,6 +627,7 @@ export const practiceQuestions = [ // question bank
     title: 'Majors with any Year 4 student',
     difficulty: 'Beginner',
     prompt: 'List distinct major values where at least one student in that major is in Year 4.',
+    hint: 'Use EXISTS with a correlated condition (c2.major = c1.major) and c2.year = 4.',
     ans: 'SELECT DISTINCT major FROM cefest c1 WHERE EXISTS (SELECT 1 FROM cefest c2 WHERE c2.major = c1.major AND c2.year = 4);'
   },
   {
@@ -707,6 +727,7 @@ export const practiceQuestions = [ // question bank
     title: 'Courses above avg hours',
     difficulty: 'Intermediate',
     prompt: 'List all courses with their department name where course_hours is higher than the average course_hours across all courses.',
+    hint: 'JOIN course → department on department_code, then filter with course_hours > (SELECT AVG(course_hours) FROM course).',
     ans: "SELECT c.course_code, c.course_name, d.department_name FROM course c JOIN department d ON c.department_code = d.department_code WHERE c.course_hours > (SELECT AVG(course_hours) FROM course);"
   },
   {
@@ -716,6 +737,7 @@ export const practiceQuestions = [ // question bank
     title: 'Courses in multi-course depts',
     difficulty: 'Intermediate',
     prompt: 'List all courses with their department name for departments that offer more than one course.',
+    hint: 'Use IN with a grouped subquery on course: department_code IN (SELECT department_code ... HAVING COUNT(*) > 1).',
     ans: "SELECT c.course_code, c.course_name, d.department_name FROM course c JOIN department d ON c.department_code = d.department_code WHERE c.department_code IN (SELECT department_code FROM course GROUP BY department_code HAVING COUNT(*) > 1);"
   },
   {
@@ -725,6 +747,7 @@ export const practiceQuestions = [ // question bank
     title: 'Courses at highest level',
     difficulty: 'Intermediate',
     prompt: 'List all courses with their department name where course_level equals the highest course_level among all courses.',
+    hint: 'Find MAX(course_level) in a scalar subquery, then compare with WHERE c.course_level = (subquery).',
     ans: "SELECT c.course_code, c.course_name, d.department_name FROM course c JOIN department d ON c.department_code = d.department_code WHERE c.course_level = (SELECT MAX(course_level) FROM course);"
   },
   {
@@ -734,6 +757,7 @@ export const practiceQuestions = [ // question bank
     title: 'Courses never offered',
     difficulty: 'Intermediate',
     prompt: 'List all courses with their department name for courses that have never been offered in any section.',
+    hint: 'Use NOT IN: c.course_code NOT IN (SELECT course_code FROM section).',
     ans: "SELECT c.course_code, c.course_name, d.department_name FROM course c JOIN department d ON c.department_code = d.department_code WHERE c.course_code NOT IN (SELECT course_code FROM section);"
   },
   {
@@ -743,6 +767,7 @@ export const practiceQuestions = [ // question bank
     title: 'Courses offered multiple times',
     difficulty: 'Intermediate',
     prompt: 'List all courses with their department name for courses that have been offered in more than one section.',
+    hint: 'Group sections by course_code and HAVING COUNT(*) > 1, then filter courses with IN.',
     ans: "SELECT c.course_code, c.course_name, d.department_name FROM course c JOIN department d ON c.department_code = d.department_code WHERE c.course_code IN (SELECT course_code FROM section GROUP BY course_code HAVING COUNT(*) > 1);"
   },
   {
@@ -752,6 +777,7 @@ export const practiceQuestions = [ // question bank
     title: 'SOC full professors',
     difficulty: 'Intermediate',
     prompt: 'List all instructors with their department name for instructors who are "full professor" and belong to a department under faculty "SOC".',
+    hint: 'JOIN instructor → department; filter instructor_rank = \'full professor\'; restrict departments using a subquery where faculty_name = \'SOC\'.',
     ans: "SELECT i.instructor_name, d.department_name FROM instructor i JOIN department d ON i.department_code = d.department_code WHERE i.instructor_rank = 'full professor' AND i.department_code IN (SELECT department_code FROM department WHERE faculty_name = 'SOC');"
   },
   {
@@ -761,6 +787,7 @@ export const practiceQuestions = [ // question bank
     title: 'Instructors who are heads',
     difficulty: 'Intermediate',
     prompt: 'List all instructors with their department name for instructors who are also serving as the head of a department.',
+    hint: 'Filter with IN: i.instructor_id IN (SELECT head_id FROM department).',
     ans: 'SELECT i.instructor_name, d.department_name FROM instructor i JOIN department d ON i.department_code = d.department_code WHERE i.instructor_id IN (SELECT head_id FROM department);'
   },
   {
@@ -770,6 +797,7 @@ export const practiceQuestions = [ // question bank
     title: 'Instructors who are not deans',
     difficulty: 'Intermediate',
     prompt: 'List all instructors with their department name for instructors who are not currently the dean of any faculty.',
+    hint: 'Filter with NOT IN: i.instructor_id NOT IN (SELECT dean_id FROM faculty).',
     ans: 'SELECT i.instructor_name, d.department_name FROM instructor i JOIN department d ON i.department_code = d.department_code WHERE i.instructor_id NOT IN (SELECT dean_id FROM faculty);'
   },
   {
@@ -779,6 +807,7 @@ export const practiceQuestions = [ // question bank
     title: 'Depts with >2 instructors',
     difficulty: 'Intermediate',
     prompt: 'List all instructors with their department name for departments that have more than 2 instructors.',
+    hint: 'Use a grouped subquery on instructor: department_code IN (SELECT department_code ... HAVING COUNT(*) > 2).',
     ans: 'SELECT i.instructor_name, d.department_name FROM instructor i JOIN department d ON i.department_code = d.department_code WHERE i.department_code IN (SELECT department_code FROM instructor GROUP BY department_code HAVING COUNT(*) > 2);'
   },
   {
@@ -788,6 +817,7 @@ export const practiceQuestions = [ // question bank
     title: 'Instructors teaching Tuesday',
     difficulty: 'Intermediate',
     prompt: 'List all instructors with their department name for instructors who teach at least one section held on "Tuesday".',
+    hint: 'Get matching instructor_id from section (LIKE \'Tuesday%\') and filter instructors with IN.',
     ans: "SELECT i.instructor_name, d.department_name FROM instructor i JOIN department d ON i.department_code = d.department_code WHERE i.instructor_id IN (SELECT instructor_id FROM section WHERE section_daytime LIKE 'Tuesday%');"
   },
   {
