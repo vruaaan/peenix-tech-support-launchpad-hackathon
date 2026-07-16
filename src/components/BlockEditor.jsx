@@ -38,8 +38,6 @@ export default function BlockEditor({ onSqlChange }) {
             <block type="sql_alias"></block>
             <block type="sql_sort_dir"></block>
             <block type="sql_offset"></block>
-            <block type="sql_value"></block>
-            <block type="sql_condition"></block>
             <block type="sql_bool_op"></block>
             <block type="sql_agg_func"></block>
             <block type="sql_on"></block>
