@@ -6,6 +6,31 @@ export const sqlGenerator = new Blockly.Generator('SQL');
 sqlGenerator.ORDER_ATOMIC = 0;
 sqlGenerator.ORDER_NONE = 0;
 
+// Parameter collection for safe (non-interpolated) value substitution.
+// Reset before every code generation pass — see generateParameterizedSQL below.
+sqlGenerator.params = [];
+
+// Adds a value to the params array and returns a DuckDB placeholder ("?").
+sqlGenerator.addParam = function(value) {
+  sqlGenerator.params.push(value);
+  return '?';
+};
+
+function formatParamForSqlDisplay(value) {
+  if (value == null) return 'NULL';
+  const v = String(value);
+  if (/^-?\d+(\.\d+)?$/.test(v)) return v;
+  if (/^'.*'$/.test(v) || /^".*"$/.test(v)) return v;
+  return `'${v.replaceAll("'", "''")}'`;
+}
+
+// Preview-only helper: replaces each "?" placeholder with a formatted literal.
+// Do NOT execute this SQL; it is only for displaying to the user.
+export function formatSqlForDisplay(sql, params) {
+  let index = 0;
+  return String(sql).replace(/\?/g, () => formatParamForSqlDisplay(params?.[index++]));
+}
+
 // 2. Define Visual Blocks
 
 // VERTICAL BLOCKS---------------------------
@@ -24,8 +49,8 @@ Blockly.Blocks['sql_select'] = {
 };
 
 sqlGenerator.forBlock['sql_select'] = function(block) {
-  const columns = sqlGenerator.valueToCode(block, 'COLUMNS', sqlGenerator.ORDER_ATOMIC) || '*';
-  return `SELECT ${columns} `;
+  const columns = sqlGenerator.valueToCode(block, 'COLUMNS', sqlGenerator.ORDER_ATOMIC) || '';
+  return columns ? `SELECT ${columns} ` : 'SELECT ';
 };
 
 //FROM 
@@ -43,8 +68,8 @@ Blockly.Blocks['sql_from'] = {
 };
 
 sqlGenerator.forBlock['sql_from'] = function(block) {
-  const table = sqlGenerator.valueToCode(block, 'TABLE', sqlGenerator.ORDER_ATOMIC) || 'table_name';
-  return `FROM ${table} `;
+  const table = sqlGenerator.valueToCode(block, 'TABLE', sqlGenerator.ORDER_ATOMIC) || '';
+  return table ? `FROM ${table} ` : 'FROM ';
 };
 
 //WHERE Block
@@ -61,8 +86,8 @@ Blockly.Blocks['sql_where'] = {
 };
 
 sqlGenerator.forBlock['sql_where'] = function(block) {
-  const condition = sqlGenerator.valueToCode(block, 'CONDITION', sqlGenerator.ORDER_ATOMIC) || '1=1';
-  return `WHERE ${condition} `;
+  const condition = sqlGenerator.valueToCode(block, 'CONDITION', sqlGenerator.ORDER_ATOMIC) || '';
+  return condition ? `WHERE ${condition} ` : 'WHERE ';
 };
 
 //GROUP BY Block
@@ -81,7 +106,7 @@ Blockly.Blocks['sql_group_by'] = {
 
 sqlGenerator.forBlock['sql_group_by'] = function(block) {
   const columns = sqlGenerator.valueToCode(block, 'COLUMNS', sqlGenerator.ORDER_ATOMIC) || '';
-  return columns ? `GROUP BY ${columns} ` : '';
+  return columns ? `GROUP BY ${columns} ` : 'GROUP BY ';
 };
 
 //HAVING Block
@@ -99,7 +124,7 @@ Blockly.Blocks['sql_having'] = {
 
 sqlGenerator.forBlock['sql_having'] = function(block) {
   const condition = sqlGenerator.valueToCode(block, 'CONDITION', sqlGenerator.ORDER_ATOMIC) || '';
-  return condition ? `HAVING ${condition} ` : '';
+  return condition ? `HAVING ${condition} ` : 'HAVING ';
 };
 
 //ORDER BY Block
@@ -118,7 +143,7 @@ Blockly.Blocks['sql_order_by'] = {
 
 sqlGenerator.forBlock['sql_order_by'] = function(block) {
   const columns = sqlGenerator.valueToCode(block, 'COLUMNS', sqlGenerator.ORDER_ATOMIC) || '';
-  return columns ? `ORDER BY ${columns} ` : '';
+  return columns ? `ORDER BY ${columns} ` : 'ORDER BY ';
 };
 
 //LIMIT Block
@@ -157,8 +182,8 @@ Blockly.Blocks['sql_join'] = {
 };
 
 sqlGenerator.forBlock['sql_join'] = function(block) {
-  const table = sqlGenerator.valueToCode(block, 'TABLE', sqlGenerator.ORDER_ATOMIC) || 'table_name';
-  return `JOIN ${table} `;
+  const table = sqlGenerator.valueToCode(block, 'TABLE', sqlGenerator.ORDER_ATOMIC) || '';
+  return table ? `JOIN ${table} ` : 'JOIN ';
 };
 
 
@@ -179,7 +204,7 @@ Blockly.Blocks['sql_distinct'] = {
 
 sqlGenerator.forBlock['sql_distinct'] = function(block) {
   const next = sqlGenerator.valueToCode(block, 'NEXT', sqlGenerator.ORDER_ATOMIC) || '';
-  return [`DISTINCT ${next}`.trim(), sqlGenerator.ORDER_ATOMIC];
+  return [next ? `DISTINCT ${next}`.trim() : 'DISTINCT', sqlGenerator.ORDER_ATOMIC];
 };
 
 // <COL>
@@ -295,7 +320,8 @@ Blockly.Blocks['sql_ops'] = {
 sqlGenerator.forBlock['sql_ops'] = function(block) {
   const operator = block.getFieldValue('OPERATOR');
   const value = block.getFieldValue('VALUE');
-  return [`${operator} ${value}`, sqlGenerator.ORDER_ATOMIC];
+  const placeholder = sqlGenerator.addParam(value);
+  return [`${operator} ${placeholder}`, sqlGenerator.ORDER_ATOMIC];
 };
 
 // <LIKE/NOT LIKE> <PATTERN> - e.g. LIKE '%john%'
@@ -316,7 +342,8 @@ Blockly.Blocks['sql_like'] = {
 sqlGenerator.forBlock['sql_like'] = function(block) {
   const op = block.getFieldValue('LIKE_OP');
   const pattern = block.getFieldValue('PATTERN');
-  return [`${op} '${pattern}'`, sqlGenerator.ORDER_ATOMIC];
+  const placeholder = sqlGenerator.addParam(pattern);
+  return [`${op} ${placeholder}`, sqlGenerator.ORDER_ATOMIC];
 };
 
 // IN (<list>)
@@ -333,7 +360,12 @@ Blockly.Blocks['sql_in'] = {
 
 sqlGenerator.forBlock['sql_in'] = function(block) {
   const list = block.getFieldValue('LIST');
-  return [`IN (${list})`, sqlGenerator.ORDER_ATOMIC];
+  const values = list
+    .split(',')
+    .map((v) => v.trim())
+    .filter((v) => v.length > 0);
+  const placeholders = values.map((v) => sqlGenerator.addParam(v));
+  return [`IN (${placeholders.join(', ')})`, sqlGenerator.ORDER_ATOMIC];
 };
 
 // AND/OR chaining wrapper: <cond> (AND|OR) <cond>
@@ -382,8 +414,8 @@ Blockly.Blocks['sql_agg_func'] = {
 
 sqlGenerator.forBlock['sql_agg_func'] = function(block) {
   const func = block.getFieldValue('FUNC');
-  const arg = sqlGenerator.valueToCode(block, 'ARG', sqlGenerator.ORDER_ATOMIC) || '*';
-  return [`${func}(${arg})`, sqlGenerator.ORDER_ATOMIC];
+  const arg = sqlGenerator.valueToCode(block, 'ARG', sqlGenerator.ORDER_ATOMIC) || '';
+  return [arg ? `${func}(${arg})` : `${func}()`, sqlGenerator.ORDER_ATOMIC];
 };
 
 // ASC / DESC (as column modifier)
@@ -478,3 +510,11 @@ sqlGenerator.scrub_ = function(block, code, thisOnly) {
   
   return code + nextCode;
 };
+
+// Call this instead of sqlGenerator.workspaceToCode(workspace) directly.
+// Resets the params array, generates code, and returns both together.
+export function generateParameterizedSQL(workspace) {
+  sqlGenerator.params = [];
+  const sql = sqlGenerator.workspaceToCode(workspace).trim();
+  return { sql, params: sqlGenerator.params };
+}

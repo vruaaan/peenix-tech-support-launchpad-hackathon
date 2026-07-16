@@ -2,11 +2,11 @@ import React, { useEffect, useRef } from 'react';
 import * as Blockly from 'blockly/core';
 import 'blockly/blocks';
 import * as En from 'blockly/msg/en'; 
-import { sqlGenerator } from '../blocks/sqlBlocks';
+import { formatSqlForDisplay, generateParameterizedSQL, sqlGenerator } from '../blocks/sqlBlocks';
 
 Blockly.setLocale(En);
 
-export default function BlockEditor({ onSqlChange }) {
+export default function BlockEditor({ onSqlChange, onQueryChange }) {
   const blocklyDiv = useRef(null);
   const workspace = useRef(null);
 
@@ -76,16 +76,15 @@ export default function BlockEditor({ onSqlChange }) {
       // 3. Optimized Listener
       workspace.current.addChangeListener((event) => {
         
-        // This is the magic line. It ignores clicks/scrolling, 
-        // but fires on ANY physical change to the blocks.
-        if (!event.isUiEvent) {
-          
-          const rawCode = sqlGenerator.workspaceToCode(workspace.current);
-          const cleanCode = rawCode.replace(/\n/g, ' ').trim(); 
-          
-          if (onSqlChange) {
-            onSqlChange(cleanCode); // This sends the data up to Editor.jsx!
-          }
+        // Ignore only pure UI events (click/scroll/selection). We still want
+        // field edits (e.g. dropdown/value changes) to regenerate SQL.
+        if (event.type !== Blockly.Events.UI) {
+          const { sql, params } = generateParameterizedSQL(workspace.current);
+          const cleanSql = sql.replace(/\n/g, ' ').trim();
+          const displaySql = formatSqlForDisplay(cleanSql, params);
+
+          if (onQueryChange) onQueryChange({ sql: cleanSql, params, displaySql });
+          if (onSqlChange) onSqlChange(displaySql);
         }
       });
     }

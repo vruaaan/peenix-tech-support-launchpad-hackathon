@@ -13,6 +13,12 @@ export default function PracticeEditor() {
     challengeId ? practiceQuestions.find((c) => String(c.id) === String(challengeId)) : null;
 
   const [generatedSql, setGeneratedSql] = useState('');
+  const [generatedParams, setGeneratedParams] = useState([]);
+  const [executeSql, setExecuteSql] = useState('');
+  const [queryError, setQueryError] = useState('');
+  const [resultColumns, setResultColumns] = useState([]);
+  const [resultRows, setResultRows] = useState([]);
+  const [dbLoadError, setDbLoadError] = useState('');
   const [resultsSplitPct, setResultsSplitPct] = useState(50);
   const [executeCount, setExecuteCount] = useState(0);
   const [expectedRows, setExpectedRows] = useState([]);
@@ -30,6 +36,10 @@ export default function PracticeEditor() {
     setExpectedRows([]);
     setExpectedColumns([]);
     setExpectedError('');
+    setQueryError('');
+    setResultColumns([]);
+    setResultRows([]);
+    setDbLoadError('');
   }, [challengeId]);
 
   useEffect(() => {
@@ -121,13 +131,59 @@ export default function PracticeEditor() {
   };
 
   const handleExecute = async () => {
-    setExecuteCount((c) => {
-      const next = c + 1;
-      if (next === 3) {
-        void runExpectedQuery();
+    try {
+      setQueryError('');
+      setResultColumns([]);
+      setResultRows([]);
+      setDbLoadError('');
+
+      const sql = String(executeSql || '').trim();
+      if (!sql) {
+        setQueryError('No SQL to execute yet.');
+        return;
       }
-      return next;
-    });
+
+      const db = await getDuckDb();
+      if (String(dbName).toLowerCase().endsWith('.csv')) {
+        await ensureCsvLoaded({ db, dbName, tableName: 'cefest' });
+      } else {
+        await ensureRelationalLoaded({ db, dbName });
+      }
+
+      const conn = await db.connect();
+      try {
+        const params = Array.isArray(generatedParams) ? generatedParams : [];
+        const res =
+          params.length > 0
+            ? await (async () => {
+                const stmt = await conn.prepare(sql);
+                try {
+                  return await stmt.query(...params);
+                } finally {
+                  await stmt.close();
+                }
+              })()
+            : await conn.query(sql);
+
+        const cols = res?.schema?.fields?.map((f) => f.name) ?? [];
+        const rows = typeof res?.toArray === 'function' ? res.toArray() : [];
+        setResultColumns(cols);
+        setResultRows(rows);
+      } finally {
+        await conn.close();
+      }
+    } catch (e) {
+      const msg = e?.message ?? String(e);
+      setResultColumns([]);
+      setResultRows([]);
+      setQueryError(msg);
+    } finally {
+      setExecuteCount((c) => {
+        const next = c + 1;
+        if (next === 3) void runExpectedQuery();
+        return next;
+      });
+    }
   };
 
   return (
@@ -160,7 +216,13 @@ export default function PracticeEditor() {
           ) : null}
         </div>
 
-        <BlockEditor onSqlChange={setGeneratedSql} />
+        <BlockEditor
+          onQueryChange={({ sql, params, displaySql }) => {
+            setExecuteSql(sql);
+            setGeneratedSql(displaySql);
+            setGeneratedParams(params);
+          }}
+        />
       </div>
 
       <div
@@ -219,10 +281,47 @@ export default function PracticeEditor() {
           <div ref={resultsContainerRef} className="flex-1 min-h-0 bg-slate-950 overflow-hidden p-4">
             <div className="h-full flex min-h-0">
               <div
-                className="h-full border-2 border-dashed border-slate-800 rounded-lg flex items-center justify-center text-slate-400 bg-slate-900/40 overflow-auto min-w-0"
+                className="h-full min-w-0 overflow-hidden"
                 style={{ width: `${resultsSplitPct}%` }}
               >
-              <p className="font-medium text-sm">Query results will appear here</p>
+                {dbLoadError ? (
+                  <div className="w-full h-full p-4 rounded-lg border border-red-900/40 bg-red-950/20 text-xs text-red-300 font-mono whitespace-pre-wrap overflow-auto">
+                    {dbLoadError}
+                  </div>
+                ) : queryError ? (
+                  <div className="w-full h-full p-4 rounded-lg border border-red-900/40 bg-red-950/20 text-xs text-red-300 font-mono whitespace-pre-wrap overflow-auto">
+                    {queryError}
+                  </div>
+                ) : resultRows.length === 0 ? (
+                  <div className="w-full h-full border-2 border-dashed border-slate-800 rounded-lg flex items-center justify-center text-slate-400 bg-slate-900/40">
+                    <p className="font-medium text-sm">Query results will appear here</p>
+                  </div>
+                ) : (
+                  <div className="w-full h-full overflow-auto p-2 rounded-lg border border-slate-800 bg-slate-900/20">
+                    <table className="w-full text-xs text-left border-separate border-spacing-0">
+                      <thead className="sticky top-0 bg-slate-950">
+                        <tr>
+                          {resultColumns.map((c) => (
+                            <th key={c} className="px-2 py-1 border-b border-slate-800 text-slate-300">
+                              {c}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {resultRows.map((row, idx) => (
+                          <tr key={idx} className="odd:bg-slate-950 even:bg-slate-900/30">
+                            {resultColumns.map((c) => (
+                              <td key={c} className="px-2 py-1 border-b border-slate-900 text-slate-200">
+                                {row?.[c] == null ? '' : String(row[c])}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
               </div>
 
               <div
