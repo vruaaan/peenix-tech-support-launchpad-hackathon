@@ -15,9 +15,9 @@ Blockly.Blocks['sql_select'] = {
   init: function() {
     this.appendDummyInput()
         .appendField("SELECT");
-    this.appendValueInput("COLUMNS")  // <-- socket for the Column block
+    this.appendValueInput("COLUMNS") // socket for COL block
         .setCheck("Column");
-    this.setNextStatement(true);      // still connects down to FROM, as before
+    this.setNextStatement(true, ["FROM"]);   // only FROM may follow
     this.setColour(230);
   }
 };
@@ -31,12 +31,11 @@ sqlGenerator.forBlock['sql_select'] = function(block) {
 Blockly.Blocks['sql_from'] = {
   init: function() {
     this.appendDummyInput()
-        .appendField("FROM")
-    this.appendValueInput("TABLE")
+        .appendField("FROM");
+    this.appendValueInput("TABLE")// socket for TABLE block
         .setCheck("Table");
-    // Accepts any statement block above it, and any statement block below it.
-    this.setPreviousStatement(true);
-    this.setNextStatement(true);
+    this.setPreviousStatement(true, "FROM"); // can previous can only be FROM
+    this.setNextStatement(true, ["JOIN", "WHERE", "GROUPBY", "HAVING", "ORDERBY", "LIMIT"]); // vertical socket accommodates all JOIN, WHERE, GROUP BY, HAVING, ORDERBY, LIMIT
     this.setColour(120);
   }
 };
@@ -51,13 +50,10 @@ Blockly.Blocks['sql_where'] = {
   init: function() {
     this.appendDummyInput()
         .appendField("WHERE");
-    // Accepts any statement block above it.
-    this.setPreviousStatement(true);
-    this.setNextStatement(true);
-
     this.appendValueInput("CONDITION")
         .setCheck("Condition");
-
+    this.setPreviousStatement(true, "WHERE");
+    this.setNextStatement(true, ["GROUPBY", "HAVING", "ORDERBY", "LIMIT"]);
     this.setColour(290);
   }
 };
@@ -74,9 +70,8 @@ Blockly.Blocks['sql_group_by'] = {
         .appendField("GROUP BY");
     this.appendValueInput("COLUMNS")
         .setCheck("Column");
-
-    this.setPreviousStatement(true);
-    this.setNextStatement(true);
+    this.setPreviousStatement(true, "GROUPBY");
+    this.setNextStatement(true, ["HAVING", "ORDERBY", "LIMIT"]);
     this.setColour(65);
   }
 };
@@ -93,9 +88,8 @@ Blockly.Blocks['sql_having'] = {
         .appendField("HAVING");
     this.appendValueInput("CONDITION")
         .setCheck("Condition");
-
-    this.setPreviousStatement(true);
-    this.setNextStatement(true);
+    this.setPreviousStatement(true, "HAVING");
+    this.setNextStatement(true, ["ORDERBY", "LIMIT"]);
     this.setColour(75);
   }
 };
@@ -112,9 +106,8 @@ Blockly.Blocks['sql_order_by'] = {
         .appendField("ORDER BY");
     this.appendValueInput("COLUMNS")
         .setCheck("Column");
-
-    this.setPreviousStatement(true);
-    this.setNextStatement(true);
+    this.setPreviousStatement(true, "ORDERBY");
+    this.setNextStatement(true, ["LIMIT"]);
     this.setColour(20);
   }
 };
@@ -130,16 +123,13 @@ Blockly.Blocks['sql_limit'] = {
     this.appendDummyInput()
         .appendField("LIMIT")
         .appendField(new Blockly.FieldNumber(10, 0, Infinity, 1), "LIMIT");
-
     this.appendValueInput("OFFSET")
         .setCheck("Offset")
         .appendField(" ");
-
-    this.setPreviousStatement(true);
+    this.setPreviousStatement(true, "LIMIT");   // already had no next — stays terminal
     this.setColour(0);
   }
 };
-
 sqlGenerator.forBlock['sql_limit'] = function(block) {
   const limit = Number(block.getFieldValue('LIMIT'));
   const offset = sqlGenerator.valueToCode(block, 'OFFSET', sqlGenerator.ORDER_ATOMIC) || '';
@@ -152,14 +142,13 @@ Blockly.Blocks['sql_join'] = {
   init: function() {
     this.appendDummyInput()
         .appendField("JOIN");
-    this.appendValueInput("TABLE")
+    this.appendValueInput("TABLE") // socket for TABLE 
         .setCheck("Table");
     this.appendValueInput("ON")
         .setCheck("On")
         .appendField(" ");
-
-    this.setPreviousStatement(true);
-    this.setNextStatement(true);
+    this.setPreviousStatement(true, "JOIN");
+    this.setNextStatement(true, ["JOIN", "WHERE", "GROUPBY", "HAVING", "ORDERBY", "LIMIT"]);
     this.setColour(140);
   }
 };
@@ -194,18 +183,16 @@ sqlGenerator.forBlock['sql_distinct'] = function(block) {
 // <COL>
 Blockly.Blocks['sql_column_name'] = {
   init: function() {
-    this.appendValueInput("Condition")     // open-ended socket, chains to the right
-        .setCheck("Condition")
+    this.appendDummyInput()
         .appendField(new Blockly.FieldTextInput("column_name"), "NAME");
-    this.setOutput(true, "Column"); // plugs into SELECT/WHERE etc.
+    this.setOutput(true, "Column");
     this.setColour(230);
   }
 };
 
 sqlGenerator.forBlock['sql_column_name'] = function(block) {
   const name = block.getFieldValue('NAME');
-  const modifier = sqlGenerator.valueToCode(block, "Condition", sqlGenerator.ORDER_ATOMIC) || '';
-  return [`${name} ${modifier}`.trim(), sqlGenerator.ORDER_ATOMIC];
+  return [name, sqlGenerator.ORDER_ATOMIC];
 };
 
 // (*)
@@ -264,11 +251,10 @@ Blockly.Blocks['sql_null_check'] = {
     this.appendDummyInput()
         .appendField("IS")
         .appendField(new Blockly.FieldDropdown([
-          ["NULL", "NULL"],
-          ["NOT NULL", "NOT NULL"]
+            ["NULL","NULL"],
+            ["NOT NULL","NOT NULL"]
         ]), "NULL_CHECK");
-
-    this.setOutput(true, "Condition");   // plugs into the column block's socket
+    this.setOutput(true, "Modifier");
     this.setColour(120);
   }
 };
@@ -278,20 +264,20 @@ sqlGenerator.forBlock['sql_null_check'] = function(block) {
   return [`IS ${check}`, sqlGenerator.ORDER_ATOMIC];
 };
 
-// <OPERATOR> <value> - condition
+// <OPERATOR> <value> —  Modifier
 Blockly.Blocks['sql_ops'] = {
   init: function() {
     this.appendDummyInput()
         .appendField(new Blockly.FieldDropdown([
-          ["=", "="],
-          ["!=", "!="],
-          [">=", ">="],
-          ["<=", "<="],
-          [">", ">"],
-          ["<", "<"]
+            ["=","="],
+            ["!=","!="],
+            [">=",">="],
+            ["<=","<="],
+            [">",">"],
+            ["<","<"]
         ]), "OPERATOR")
         .appendField(new Blockly.FieldTextInput("value"), "VALUE");
-    this.setOutput(true, "Condition");   // plugs behind a column block
+    this.setOutput(true, "Modifier");
     this.setColour(120);
   }
 };
@@ -306,12 +292,11 @@ Blockly.Blocks['sql_like'] = {
   init: function() {
     this.appendDummyInput()
         .appendField(new Blockly.FieldDropdown([
-          ["LIKE", "LIKE"],
-          ["NOT LIKE", "NOT LIKE"]
+            ["LIKE","LIKE"],
+            ["NOT LIKE","NOT LIKE"]
         ]), "LIKE_OP")
         .appendField(new Blockly.FieldTextInput("%pattern%"), "PATTERN");
-
-    this.setOutput(true, "Condition");   // plugs behind a column block
+    this.setOutput(true, "Modifier");
     this.setColour(120);
   }
 };
@@ -328,7 +313,7 @@ Blockly.Blocks['sql_in'] = {
     this.appendDummyInput()
         .appendField("IN")
         .appendField(new Blockly.FieldTextInput("<list>"), "LIST");
-    this.setOutput(true, "Condition");
+    this.setOutput(true, "Modifier");
     this.setColour(120);
   }
 };
@@ -337,6 +322,27 @@ sqlGenerator.forBlock['sql_in'] = function(block) {
   const list = block.getFieldValue('LIST');
   return [`IN (${list})`, sqlGenerator.ORDER_ATOMIC];
 };
+
+// <column> <modifier> -> Condition, the real bridge
+Blockly.Blocks['sql_condition'] = {
+  init: function() {
+    this.appendValueInput("COLUMN")
+        .setCheck("Column");
+    this.appendValueInput("MODIFIER")
+        .setCheck("Modifier")
+        .appendField(" ");
+    this.setOutput(true, "Condition");   // now correctly produces a Condition
+    this.setColour(290);
+  }
+};
+
+sqlGenerator.forBlock['sql_condition'] = function(block) {
+  const column = sqlGenerator.valueToCode(block, 'COLUMN', sqlGenerator.ORDER_ATOMIC) || '';
+  const mod = sqlGenerator.valueToCode(block, 'MODIFIER', sqlGenerator.ORDER_ATOMIC) || '';
+  return [`${column} ${mod}`.trim(), sqlGenerator.ORDER_ATOMIC];
+};
+
+
 
 // AND/OR chaining wrapper: <cond> (AND|OR) <cond>
 Blockly.Blocks['sql_bool_op'] = {
@@ -382,25 +388,6 @@ sqlGenerator.forBlock['sql_value'] = function(block) {
   return [value, sqlGenerator.ORDER_ATOMIC];
 };
 
-// <column> <operator/modifier> -> Condition
-Blockly.Blocks['sql_condition'] = {
-  init: function() {
-    this.appendValueInput("COLUMN")
-        .setCheck("Column");
-    this.appendValueInput("Condition")
-        .setCheck("Condition")
-        .appendField(" ");
-    this.setOutput(true, "Condition");
-    this.setColour(290);
-  }
-};
-
-sqlGenerator.forBlock['sql_condition'] = function(block) {
-  const column = sqlGenerator.valueToCode(block, 'COLUMN', sqlGenerator.ORDER_ATOMIC) || '';
-  const mod = sqlGenerator.valueToCode(block, "Condition", sqlGenerator.ORDER_ATOMIC) || '';
-  return [`${column} ${mod}`.trim(), sqlGenerator.ORDER_ATOMIC];
-};
-
 // AGG_FUNC(column|*)
 Blockly.Blocks['sql_agg_func'] = {
   init: function() {
@@ -414,11 +401,6 @@ Blockly.Blocks['sql_agg_func'] = {
           ["MAX", "MAX"]
         ]), "FUNC")
         .appendField("("); 
-        
-    // We intentionally leave off the closing ")" in the UI here so it doesn't 
-    // drop to a new line. The generator still handles the closing bracket!
-
-    // FALSE removes the internal gaps
     this.setInputsInline(false);
     this.setOutput(true, "Column");
     this.setColour(230);
@@ -436,10 +418,10 @@ Blockly.Blocks['sql_sort_dir'] = {
   init: function() {
     this.appendDummyInput()
         .appendField(new Blockly.FieldDropdown([
-          ["ASC", "ASC"],
-          ["DESC", "DESC"]
+            ["ASC","ASC"],
+            ["DESC","DESC"]
         ]), "DIR");
-    this.setOutput(true, "Condition");
+    this.setOutput(true, "SortDir");
     this.setColour(120);
   }
 };
@@ -482,7 +464,24 @@ sqlGenerator.forBlock['sql_on'] = function(block) {
 };
 
 
+// <column> <ASC/DESC> -> Column — new bridge so ORDER BY can take sort direction
+Blockly.Blocks['sql_order_item'] = {
+  init: function() {
+    this.appendValueInput("COLUMN")
+        .setCheck("Column");
+    this.appendValueInput("DIR")
+        .setCheck("SortDir")
+        .appendField(" ");
+    this.setOutput(true, "Column");   // outputs Column so it drops into ORDER BY's socket
+    this.setColour(20);
+  }
+};
 
+sqlGenerator.forBlock['sql_order_item'] = function(block) {
+  const column = sqlGenerator.valueToCode(block, 'COLUMN', sqlGenerator.ORDER_ATOMIC) || '';
+  const dir = sqlGenerator.valueToCode(block, 'DIR', sqlGenerator.ORDER_ATOMIC) || '';
+  return [`${column} ${dir}`.trim(), sqlGenerator.ORDER_ATOMIC];
+};
 
 
 
