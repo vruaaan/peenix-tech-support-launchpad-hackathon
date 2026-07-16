@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+﻿import React, { useEffect, useMemo, useRef } from 'react';
 import * as Blockly from 'blockly/core';
 import 'blockly/blocks';
 import * as En from 'blockly/msg/en'; 
@@ -40,6 +40,7 @@ export default function BlockEditor({ onSqlChange, onQueryChange, cacheKey }) {
 
     if (!workspace.current && blocklyDiv.current) {
       workspace.current = Blockly.inject(blocklyDiv.current, {
+        renderer : "geras",
         toolbox: `
           <xml xmlns="https://developers.google.com/blockly/xml">
             <label text="VERTICAL BLOCKS" web-class="sqleazy-toolbox-label"></label>
@@ -63,6 +64,7 @@ export default function BlockEditor({ onSqlChange, onQueryChange, cacheKey }) {
             <block type="sql_null_check"></block>
             <block type="sql_ops"></block>
             <block type="sql_like"></block>
+            <block type="sql_value"></block>
             <block type="sql_in"></block>
             <block type="sql_sort_dir"></block>
             <block type="sql_offset"></block>

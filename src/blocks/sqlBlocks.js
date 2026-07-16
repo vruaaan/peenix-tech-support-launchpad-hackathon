@@ -1,4 +1,4 @@
-import * as Blockly from 'blockly/core';
+﻿import * as Blockly from 'blockly/core';
 
 // 1. Initialize custom SQL Generator
 export const sqlGenerator = new Blockly.Generator('SQL');
@@ -303,6 +303,23 @@ sqlGenerator.forBlock['sql_alias'] = function(block) {
   return [`AS ${alias} ${nextCode}`.trim(), sqlGenerator.ORDER_ATOMIC];
 };
 
+// <VALUE> — parameterized literal for comparisons/LIKE/etc.
+Blockly.Blocks['sql_value'] = {
+  init: function() {
+    this.appendDummyInput()
+      .appendField(new Blockly.FieldTextInput('value'), 'VALUE');
+    this.setOutput(true, 'Value');
+    this.setTooltip('A literal value (executed as a parameter, displayed as text).');
+    this.setColour(160);
+  },
+};
+
+sqlGenerator.forBlock['sql_value'] = function(block) {
+  const value = block.getFieldValue('VALUE');
+  const placeholder = sqlGenerator.addParam(value);
+  return [placeholder, sqlGenerator.ORDER_ATOMIC];
+};
+
 // IS NULL/NOT NULL - condition
 Blockly.Blocks['sql_null_check'] = {
   init: function() {
@@ -326,48 +343,52 @@ sqlGenerator.forBlock['sql_null_check'] = function(block) {
 // <OPERATOR> <value> —  Modifier
 Blockly.Blocks['sql_ops'] = {
   init: function() {
-    this.appendDummyInput()
-        .appendField(new Blockly.FieldDropdown([
-            ["=","="],
-            ["!=","!="],
-            [">=",">="],
-            ["<=","<="],
-            [">",">"],
-            ["<","<"]
-        ]), "OPERATOR")
-        .appendField(new Blockly.FieldTextInput("value"), "VALUE");
+    this.appendDummyInput().appendField(
+      new Blockly.FieldDropdown([
+        ['=', '='],
+        ['!=', '!='],
+        ['>=', '>='],
+        ['<=', '<='],
+        ['>', '>'],
+        ['<', '<'],
+      ]),
+      'OPERATOR'
+    );
+    // Accept either a literal value (parameterized) or a subquery block (currently outputs "Table").
+    this.appendValueInput('RIGHT').setCheck(['Value', 'Table']).appendField(' ');
     this.setOutput(true, "Modifier");
-    this.setTooltip('Comparison modifier (e.g. = 10, >= 3).');
+    this.setTooltip('Comparison modifier (e.g. = value, >= value, or = (subquery)).');
     this.setColour(120);
   }
 };
 sqlGenerator.forBlock['sql_ops'] = function(block) {
   const operator = block.getFieldValue('OPERATOR');
-  const value = block.getFieldValue('VALUE');
-  const placeholder = sqlGenerator.addParam(value);
-  return [`${operator} ${placeholder}`, sqlGenerator.ORDER_ATOMIC];
+  const right = sqlGenerator.valueToCode(block, 'RIGHT', sqlGenerator.ORDER_ATOMIC) || '';
+  return [right ? `${operator} ${right}`.trim() : `${operator}`, sqlGenerator.ORDER_ATOMIC];
 };
 
 // <LIKE/NOT LIKE> <PATTERN> - e.g. LIKE '%john%'
 Blockly.Blocks['sql_like'] = {
   init: function() {
-    this.appendDummyInput()
-        .appendField(new Blockly.FieldDropdown([
-            ["LIKE","LIKE"],
-            ["NOT LIKE","NOT LIKE"]
-        ]), "LIKE_OP")
-        .appendField(new Blockly.FieldTextInput("%pattern%"), "PATTERN");
+    this.appendDummyInput().appendField(
+      new Blockly.FieldDropdown([
+        ['LIKE', 'LIKE'],
+        ['NOT LIKE', 'NOT LIKE'],
+      ]),
+      'LIKE_OP'
+    );
+    // Accept either a literal value (parameterized) or a subquery block (currently outputs "Table").
+    this.appendValueInput('PATTERN').setCheck(['Value', 'Table']).appendField(' ');
     this.setOutput(true, "Modifier");
-    this.setTooltip("Pattern match modifier (LIKE '%abc%').");
+    this.setTooltip("Pattern match modifier (LIKE value or LIKE (subquery)).");
     this.setColour(120);
   }
 };
 
 sqlGenerator.forBlock['sql_like'] = function(block) {
   const op = block.getFieldValue('LIKE_OP');
-  const pattern = block.getFieldValue('PATTERN');
-  const placeholder = sqlGenerator.addParam(pattern);
-  return [`${op} ${placeholder}`, sqlGenerator.ORDER_ATOMIC];
+  const pattern = sqlGenerator.valueToCode(block, 'PATTERN', sqlGenerator.ORDER_ATOMIC) || '';
+  return [pattern ? `${op} ${pattern}`.trim() : `${op}`, sqlGenerator.ORDER_ATOMIC];
 };
 
 // IN (<list>)
@@ -427,8 +448,7 @@ Blockly.Blocks['sql_agg_func'] = {
           ["AVG", "AVG"],
           ["MIN", "MIN"],
           ["MAX", "MAX"]
-        ]), "FUNC")
-        .appendField("("); 
+        ]), "FUNC");
     this.setInputsInline(false);
     this.setOutput(true, "Column");
     this.setTooltip('Aggregate function (COUNT/SUM/AVG/MIN/MAX).');

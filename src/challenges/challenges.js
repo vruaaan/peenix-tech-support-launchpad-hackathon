@@ -1,4 +1,4 @@
-export const practiceLevels = [ // details for rendering inside questions page
+﻿export const practiceLevels = [ // details for rendering inside questions page
     {
     id: 'T',
     title: 'Tutorial',
