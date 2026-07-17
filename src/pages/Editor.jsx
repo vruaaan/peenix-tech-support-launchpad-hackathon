@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import * as Blockly from 'blockly/core';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import BlockEditor from '../components/BlockEditor';
 import { practiceQuestions } from '../challenges/challenges';
 import { ensureUploadedDbLoaded, getDuckDb } from '../db/duckdb';
 import { getUploadedDatabaseMeta } from '../db/uploadStore';
+import { pickFirstMappableSuggestion, runSuggestInference } from '../lib/onnxSuggest';
 
 export default function Editor() {
   const { dbName } = useParams();
@@ -24,6 +26,11 @@ export default function Editor() {
   const [resultRows, setResultRows] = useState([]);
   const [dbLoadError, setDbLoadError] = useState('');
   const [uploadedTableCount, setUploadedTableCount] = useState(null);
+  const [suggestError, setSuggestError] = useState('');
+  const [suggestResult, setSuggestResult] = useState(null);
+  const [isSuggesting, setIsSuggesting] = useState(false);
+  const [isSuggestPanelOpen, setIsSuggestPanelOpen] = useState(false);
+  const blocklyWorkspaceRef = useRef(null);
 
   // Dragging logic refs
   const panelRef = useRef(null);
@@ -151,25 +158,125 @@ export default function Editor() {
     navigate(`${base}${encodeURIComponent(dbName)}${suffix ? `?${suffix}` : ''}`);
   };
 
+  const handleSuggest = async () => {
+    try {
+      setSuggestError('');
+      setSuggestResult(null);
+      setIsSuggesting(true);
+
+      const sqlText = String(generatedSql || '').trim();
+      if (!sqlText) {
+        setSuggestError('No query yet — build a query first so Suggest has something to read.');
+        return;
+      }
+
+      const out = await runSuggestInference({ sqlText });
+      if (!out?.ok) {
+        setSuggestError(out?.message ?? 'Suggest failed.');
+        return;
+      }
+
+      setSuggestResult(out);
+
+      const ws = blocklyWorkspaceRef.current;
+      if (!ws) {
+        setSuggestError('Blockly workspace not ready yet.');
+        return;
+      }
+
+      try {
+        const picked = pickFirstMappableSuggestion(out?.suggestions);
+        if (!picked) {
+          const first = out?.suggestions?.[0]?.token;
+          setSuggestError(`No UI mapping for suggested token: ${String(first)}`);
+          return;
+        }
+        const block = ws.newBlock(picked.mapped.type);
+        if (picked.mapped.fields) {
+          for (const [k, v] of Object.entries(picked.mapped.fields)) {
+            try {
+              block.setFieldValue(String(v), String(k));
+            } catch {
+              // ignore field mismatch
+            }
+          }
+        }
+        block.initSvg();
+        block.render();
+        const m = ws.getMetrics();
+        const x = (m?.viewLeft ?? 0) + 20;
+        const y = (m?.viewTop ?? 0) + 140;
+        block.moveBy(x, y);
+      } catch (e) {
+        setSuggestError(e?.message ?? String(e));
+      }
+    } catch (e) {
+      setSuggestError(e?.message ?? String(e));
+    } finally {
+      setIsSuggesting(false);
+    }
+  };
+
   return (
     <div className="flex-1 flex flex-col min-h-0 bg-slate-950 text-slate-100">
       {/* Top Section: Workspace */}
       <div className="flex-1 flex min-h-0 relative">
-        <div className="absolute top-4 left-4 z-10 bg-slate-900/80 backdrop-blur px-4 py-2 rounded-lg border border-slate-800 shadow-sm max-w-[48rem]">
-          <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-            Active DB:{' '}
+        <div className="absolute top-4 left-4 z-10 flex flex-col gap-2">
+          <div className="bg-slate-900/80 backdrop-blur px-4 py-2 rounded-lg border border-slate-800 shadow-sm max-w-[48rem]">
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+              Active DB:{' '}
+              <button
+                type="button"
+                onClick={handleOpenTables}
+                className="text-blue-600 hover:text-blue-400 underline underline-offset-2 pointer-events-auto normal-case font-semibold break-all text-left"
+              >
+                {dbName}
+              </button>
+            </span>
+          </div>
+
+          <div className="bg-slate-900/80 backdrop-blur px-3 py-2 rounded-lg border border-slate-800 shadow-sm w-fit">
             <button
               type="button"
-              onClick={handleOpenTables}
-              className="text-blue-600 hover:text-blue-400 underline underline-offset-2 pointer-events-auto normal-case font-semibold break-all text-left"
+              onClick={() => setIsSuggestPanelOpen((v) => !v)}
+              className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-slate-200 hover:text-white transition-colors"
+              title={isSuggestPanelOpen ? 'Hide suggestions' : 'Show suggestions'}
             >
-              {dbName}
+              <span>AI</span>
+              <svg
+                viewBox="0 0 24 24"
+                className={`w-4 h-4 transition-transform ${isSuggestPanelOpen ? 'rotate-180' : ''}`}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" />
+              </svg>
             </button>
-          </span>
+
+            {isSuggestPanelOpen ? (
+              <div className="mt-2 flex items-center gap-2 flex-wrap">
+                <button
+                  type="button"
+                  onClick={handleSuggest}
+                  disabled={isSuggesting}
+                  className="px-3 py-1 bg-slate-700/80 hover:bg-slate-600/80 disabled:opacity-60 disabled:cursor-not-allowed text-slate-200 text-xs font-bold rounded-md transition-colors"
+                >
+                  {isSuggesting ? 'Suggesting…' : 'Suggest'}
+                </button>
+                {suggestError ? (
+                  <span className="text-xs text-rose-300 max-w-[24rem] break-words">{suggestError}</span>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
         </div>
 
         <BlockEditor
           cacheKey={queryId ? `sandbox:${dbName}:query:${queryId}` : `sandbox:${dbName}`}
+          onWorkspaceReady={(ws) => {
+            blocklyWorkspaceRef.current = ws;
+          }}
           onQueryChange={({ sql, params, displaySql }) => {
             setExecuteSql(sql);
             setGeneratedSql(displaySql);
@@ -215,14 +322,6 @@ export default function Editor() {
                 </svg>
                 <span>Execute</span>
               </button>
-              <button
-                type="button"
-                disabled
-                title="Coming soon"
-                className="px-4 py-1.5 bg-slate-700/60 text-slate-200 text-sm font-bold rounded-md shadow-lg shadow-slate-950/20 opacity-60 cursor-not-allowed"
-              >
-                Suggest
-              </button>
             </div>
           </div>
         </div>
@@ -230,7 +329,16 @@ export default function Editor() {
         {/* Bottom Bar: Results Table */}
         <div className="flex-1 min-h-0 bg-slate-950 p-0 flex flex-col">
           <div className="bg-slate-900 px-4 py-2 border-b border-slate-800 shrink-0">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">Query Results</span>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">Query Results</span>
+              {suggestError ? (
+                <span className="text-[10px] font-bold uppercase tracking-widest text-rose-300">Suggest error</span>
+              ) : suggestResult ? (
+                <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-300">
+                  Suggest ready
+                </span>
+              ) : null}
+            </div>
           </div>
           <div className="flex-1 flex items-center justify-center bg-slate-950 overflow-auto p-4">
             {dbLoadError ? (
@@ -240,6 +348,21 @@ export default function Editor() {
             ) : queryError ? (
               <div className="w-full h-full p-4 rounded-lg border border-red-900/40 bg-red-950/20 text-xs text-red-300 font-mono whitespace-pre-wrap overflow-auto">
                 {queryError}
+              </div>
+            ) : suggestError ? (
+              <div className="w-full h-full p-4 rounded-lg border border-rose-900/40 bg-rose-950/20 text-xs text-rose-300 font-mono whitespace-pre-wrap overflow-auto">
+                {suggestError}
+              </div>
+            ) : suggestResult ? (
+              <div className="w-full h-full p-4 rounded-lg border border-emerald-900/40 bg-emerald-950/10 text-xs text-emerald-200 font-mono whitespace-pre-wrap overflow-auto">
+                {JSON.stringify(
+                  {
+                    outputs: Object.keys(suggestResult.results ?? {}),
+                    debug: suggestResult.debug,
+                  },
+                  null,
+                  2,
+                )}
               </div>
             ) : resultRows.length === 0 ? (
               <div className="w-full h-full border-2 border-dashed border-slate-800 rounded-lg flex items-center justify-center text-slate-400 bg-slate-900/40">

@@ -1,9 +1,11 @@
+import * as Blockly from 'blockly/core';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import BlockEditor from '../components/BlockEditor';
 import { practiceQuestions } from '../challenges/challenges';
 import { ensureCsvLoaded, ensureRelationalLoaded, getDuckDb } from '../db/duckdb';
 import { getPracticeQuestionStatus, setPracticeQuestionStatus } from '../lib/practiceProgress';
+import { pickFirstMappableSuggestion, runSuggestInference } from '../lib/onnxSuggest';
 
 export default function PracticeEditor() {
   const { dbName } = useParams();
@@ -30,6 +32,10 @@ export default function PracticeEditor() {
   const [isAnsOpen, setIsAnsOpen] = useState(false);
   const [isExpectedCached, setIsExpectedCached] = useState(false);
   const [answerStatusState, setAnswerStatusState] = useState({ state: 'no_query', label: 'NO QUERY' });
+  const [suggestError, setSuggestError] = useState('');
+  const [suggestResult, setSuggestResult] = useState(null);
+  const [isSuggesting, setIsSuggesting] = useState(false);
+  const [isSuggestPanelOpen, setIsSuggestPanelOpen] = useState(false);
 
   const panelRef = useRef(null);
   const isDraggingRef = useRef(false);
@@ -38,6 +44,7 @@ export default function PracticeEditor() {
   const isResultsDraggingRef = useRef(false);
   const expectedCachePromiseRef = useRef(null);
   const answerCheckRunIdRef = useRef(0);
+  const blocklyWorkspaceRef = useRef(null);
 
   const normalizeSql = (sql) =>
     String(sql ?? '')
@@ -84,6 +91,10 @@ export default function PracticeEditor() {
     setDbLoadError('');
     setIsHintOpen(false);
     setIsAnsOpen(false);
+    setSuggestError('');
+    setSuggestResult(null);
+    setIsSuggesting(false);
+    setIsSuggestPanelOpen(false);
   }, [challengeId]);
 
   useEffect(() => {
@@ -194,6 +205,65 @@ export default function PracticeEditor() {
   const handleResultsDividerMouseDown = () => {
     isResultsDraggingRef.current = true;
     document.body.classList.add('select-none');
+  };
+
+  const handleSuggest = async () => {
+    try {
+      setSuggestError('');
+      setSuggestResult(null);
+      setIsSuggesting(true);
+
+      const sqlText = String(generatedSql || '').trim();
+      if (!sqlText) {
+        setSuggestError('No query yet — build a query first so Suggest has something to read.');
+        return;
+      }
+
+      const out = await runSuggestInference({ sqlText });
+      if (!out?.ok) {
+        setSuggestError(out?.message ?? 'Suggest failed.');
+        return;
+      }
+
+      setSuggestResult(out);
+
+      const ws = blocklyWorkspaceRef.current;
+      if (!ws) {
+        setSuggestError('Blockly workspace not ready yet.');
+        return;
+      }
+
+      try {
+        const picked = pickFirstMappableSuggestion(out?.suggestions);
+        if (!picked) {
+          const first = out?.suggestions?.[0]?.token;
+          setSuggestError(`No UI mapping for suggested token: ${String(first)}`);
+          return;
+        }
+        const block = ws.newBlock(picked.mapped.type);
+        if (picked.mapped.fields) {
+          for (const [k, v] of Object.entries(picked.mapped.fields)) {
+            try {
+              block.setFieldValue(String(v), String(k));
+            } catch {
+              // ignore field mismatch
+            }
+          }
+        }
+        block.initSvg();
+        block.render();
+        const m = ws.getMetrics();
+        const x = (m?.viewLeft ?? 0) + 20;
+        const y = (m?.viewTop ?? 0) + 140;
+        block.moveBy(x, y);
+      } catch (e) {
+        setSuggestError(e?.message ?? String(e));
+      }
+    } catch (e) {
+      setSuggestError(e?.message ?? String(e));
+    } finally {
+      setIsSuggesting(false);
+    }
   };
 
   const runExpectedQuery = async () => {
@@ -341,17 +411,18 @@ export default function PracticeEditor() {
   return (
     <div className="flex-1 flex flex-col min-h-0 bg-slate-950 text-slate-100">
       <div className="flex-1 flex min-h-0 relative">
-        {isInfoCollapsed ? (
-          <button
-            type="button"
-            onClick={() => setIsInfoCollapsed(false)}
-            className="absolute top-4 left-4 z-10 px-3 py-2 rounded-lg border border-slate-800 bg-slate-900/70 backdrop-blur text-xs font-bold uppercase tracking-widest text-slate-200 hover:bg-slate-900/85 transition-colors shadow-sm"
-            title="Show info"
-          >
-            Info
-          </button>
-        ) : (
-          <div className="absolute top-4 left-4 z-10 bg-slate-900/80 backdrop-blur px-4 py-2 rounded-lg border border-slate-800 shadow-sm max-w-[48rem] relative max-h-28 overflow-auto">
+        <div className="absolute top-4 left-4 z-10 flex flex-col gap-2">
+          {isInfoCollapsed ? (
+            <button
+              type="button"
+              onClick={() => setIsInfoCollapsed(false)}
+              className="px-3 py-2 rounded-lg border border-slate-800 bg-slate-900/70 backdrop-blur text-xs font-bold uppercase tracking-widest text-slate-200 hover:bg-slate-900/85 transition-colors shadow-sm w-fit"
+              title="Show info"
+            >
+              Info
+            </button>
+          ) : (
+            <div className="bg-slate-900/80 backdrop-blur px-4 py-2 rounded-lg border border-slate-800 shadow-sm max-w-[48rem] relative max-h-28 overflow-auto">
             <button
               type="button"
               onClick={() => setIsInfoCollapsed(true)}
@@ -441,11 +512,51 @@ export default function PracticeEditor() {
                 ) : null}
               </div>
             ) : null}
+            </div>
+          )}
+
+          <div className="bg-slate-900/80 backdrop-blur px-3 py-2 rounded-lg border border-slate-800 shadow-sm w-fit">
+            <button
+              type="button"
+              onClick={() => setIsSuggestPanelOpen((v) => !v)}
+              className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-slate-200 hover:text-white transition-colors"
+              title={isSuggestPanelOpen ? 'Hide suggestions' : 'Show suggestions'}
+            >
+              <span>AI</span>
+              <svg
+                viewBox="0 0 24 24"
+                className={`w-4 h-4 transition-transform ${isSuggestPanelOpen ? 'rotate-180' : ''}`}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
+
+            {isSuggestPanelOpen ? (
+              <div className="mt-2 flex items-center gap-2 flex-wrap">
+                <button
+                  type="button"
+                  onClick={handleSuggest}
+                  disabled={isSuggesting}
+                  className="px-3 py-1 bg-slate-700/80 hover:bg-slate-600/80 disabled:opacity-60 disabled:cursor-not-allowed text-slate-200 text-xs font-bold rounded-md transition-colors"
+                >
+                  {isSuggesting ? 'Suggesting…' : 'Suggest'}
+                </button>
+                {suggestError ? (
+                  <span className="text-xs text-rose-300 max-w-[24rem] break-words">{suggestError}</span>
+                ) : null}
+              </div>
+            ) : null}
           </div>
-        )}
+        </div>
 
         <BlockEditor
           cacheKey={`practice:${dbName}:${challengeId ?? 'free'}`}
+          onWorkspaceReady={(ws) => {
+            blocklyWorkspaceRef.current = ws;
+          }}
           onQueryChange={({ sql, params, displaySql }) => {
             setExecuteSql(sql);
             setGeneratedSql(displaySql);
@@ -487,14 +598,6 @@ export default function PracticeEditor() {
                   ></path>
                 </svg>
                 <span>Execute</span>
-              </button>
-              <button
-                type="button"
-                disabled
-                title="Coming soon"
-                className="px-4 py-1.5 bg-slate-700/60 text-slate-200 text-sm font-bold rounded-md shadow-lg shadow-slate-950/20 opacity-60 cursor-not-allowed"
-              >
-                Suggest
               </button>
             </div>
           </div>

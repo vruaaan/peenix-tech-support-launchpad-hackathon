@@ -7,7 +7,7 @@ import { formatSqlForDisplay, generateParameterizedSQL, sqlGenerator } from '../
 Blockly.setLocale(En);
 Blockly.Tooltip.HOVER_MS = 0;
 
-export default function BlockEditor({ onSqlChange, onQueryChange, cacheKey }) {
+export default function BlockEditor({ onSqlChange, onQueryChange, cacheKey, onWorkspaceReady }) {
   const blocklyDiv = useRef(null);
   const workspace = useRef(null);
   const saveTimerRef = useRef(null);
@@ -95,6 +95,14 @@ export default function BlockEditor({ onSqlChange, onQueryChange, cacheKey }) {
         trashcan: true,
         grid: { spacing: 20, length: 0, colour: '#0f172a', snap: true },
       });
+
+      if (typeof onWorkspaceReady === 'function') {
+        try {
+          onWorkspaceReady(workspace.current);
+        } catch {
+          // ignore
+        }
+      }
 
       if (storageKey) {
         try {
