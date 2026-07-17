@@ -28,6 +28,7 @@ export default function PracticeEditor() {
   const [isInfoCollapsed, setIsInfoCollapsed] = useState(false);
   const [isAnsOpen, setIsAnsOpen] = useState(false);
   const [isExpectedCached, setIsExpectedCached] = useState(false);
+  const [answerStatusState, setAnswerStatusState] = useState({ state: 'no_query', label: 'NO QUERY' });
 
   const panelRef = useRef(null);
   const isDraggingRef = useRef(false);
@@ -35,6 +36,7 @@ export default function PracticeEditor() {
   const resultsContainerRef = useRef(null);
   const isResultsDraggingRef = useRef(false);
   const expectedCachePromiseRef = useRef(null);
+  const answerCheckRunIdRef = useRef(0);
 
   const normalizeSql = (sql) =>
     String(sql ?? '')
@@ -43,6 +45,21 @@ export default function PracticeEditor() {
       .trim()
       .toLowerCase();
 
+  const compareResults = (userCols, userRows, expCols, expRows) => {
+    const colsMatch =
+      userCols.length === expCols.length && userCols.every((c, i) => String(c) === String(expCols[i]));
+    if (!colsMatch) return false;
+    if (userRows.length !== expRows.length) return false;
+
+    const rowKey = (row, cols) =>
+      JSON.stringify(cols.map((c) => (row && Object.prototype.hasOwnProperty.call(row, c) ? row[c] : null)));
+
+    for (let i = 0; i < userRows.length; i++) {
+      if (rowKey(userRows[i], userCols) !== rowKey(expRows[i], expCols)) return false;
+    }
+    return true;
+  };
+
   useEffect(() => {
     setExecuteCount(0);
     setExpectedRows([]);
@@ -50,6 +67,7 @@ export default function PracticeEditor() {
     setExpectedError('');
     setIsExpectedCached(false);
     expectedCachePromiseRef.current = null;
+    setAnswerStatusState({ state: 'no_query', label: 'NO QUERY' });
     setQueryError('');
     setResultColumns([]);
     setResultRows([]);
@@ -103,6 +121,7 @@ export default function PracticeEditor() {
   }, []);
 
   const answerStatus = useMemo(() => {
+    return answerStatusState;
     if (!challenge) return { state: 'idle', label: '' };
 
     // Layer 1: SQL text match (normalized). If equal, mark correct immediately.
@@ -215,6 +234,9 @@ export default function PracticeEditor() {
   };
 
   const handleExecute = async () => {
+    const runId = ++answerCheckRunIdRef.current;
+    setAnswerStatusState({ state: 'pending', label: 'Checking…' });
+    const generatedSqlSnapshot = generatedSql;
     try {
       setQueryError('');
       setResultColumns([]);
@@ -224,6 +246,7 @@ export default function PracticeEditor() {
       const sql = String(executeSql || '').trim();
       if (!sql) {
         setQueryError('No SQL to execute yet.');
+        setAnswerStatusState({ state: 'no_query', label: 'NO QUERY' });
         return;
       }
 
@@ -256,6 +279,36 @@ export default function PracticeEditor() {
         const rows = typeof res?.toArray === 'function' ? res.toArray() : [];
         setResultColumns(cols);
         setResultRows(rows);
+
+        // Layer 1: normalized SQL match.
+        const userSqlNorm = normalizeSql(generatedSqlSnapshot);
+        const ansSqlNorm = normalizeSql(challenge?.ans);
+        if (userSqlNorm && ansSqlNorm && userSqlNorm === ansSqlNorm) {
+          if (runId === answerCheckRunIdRef.current) {
+            setAnswerStatusState({ state: 'correct', label: 'Correct' });
+          }
+          return;
+        }
+
+        // Layer 2: compare result sets against cached expected results.
+        const finalizeWithExpected = () => {
+          if (runId !== answerCheckRunIdRef.current) return;
+          if (expectedError) {
+            setAnswerStatusState({ state: 'error', label: 'Expected error' });
+            return;
+          }
+          if (compareResults(cols, rows, expectedColumns, expectedRows)) {
+            setAnswerStatusState({ state: 'correct', label: 'Correct' });
+          } else {
+            setAnswerStatusState({ state: 'incorrect', label: 'Incorrect' });
+          }
+        };
+
+        if (isExpectedCached) {
+          finalizeWithExpected();
+        } else {
+          void ensureExpectedCached().then(finalizeWithExpected);
+        }
       } finally {
         await conn.close();
       }
@@ -264,6 +317,9 @@ export default function PracticeEditor() {
       setResultColumns([]);
       setResultRows([]);
       setQueryError(msg);
+      if (runId === answerCheckRunIdRef.current) {
+        setAnswerStatusState({ state: 'incorrect', label: 'Incorrect' });
+      }
     } finally {
       setExecuteCount((c) => c + 1);
     }
@@ -450,6 +506,8 @@ export default function PracticeEditor() {
                           ? 'text-emerald-300'
                           : answerStatus.state === 'incorrect'
                             ? 'text-rose-300'
+                            : answerStatus.state === 'no_query'
+                              ? 'text-slate-500'
                             : answerStatus.state === 'locked'
                               ? 'text-slate-500'
                               : 'text-slate-400',
@@ -462,12 +520,18 @@ export default function PracticeEditor() {
                             ? 'bg-emerald-400'
                             : answerStatus.state === 'incorrect'
                               ? 'bg-rose-400'
+                              : answerStatus.state === 'no_query'
+                                ? 'bg-slate-600'
                               : answerStatus.state === 'locked'
                                 ? 'bg-slate-600'
                                 : 'bg-slate-500',
                         ].join(' ')}
                       />
-                      {answerStatus.state === 'locked' ? 'Not checked' : answerStatus.label}
+                      {answerStatus.state === 'locked'
+                        ? 'Not checked'
+                        : answerStatus.state === 'no_query'
+                          ? 'NO QUERY'
+                          : answerStatus.label}
                     </span>
                   ) : null}
                 </div>
