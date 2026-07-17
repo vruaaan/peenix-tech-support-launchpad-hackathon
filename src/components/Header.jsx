@@ -13,27 +13,53 @@ export default function Header({
   const params = useParams();
   const [searchParams] = useSearchParams();
 
-  const autoBreadcrumbs = useMemo(() => {
-    const path = location.pathname;
+  const path = location.pathname;
+  const isPracticeEditor = path.startsWith('/practice/editor/');
+  const isPracticeDatabase = path.startsWith('/practice/database/') || path.startsWith('/practice/db/');
+  const challengeId = searchParams.get('challenge');
+  const challenge =
+    challengeId ? practiceQuestions.find((c) => String(c.id) === String(challengeId)) : null;
 
+  const questionNav = useMemo(() => {
+    if (!challenge || (!isPracticeEditor && !isPracticeDatabase)) return null;
+
+    const levelQuestions = practiceQuestions.filter(
+      (q) => String(q.levelId) === String(challenge.levelId) && String(q.datasetName) === String(challenge.datasetName),
+    );
+    const idx = levelQuestions.findIndex((q) => String(q.id) === String(challenge.id));
+    if (idx < 0) return null;
+
+    return {
+      prev: levelQuestions[idx - 1] ?? null,
+      next: levelQuestions[idx + 1] ?? null,
+      number: idx + 1,
+      total: levelQuestions.length,
+      datasetName: challenge.datasetName,
+    };
+  }, [challenge, isPracticeDatabase, isPracticeEditor]);
+
+  const goToQuestion = (q) => {
+    if (!q) return;
+    const datasetName = q.datasetName ?? questionNav?.datasetName ?? params.dbName ?? '';
+    const targetBase = isPracticeDatabase
+      ? `/practice/database/${encodeURIComponent(datasetName)}`
+      : `/practice/editor/${encodeURIComponent(datasetName)}`;
+    navigate(`${targetBase}?challenge=${encodeURIComponent(q.id)}`);
+  };
+
+  const autoBreadcrumbs = useMemo(() => {
     const isPracticeHome = path === '/practice';
     const isPracticeQuestions = path === '/practice/questions';
-    const isPracticeEditor = path.startsWith('/practice/editor/');
-    const isPracticeDatabase = path.startsWith('/practice/database/') || path.startsWith('/practice/db/');
 
     const isSandboxHome = path === '/sandbox';
     const isSandboxUpload = path === '/sandbox/upload';
     const isSandboxEditor = path.startsWith('/sandbox/editor/') || path.startsWith('/editor/');
     const isSandboxDatabase = path.startsWith('/sandbox/database/') || path.startsWith('/sandbox/db/');
 
-    const challengeId = searchParams.get('challenge');
     const dataset = searchParams.get('dataset');
     const levelId = searchParams.get('level');
 
     const dbNameParam = params.dbName ?? decodeURIComponent(path.split('/').filter(Boolean).at(-1) ?? '');
-
-    const challenge =
-      challengeId ? practiceQuestions.find((c) => String(c.id) === String(challengeId)) : null;
 
     const level =
       (challenge?.levelId ?? levelId)
@@ -96,8 +122,7 @@ export default function Header({
       const crumbs = [{ label: 'home', to: '/' }, sandboxCrumb];
 
       if (isSandboxDatabase) {
-        // In the DB viewer, keep a final "database tables" crumb and make the DB name navigable
-        // so users can go back to the editor they came from.
+        // In the DB viewer, keep a final "database tables" crumb and make the DB name navigable so users can go back to the editor they came from.
         crumbs.push({ label: String(dbNameParam || '').toLowerCase(), to: -1 });
         crumbs.push({ label: `${String(dbNameParam || '').toLowerCase()} tables` });
       } else if (isSandboxEditor) {
@@ -144,9 +169,45 @@ export default function Header({
           })}
         </nav>
 
-        <div className="font-bold tracking-widest text-blue-400 uppercase">
-          {title}
-        </div>
+        {questionNav ? (
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => goToQuestion(questionNav.prev)}
+              disabled={!questionNav.prev}
+              title={questionNav.prev ? 'Previous question' : 'No previous question'}
+              className={[
+                'w-8 h-8 flex items-center justify-center text-slate-200 transition-colors text-lg leading-none',
+                questionNav.prev
+                  ? 'hover:text-white'
+                  : 'text-slate-500 opacity-60 cursor-not-allowed',
+              ].join(' ')}
+            >
+              {'<'}
+            </button>
+            <span className="text-slate-300 text-xs font-bold tracking-widest select-none">
+              {`Qn ${questionNav.number}`}
+            </span>
+            <button
+              type="button"
+              onClick={() => goToQuestion(questionNav.next)}
+              disabled={!questionNav.next}
+              title={questionNav.next ? 'Next question' : 'No next question'}
+              className={[
+                'w-8 h-8 flex items-center justify-center text-slate-200 transition-colors text-lg leading-none',
+                questionNav.next
+                  ? 'hover:text-white'
+                  : 'text-slate-500 opacity-60 cursor-not-allowed',
+              ].join(' ')}
+            >
+              {'>'}
+            </button>
+          </div>
+        ) : (
+          <div className="font-bold tracking-widest text-blue-400 uppercase">
+            {title}
+          </div>
+        )}
       </header>
     );
   }

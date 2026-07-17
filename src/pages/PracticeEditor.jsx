@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import BlockEditor from '../components/BlockEditor';
 import { practiceQuestions } from '../challenges/challenges';
@@ -27,18 +27,29 @@ export default function PracticeEditor() {
   const [isHintOpen, setIsHintOpen] = useState(false);
   const [isInfoCollapsed, setIsInfoCollapsed] = useState(false);
   const [isAnsOpen, setIsAnsOpen] = useState(false);
+  const [isExpectedCached, setIsExpectedCached] = useState(false);
 
   const panelRef = useRef(null);
   const isDraggingRef = useRef(false);
 
   const resultsContainerRef = useRef(null);
   const isResultsDraggingRef = useRef(false);
+  const expectedCachePromiseRef = useRef(null);
+
+  const normalizeSql = (sql) =>
+    String(sql ?? '')
+      .replace(/;+\s*$/, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toLowerCase();
 
   useEffect(() => {
     setExecuteCount(0);
     setExpectedRows([]);
     setExpectedColumns([]);
     setExpectedError('');
+    setIsExpectedCached(false);
+    expectedCachePromiseRef.current = null;
     setQueryError('');
     setResultColumns([]);
     setResultRows([]);
@@ -91,6 +102,61 @@ export default function PracticeEditor() {
     return () => document.removeEventListener('mousemove', handleResultsMouseMove);
   }, []);
 
+  const answerStatus = useMemo(() => {
+    if (!challenge) return { state: 'idle', label: '' };
+
+    // Layer 1: SQL text match (normalized). If equal, mark correct immediately.
+
+    if (dbLoadError) return { state: 'error', label: 'DB error' };
+
+    const userSqlNorm = normalizeSql(generatedSql);
+    const ansSqlNorm = normalizeSql(challenge.ans);
+    if (userSqlNorm && ansSqlNorm && userSqlNorm === ansSqlNorm) {
+      return { state: 'correct', label: 'Correct' };
+    }
+
+    // If the user query doesn't execute, it's incorrect (we don't fall back to result checking).
+    if (queryError) return { state: 'incorrect', label: 'Incorrect' };
+
+    // Layer 2: compare results to cached expected results (when ready).
+    if (!isExpectedCached) return { state: 'pending', label: 'Checking…' };
+    if (expectedError) return { state: 'error', label: 'Expected error' };
+
+    if (expectedColumns.length === 0 && expectedRows.length === 0) {
+      return { state: 'pending', label: 'Checking…' };
+    }
+
+    const colsMatch =
+      resultColumns.length === expectedColumns.length &&
+      resultColumns.every((c, i) => String(c) === String(expectedColumns[i]));
+
+    if (!colsMatch) return { state: 'incorrect', label: 'Incorrect' };
+    if (resultRows.length !== expectedRows.length) return { state: 'incorrect', label: 'Incorrect' };
+
+    const rowKey = (row, cols) =>
+      JSON.stringify(cols.map((c) => (row && Object.prototype.hasOwnProperty.call(row, c) ? row[c] : null)));
+
+    for (let i = 0; i < resultRows.length; i++) {
+      if (rowKey(resultRows[i], resultColumns) !== rowKey(expectedRows[i], expectedColumns)) {
+        return { state: 'incorrect', label: 'Incorrect' };
+      }
+    }
+
+    return { state: 'correct', label: 'Correct' };
+  }, [
+    challenge,
+    dbLoadError,
+    expectedColumns,
+    expectedError,
+    expectedRows,
+    generatedSql,
+    isExpectedCached,
+    executeCount,
+    queryError,
+    resultColumns,
+    resultRows,
+  ]);
+
   const handleMouseDown = () => {
     isDraggingRef.current = true;
     document.body.classList.add('select-none');
@@ -125,6 +191,7 @@ export default function PracticeEditor() {
 
         setExpectedColumns(cols);
         setExpectedRows(rows);
+        setIsExpectedCached(true);
       } finally {
         await conn.close();
       }
@@ -132,7 +199,19 @@ export default function PracticeEditor() {
       setExpectedColumns([]);
       setExpectedRows([]);
       setExpectedError(e?.message ?? String(e));
+      setIsExpectedCached(true);
     }
+  };
+
+  const ensureExpectedCached = async () => {
+    if (isExpectedCached) return;
+    if (expectedCachePromiseRef.current) return expectedCachePromiseRef.current;
+
+    expectedCachePromiseRef.current = (async () => {
+      await runExpectedQuery();
+    })();
+
+    return expectedCachePromiseRef.current;
   };
 
   const handleExecute = async () => {
@@ -147,6 +226,9 @@ export default function PracticeEditor() {
         setQueryError('No SQL to execute yet.');
         return;
       }
+
+      // Cache the expected query early (hidden until attempt 3), so we can check on every attempt.
+      void ensureExpectedCached();
 
       const db = await getDuckDb();
       if (String(dbName).toLowerCase().endsWith('.csv')) {
@@ -183,11 +265,7 @@ export default function PracticeEditor() {
       setResultRows([]);
       setQueryError(msg);
     } finally {
-      setExecuteCount((c) => {
-        const next = c + 1;
-        if (next === 3) void runExpectedQuery();
-        return next;
-      });
+      setExecuteCount((c) => c + 1);
     }
   };
 
@@ -359,9 +437,40 @@ export default function PracticeEditor() {
           <div className="bg-slate-900 px-4 py-2 border-b border-slate-800 shrink-0">
             <div className="flex items-center min-w-0">
               <div style={{ width: `${resultsSplitPct}%` }} className="min-w-0">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">
-                  Query Results
-                </span>
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">
+                    Query Results
+                  </span>
+                  {answerStatus.state !== 'idle' ? (
+                    <span
+                      title={answerStatus.label}
+                      className={[
+                        'inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest select-none',
+                        answerStatus.state === 'correct'
+                          ? 'text-emerald-300'
+                          : answerStatus.state === 'incorrect'
+                            ? 'text-rose-300'
+                            : answerStatus.state === 'locked'
+                              ? 'text-slate-500'
+                              : 'text-slate-400',
+                      ].join(' ')}
+                    >
+                      <span
+                        className={[
+                          'w-1.5 h-1.5 rounded-full',
+                          answerStatus.state === 'correct'
+                            ? 'bg-emerald-400'
+                            : answerStatus.state === 'incorrect'
+                              ? 'bg-rose-400'
+                              : answerStatus.state === 'locked'
+                                ? 'bg-slate-600'
+                                : 'bg-slate-500',
+                        ].join(' ')}
+                      />
+                      {answerStatus.state === 'locked' ? 'Not checked' : answerStatus.label}
+                    </span>
+                  ) : null}
+                </div>
               </div>
               <div className="w-3 mx-2" aria-hidden="true" />
               <div className="flex-1 min-w-0">
@@ -429,7 +538,11 @@ export default function PracticeEditor() {
               </div>
 
               <div className="flex-1 h-full min-w-0 border-2 border-dashed border-slate-800 rounded-lg flex items-center justify-center text-slate-400 bg-slate-900/40 overflow-auto">
-                {expectedError ? (
+                {executeCount < 3 && answerStatus.state !== 'correct' ? (
+                  <p className="font-medium text-sm">Expected results unlock after 3 attempts</p>
+                ) : !isExpectedCached ? (
+                  <p className="font-medium text-sm">Loading expected results…</p>
+                ) : expectedError ? (
                   <div className="w-full h-full p-4 text-xs text-red-300 font-mono whitespace-pre-wrap">
                     {expectedError}
                   </div>
