@@ -5,6 +5,7 @@ import * as En from 'blockly/msg/en';
 import { formatSqlForDisplay, generateParameterizedSQL, sqlGenerator } from '../blocks/sqlBlocks';
 
 Blockly.setLocale(En);
+Blockly.Tooltip.HOVER_MS = 0;
 
 export default function BlockEditor({ onSqlChange, onQueryChange, cacheKey }) {
   const blocklyDiv = useRef(null);

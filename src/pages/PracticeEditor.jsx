@@ -26,6 +26,7 @@ export default function PracticeEditor() {
   const [expectedError, setExpectedError] = useState('');
   const [isHintOpen, setIsHintOpen] = useState(false);
   const [isInfoCollapsed, setIsInfoCollapsed] = useState(false);
+  const [isAnsOpen, setIsAnsOpen] = useState(false);
 
   const panelRef = useRef(null);
   const isDraggingRef = useRef(false);
@@ -43,6 +44,7 @@ export default function PracticeEditor() {
     setResultRows([]);
     setDbLoadError('');
     setIsHintOpen(false);
+    setIsAnsOpen(false);
   }, [challengeId]);
 
   useEffect(() => {
@@ -239,17 +241,54 @@ export default function PracticeEditor() {
                 <span className="text-slate-200 whitespace-normal break-words">{challenge.prompt}</span>
                 {challenge.hint ? (
                   <div className="mt-1">
-                    <div className="flex items-start gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setIsHintOpen((v) => !v)}
-                        className="shrink-0 text-[10px] font-bold uppercase tracking-widest text-white border border-indigo-400/30 rounded px-2 py-0.5 bg-indigo-600/80 hover:bg-indigo-500/80 shadow-sm shadow-indigo-900/20 transition-colors"
-                      >
-                        {isHintOpen ? 'Hint>' : 'Hint<'}
-                      </button>
-                      {isHintOpen ? (
-                        <div className="text-xs text-slate-500 leading-snug">
-                          <span className="text-slate-300">{challenge.hint}</span>
+                    <div className="flex flex-col gap-1.5">
+                      <div className="flex items-start gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setIsHintOpen((v) => !v)}
+                          className="shrink-0 text-[10px] font-bold uppercase tracking-widest text-white border border-indigo-400/30 rounded px-2 py-0.5 bg-indigo-600/80 hover:bg-indigo-500/80 shadow-sm shadow-indigo-900/20 transition-colors"
+                        >
+                          {isHintOpen ? 'Hint>' : 'Hint<'}
+                        </button>
+                        {isHintOpen ? (
+                          <div className="text-xs text-slate-500 leading-snug">
+                            <span className="text-slate-300">{challenge.hint}</span>
+                          </div>
+                        ) : null}
+                      </div>
+
+                      {challenge.levelId === 'T' ? (
+                        <div className="flex items-start gap-2">
+                          <span
+                            title={
+                              executeCount < 5
+                                ? `Attempt question and press Execute ${5 - executeCount} more time(s) to unlock answer.`
+                                : 'Show suggested answer.'
+                            }
+                            className="shrink-0"
+                          >
+                            <button
+                              type="button"
+                              disabled={executeCount < 5}
+                              onClick={() => {
+                                if (executeCount < 5) return;
+                                setIsAnsOpen((v) => !v);
+                              }}
+                              className={[
+                                'text-[10px] font-bold uppercase tracking-widest text-white border rounded px-2 py-0.5 shadow-sm transition-colors',
+                                executeCount < 5
+                                  ? 'border-slate-700 bg-slate-800/60 text-slate-300 opacity-60 cursor-not-allowed'
+                                  : 'border-emerald-400/30 bg-emerald-600/80 hover:bg-emerald-500/80 shadow-emerald-900/20',
+                              ].join(' ')}
+                            >
+                              {isAnsOpen ? 'Ans>' : 'Ans<'}
+                            </button>
+                          </span>
+                          {isAnsOpen ? (
+                            <div className="text-xs text-slate-500 leading-snug font-mono whitespace-pre-wrap break-words">
+                              <span className="text-emerald-300">{challenge.ans}</span>
+                            </div>
+                          ) : null}
                         </div>
                       ) : null}
                     </div>
@@ -327,7 +366,7 @@ export default function PracticeEditor() {
               <div className="w-3 mx-2" aria-hidden="true" />
               <div className="flex-1 min-w-0">
                 <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">
-                  Expected Result
+                  Expected Result (shown after 3 attempts)
                 </span>
               </div>
             </div>
