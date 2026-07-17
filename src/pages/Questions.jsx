@@ -1,11 +1,13 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import Header from '../components/Header';
 import { practiceLevels, practiceQuestions } from '../challenges/challenges';
+import { getPracticeProgress, setPracticeQuestionStatus } from '../lib/practiceProgress';
 
 export default function Questions() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const [progress, setProgress] = useState({});
 
   const dataset = searchParams.get('dataset');
   const level = searchParams.get('level');
@@ -25,6 +27,28 @@ export default function Questions() {
     }
     return list;
   }, [dataset, level]);
+
+  useEffect(() => {
+    const refresh = () => setProgress(getPracticeProgress());
+    refresh();
+    window.addEventListener('focus', refresh);
+    window.addEventListener('storage', refresh);
+    return () => {
+      window.removeEventListener('focus', refresh);
+      window.removeEventListener('storage', refresh);
+    };
+  }, []);
+
+  const renderStatus = (id) => {
+    const status = progress?.[String(id)]?.status;
+    if (status === 'completed') {
+      return <span className="text-[11px] font-bold text-emerald-300">Completed</span>;
+    }
+    if (status === 'in_progress') {
+      return <span className="text-[11px] font-bold text-amber-300">In Progress</span>;
+    }
+    return <span className="text-[11px] font-bold text-slate-500">No Attempt</span>;
+  };
 
   return (
     <div className="flex flex-col h-screen w-screen overflow-hidden font-mono bg-slate-950 text-slate-100">
@@ -59,16 +83,20 @@ export default function Questions() {
                     </div>
                   </div>
 
-                  <button
-                    onClick={() =>
-                      navigate(
-                        `/practice/editor/${encodeURIComponent(c.datasetName)}?challenge=${c.id}`,
-                      )
-                    }
-                    className="shrink-0 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-lg shadow-sm shadow-indigo-900/20 transition-colors"
-                  >
-                    Attempt
-                  </button>
+                  <div className="shrink-0 flex flex-col items-end gap-1">
+                    <button
+                      onClick={() => {
+                        // Opening a question counts as "in progress" unless already completed.
+                        setPracticeQuestionStatus(c.id, 'in_progress');
+                        setProgress(getPracticeProgress());
+                        navigate(`/practice/editor/${encodeURIComponent(c.datasetName)}?challenge=${c.id}`);
+                      }}
+                      className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-lg shadow-sm shadow-indigo-900/20 transition-colors"
+                    >
+                      Attempt
+                    </button>
+                    {renderStatus(c.id)}
+                  </div>
                 </div>
               </div>
             ))}

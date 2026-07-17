@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { createStoredQuery, deleteStoredQuery, listStoredQueries } from '../db/queryStore';
 
@@ -8,8 +8,10 @@ export default function DatabaseQueries() {
   const [queries, setQueries] = useState(() => listStoredQueries(dbName));
   const [queryName, setQueryName] = useState('');
   const [error, setError] = useState('');
+  const [showNameError, setShowNameError] = useState(false);
   const [deleteMode, setDeleteMode] = useState(false);
   const [selectedToDelete, setSelectedToDelete] = useState(() => new Set());
+  const nameInputRef = useRef(null);
 
   const openQuery = (query) => {
     navigate(
@@ -68,10 +70,19 @@ export default function DatabaseQueries() {
   const handleCreate = (event) => {
     event.preventDefault();
     try {
-      const query = createStoredQuery(dbName, queryName);
+      const trimmed = queryName.trim();
+      if (!trimmed) {
+        setShowNameError(true);
+        setError('Please name your query before creating it.');
+        nameInputRef.current?.focus?.();
+        return;
+      }
+
+      const query = createStoredQuery(dbName, trimmed);
       setQueries(listStoredQueries(dbName));
       setQueryName('');
       setError('');
+      setShowNameError(false);
       openQuery(query);
     } catch (e) {
       setError(e?.message ?? String(e));
@@ -118,16 +129,22 @@ export default function DatabaseQueries() {
 
               <form onSubmit={handleCreate} className="flex items-center gap-3">
                 <input
+                  ref={nameInputRef}
                   value={queryName}
-                  onChange={(event) => setQueryName(event.target.value)}
+                  onChange={(event) => {
+                    setQueryName(event.target.value);
+                    setError('');
+                    setShowNameError(false);
+                  }}
                   placeholder="Query name"
                   aria-label="Query name"
-                  className="w-72 px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-lg text-sm outline-none focus:border-indigo-500"
+                  className={`w-72 px-3 py-2.5 bg-slate-900 border rounded-lg text-sm outline-none focus:border-indigo-500 ${
+                    showNameError ? 'border-red-500/70' : 'border-slate-700'
+                  }`}
                 />
                 <button
                   type="submit"
-                  disabled={!queryName.trim()}
-                  className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-lg transition-colors"
+                  className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg transition-colors"
                 >
                   + Create Query
                 </button>

@@ -3,6 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import BlockEditor from '../components/BlockEditor';
 import { practiceQuestions } from '../challenges/challenges';
 import { ensureCsvLoaded, ensureRelationalLoaded, getDuckDb } from '../db/duckdb';
+import { getPracticeQuestionStatus, setPracticeQuestionStatus } from '../lib/practiceProgress';
 
 export default function PracticeEditor() {
   const { dbName } = useParams();
@@ -44,6 +45,15 @@ export default function PracticeEditor() {
       .replace(/\s+/g, ' ')
       .trim()
       .toLowerCase();
+
+  const isQuestionCompleted = useMemo(() => {
+    if (!challengeId) return false;
+    // Recompute when the answer status changes (e.g. user just got it correct).
+    void answerStatusState;
+    return getPracticeQuestionStatus(challengeId) === 'completed';
+  }, [answerStatusState, challengeId]);
+
+  const isAnswerUnlocked = isQuestionCompleted || answerStatusState?.state === 'correct';
 
   const compareResults = (userCols, userRows, expCols, expRows) => {
     const colsMatch =
@@ -237,6 +247,7 @@ export default function PracticeEditor() {
     const runId = ++answerCheckRunIdRef.current;
     setAnswerStatusState({ state: 'pending', label: 'Checking…' });
     const generatedSqlSnapshot = generatedSql;
+    if (challengeId) setPracticeQuestionStatus(challengeId, 'in_progress');
     try {
       setQueryError('');
       setResultColumns([]);
@@ -286,6 +297,7 @@ export default function PracticeEditor() {
         if (userSqlNorm && ansSqlNorm && userSqlNorm === ansSqlNorm) {
           if (runId === answerCheckRunIdRef.current) {
             setAnswerStatusState({ state: 'correct', label: 'Correct' });
+            if (challengeId) setPracticeQuestionStatus(challengeId, 'completed');
           }
           return;
         }
@@ -299,6 +311,7 @@ export default function PracticeEditor() {
           }
           if (compareResults(cols, rows, expectedColumns, expectedRows)) {
             setAnswerStatusState({ state: 'correct', label: 'Correct' });
+            if (challengeId) setPracticeQuestionStatus(challengeId, 'completed');
           } else {
             setAnswerStatusState({ state: 'incorrect', label: 'Incorrect' });
           }
@@ -391,40 +404,38 @@ export default function PracticeEditor() {
                         ) : null}
                       </div>
 
-                      {challenge.levelId === 'T' ? (
-                        <div className="flex items-start gap-2">
-                          <span
-                            title={
-                              executeCount < 5
-                                ? `Attempt question and press Execute ${5 - executeCount} more time(s) to unlock answer.`
-                                : 'Show suggested answer.'
-                            }
-                            className="shrink-0"
+                      <div className="flex items-start gap-2">
+                        <span
+                          title={
+                            executeCount < 5 && !isAnswerUnlocked
+                              ? `Attempt the question and press Execute ${5 - executeCount} more time(s) to unlock the answer.`
+                              : 'Show suggested answer.'
+                          }
+                          className="shrink-0"
+                        >
+                          <button
+                            type="button"
+                            disabled={executeCount < 5 && !isAnswerUnlocked}
+                            onClick={() => {
+                              if (executeCount < 5 && !isAnswerUnlocked) return;
+                              setIsAnsOpen((v) => !v);
+                            }}
+                            className={[
+                              'text-[10px] font-bold uppercase tracking-widest text-white border rounded px-2 py-0.5 shadow-sm transition-colors',
+                              executeCount < 5 && !isAnswerUnlocked
+                                ? 'border-slate-700 bg-slate-800/60 text-slate-300 opacity-60 cursor-not-allowed'
+                                : 'border-emerald-400/30 bg-emerald-600/80 hover:bg-emerald-500/80 shadow-emerald-900/20',
+                            ].join(' ')}
                           >
-                            <button
-                              type="button"
-                              disabled={executeCount < 5}
-                              onClick={() => {
-                                if (executeCount < 5) return;
-                                setIsAnsOpen((v) => !v);
-                              }}
-                              className={[
-                                'text-[10px] font-bold uppercase tracking-widest text-white border rounded px-2 py-0.5 shadow-sm transition-colors',
-                                executeCount < 5
-                                  ? 'border-slate-700 bg-slate-800/60 text-slate-300 opacity-60 cursor-not-allowed'
-                                  : 'border-emerald-400/30 bg-emerald-600/80 hover:bg-emerald-500/80 shadow-emerald-900/20',
-                              ].join(' ')}
-                            >
-                              {isAnsOpen ? 'Ans>' : 'Ans<'}
-                            </button>
-                          </span>
-                          {isAnsOpen ? (
-                            <div className="text-xs text-slate-500 leading-snug font-mono whitespace-pre-wrap break-words">
-                              <span className="text-emerald-300">{challenge.ans}</span>
-                            </div>
-                          ) : null}
-                        </div>
-                      ) : null}
+                            {isAnsOpen ? 'Ans>' : 'Ans<'}
+                          </button>
+                        </span>
+                        {isAnsOpen ? (
+                          <div className="text-xs text-slate-500 leading-snug font-mono whitespace-pre-wrap break-words">
+                            <span className="text-emerald-300">{challenge.ans}</span>
+                          </div>
+                        ) : null}
+                      </div>
                     </div>
                   </div>
                 ) : null}
