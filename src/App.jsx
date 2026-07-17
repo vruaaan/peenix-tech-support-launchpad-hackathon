@@ -13,6 +13,7 @@ import PracticeEditor from './pages/PracticeEditor';
 import CSVViewer from './pages/CSVViewer';
 import DBViewer from './pages/DBViewer';
 import UploadDB from './pages/UploadDB';
+import DatabaseQueries from './pages/DatabaseQueries';
 
 export default function App() {
   return (
@@ -25,6 +26,7 @@ export default function App() {
         <Route element={<Layout />}>
           <Route path="/sandbox" element={<Sandbox />} />
           <Route path="/sandbox/upload" element={<UploadDB />} />
+          <Route path="/sandbox/queries/:dbName" element={<DatabaseQueries />} />
           <Route path="/editor/:dbName" element={<Editor />} />
           <Route path="/sandbox/editor/:dbName" element={<Editor />} />
           <Route path="/practice/editor/:dbName" element={<PracticeEditor />} />

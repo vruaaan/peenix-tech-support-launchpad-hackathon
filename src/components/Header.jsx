@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { practiceLevels, practiceQuestions } from '../challenges/challenges';
+import { listStoredQueries } from '../db/queryStore';
 
 export default function Header({ 
   title = "SQLEAZY", 
@@ -16,6 +17,7 @@ export default function Header({
   const path = location.pathname;
   const isPracticeEditor = path.startsWith('/practice/editor/');
   const isPracticeDatabase = path.startsWith('/practice/database/') || path.startsWith('/practice/db/');
+  const isSandboxEditor = path.startsWith('/sandbox/editor/') || path.startsWith('/editor/');
   const challengeId = searchParams.get('challenge');
   const challenge =
     challengeId ? practiceQuestions.find((c) => String(c.id) === String(challengeId)) : null;
@@ -47,12 +49,46 @@ export default function Header({
     navigate(`${targetBase}?challenge=${encodeURIComponent(q.id)}`);
   };
 
+  const sandboxQueryNav = useMemo(() => {
+    if (!isSandboxEditor) return null;
+
+    const dbName = params.dbName ?? '';
+    const currentId = searchParams.get('query');
+    const currentNameFromUrl = searchParams.get('queryName');
+    if (!dbName || !currentId) return null;
+
+    const queries = listStoredQueries(dbName);
+    if (!Array.isArray(queries) || queries.length === 0) return null;
+
+    const idx = queries.findIndex((q) => String(q.id) === String(currentId));
+    if (idx < 0) return null;
+
+    return {
+      prev: queries[idx - 1] ?? null,
+      next: queries[idx + 1] ?? null,
+      number: idx + 1,
+      total: queries.length,
+      dbName,
+      currentName: String(currentNameFromUrl || queries[idx]?.name || 'query'),
+    };
+  }, [isSandboxEditor, params.dbName, searchParams]);
+
+  const goToSandboxQuery = (q) => {
+    if (!q || !sandboxQueryNav?.dbName) return;
+    const nextParams = new URLSearchParams();
+    nextParams.set('query', String(q.id));
+    nextParams.set('queryName', String(q.name ?? ''));
+    if (challengeId) nextParams.set('challenge', String(challengeId));
+    navigate(`/sandbox/editor/${encodeURIComponent(sandboxQueryNav.dbName)}?${nextParams.toString()}`);
+  };
+
   const autoBreadcrumbs = useMemo(() => {
     const isPracticeHome = path === '/practice';
     const isPracticeQuestions = path === '/practice/questions';
 
     const isSandboxHome = path === '/sandbox';
     const isSandboxUpload = path === '/sandbox/upload';
+    const isSandboxQueries = path.startsWith('/sandbox/queries/');
     const isSandboxEditor = path.startsWith('/sandbox/editor/') || path.startsWith('/editor/');
     const isSandboxDatabase = path.startsWith('/sandbox/database/') || path.startsWith('/sandbox/db/');
 
@@ -117,16 +153,51 @@ export default function Header({
       return [{ label: 'home', to: '/' }, { label: 'sandbox', to: '/sandbox' }, { label: 'upload' }];
     }
 
+    if (isSandboxQueries) {
+      return [
+        { label: 'home', to: '/' },
+        { label: 'sandbox', to: '/sandbox' },
+        { label: `${String(dbNameParam || '').toLowerCase()} queries` },
+      ];
+    }
+
     if (isSandboxEditor || isSandboxDatabase) {
-      const sandboxCrumb = isSandboxEditor ? { label: 'sandbox', to: -1 } : { label: 'sandbox', to: '/sandbox' };
+      const sandboxCrumb = { label: 'sandbox', to: '/sandbox' };
       const crumbs = [{ label: 'home', to: '/' }, sandboxCrumb];
 
       if (isSandboxDatabase) {
-        // In the DB viewer, keep a final "database tables" crumb and make the DB name navigable so users can go back to the editor they came from.
-        crumbs.push({ label: String(dbNameParam || '').toLowerCase(), to: -1 });
-        crumbs.push({ label: `${String(dbNameParam || '').toLowerCase()} tables` });
+        const qid = searchParams.get('query');
+        const qname = searchParams.get('queryName');
+        const challenge = searchParams.get('challenge');
+
+        if (qname) {
+          crumbs.push({
+            label: `${String(dbNameParam || '').toLowerCase()} queries`,
+            to: `/sandbox/queries/${encodeURIComponent(dbNameParam)}`,
+          });
+
+          const backParams = new URLSearchParams();
+          if (qid) backParams.set('query', qid);
+          if (qname) backParams.set('queryName', qname);
+          if (challenge) backParams.set('challenge', challenge);
+          const backSuffix = backParams.toString();
+
+          crumbs.push({
+            label: String(qname).toLowerCase(),
+            to: `/sandbox/editor/${encodeURIComponent(dbNameParam)}${backSuffix ? `?${backSuffix}` : ''}`,
+          });
+          crumbs.push({ label: `${String(dbNameParam || '').toLowerCase()} tables` });
+        } else {
+          // In the DB viewer, keep a final "database tables" crumb and make the DB name navigable so users can go back.
+          crumbs.push({ label: String(dbNameParam || '').toLowerCase(), to: -1 });
+          crumbs.push({ label: `${String(dbNameParam || '').toLowerCase()} tables` });
+        }
       } else if (isSandboxEditor) {
-        crumbs.push({ label: String(dbNameParam || '').toLowerCase() });
+        crumbs.push({
+          label: `${String(dbNameParam || '').toLowerCase()} queries`,
+          to: `/sandbox/queries/${encodeURIComponent(dbNameParam)}`,
+        });
+        crumbs.push({ label: String(searchParams.get('queryName') || 'block editor').toLowerCase() });
       }
 
       return crumbs;
@@ -196,6 +267,40 @@ export default function Header({
               className={[
                 'w-8 h-8 flex items-center justify-center text-slate-200 transition-colors text-lg leading-none',
                 questionNav.next
+                  ? 'hover:text-white'
+                  : 'text-slate-500 opacity-60 cursor-not-allowed',
+              ].join(' ')}
+            >
+              {'>'}
+            </button>
+          </div>
+        ) : sandboxQueryNav ? (
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => goToSandboxQuery(sandboxQueryNav.prev)}
+              disabled={!sandboxQueryNav.prev}
+              title={sandboxQueryNav.prev ? 'Previous query' : 'No previous query'}
+              className={[
+                'w-8 h-8 flex items-center justify-center text-slate-200 transition-colors text-lg leading-none',
+                sandboxQueryNav.prev
+                  ? 'hover:text-white'
+                  : 'text-slate-500 opacity-60 cursor-not-allowed',
+              ].join(' ')}
+            >
+              {'<'}
+            </button>
+            <span className="text-slate-300 text-xs font-bold tracking-widest select-none">
+              {`${String(sandboxQueryNav.currentName).toLowerCase()} (${sandboxQueryNav.number}/${sandboxQueryNav.total})`}
+            </span>
+            <button
+              type="button"
+              onClick={() => goToSandboxQuery(sandboxQueryNav.next)}
+              disabled={!sandboxQueryNav.next}
+              title={sandboxQueryNav.next ? 'Next query' : 'No next query'}
+              className={[
+                'w-8 h-8 flex items-center justify-center text-slate-200 transition-colors text-lg leading-none',
+                sandboxQueryNav.next
                   ? 'hover:text-white'
                   : 'text-slate-500 opacity-60 cursor-not-allowed',
               ].join(' ')}

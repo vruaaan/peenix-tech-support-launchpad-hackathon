@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { deleteUploadedDatabase, listUploadedDatabases } from '../db/uploadStore';
 
@@ -36,7 +36,7 @@ export default function Sandbox() {
   const databases = uploadedDbs.map((d) => ({
     id: String(d?.dbName ?? 'uploaded'),
     name: String(d?.dbName ?? 'uploaded'),
-    date: new Date(d?.updatedAt || Date.now()).toLocaleString(),
+    date: d?.updatedAt ? new Date(d.updatedAt).toLocaleString() : 'Unknown',
     size: `${(d?.tables?.length ?? 0)} table(s)`,
   }));
 
@@ -175,7 +175,7 @@ export default function Sandbox() {
 
                     <button
                       type="button"
-                      onClick={() => navigate(`/sandbox/editor/${encodeURIComponent(db.name)}`)}
+                      onClick={() => navigate(`/sandbox/queries/${encodeURIComponent(db.name)}`)}
                       className="shrink-0 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-lg shadow-sm shadow-indigo-900/20 transition-colors"
                     >
                       Open

@@ -10,6 +10,8 @@ export default function Editor() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const challengeId = searchParams.get('challenge');
+  const queryId = searchParams.get('query');
+  const queryName = searchParams.get('queryName');
   const challenge =
     challengeId ? practiceQuestions.find((c) => String(c.id) === String(challengeId)) : null;
 
@@ -136,6 +138,25 @@ export default function Editor() {
     }
   };
 
+  const handleOpenTables = () => {
+    const params = new URLSearchParams();
+    if (challengeId) params.set('challenge', challengeId);
+    if (queryId) params.set('query', queryId);
+    if (queryName) params.set('queryName', queryName);
+    const suffix = params.toString();
+
+    const base =
+      uploadedTableCount === 1
+        ? '/sandbox/database/'
+        : uploadedTableCount != null && uploadedTableCount > 1
+          ? '/sandbox/db/'
+          : String(dbName).toLowerCase().endsWith('.csv')
+            ? '/sandbox/database/'
+            : '/sandbox/db/';
+
+    navigate(`${base}${encodeURIComponent(dbName)}${suffix ? `?${suffix}` : ''}`);
+  };
+
   return (
     <div className="flex-1 flex flex-col min-h-0 bg-slate-950 text-slate-100">
       {/* Top Section: Workspace */}
@@ -150,7 +171,7 @@ export default function Editor() {
             Info
           </button>
         ) : (
-          <div className="absolute top-4 left-4 z-10 bg-slate-900/80 backdrop-blur px-4 py-2 rounded-lg border border-slate-800 shadow-sm relative max-h-28 overflow-auto">
+          <div className="absolute top-4 left-4 z-10 bg-slate-900/80 backdrop-blur px-4 py-2 rounded-lg border border-slate-800 shadow-sm relative max-h-28 overflow-auto break-words">
             <button
               type="button"
               onClick={() => setIsInfoCollapsed(true)}
@@ -163,28 +184,16 @@ export default function Editor() {
               </svg>
             </button>
 
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-              Active DB:{' '}
+            <div className="text-xs font-bold text-slate-500 uppercase tracking-wider flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span>Active DB:</span>
               <button
                 type="button"
-                onClick={() =>
-                  navigate(
-                    `${
-                      uploadedTableCount === 1
-                        ? '/sandbox/database/'
-                        : uploadedTableCount != null && uploadedTableCount > 1
-                          ? '/sandbox/db/'
-                          : String(dbName).toLowerCase().endsWith('.csv')
-                            ? '/sandbox/database/'
-                            : '/sandbox/db/'
-                    }${encodeURIComponent(dbName)}?challenge=${encodeURIComponent(challengeId ?? '')}`,
-                  )
-                }
-                className="text-blue-600 hover:text-blue-400 underline underline-offset-2"
+                onClick={handleOpenTables}
+                className="text-blue-600 hover:text-blue-400 underline underline-offset-2 normal-case font-semibold break-all text-left"
               >
                 {dbName}
               </button>
-            </span>
+            </div>
             {challenge ? (
               <div className="mt-1 text-xs text-slate-400">
                 Challenge: <span className="text-slate-200">{challenge.prompt}</span>
@@ -213,7 +222,7 @@ export default function Editor() {
         )}
 
         <BlockEditor
-          cacheKey={`sandbox:${dbName}`}
+          cacheKey={queryId ? `sandbox:${dbName}:query:${queryId}` : `sandbox:${dbName}`}
           onQueryChange={({ sql, params, displaySql }) => {
             setExecuteSql(sql);
             setGeneratedSql(displaySql);

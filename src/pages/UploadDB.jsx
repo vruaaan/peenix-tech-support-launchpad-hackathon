@@ -101,7 +101,7 @@ export default function UploadDB() {
         tables: persistedTables,
       });
 
-      navigate(`/sandbox/editor/${encodeURIComponent(normalizedDbName)}`);
+      navigate(`/sandbox/queries/${encodeURIComponent(normalizedDbName)}`);
     } catch (e) {
       setError(e?.message ?? String(e));
     } finally {
