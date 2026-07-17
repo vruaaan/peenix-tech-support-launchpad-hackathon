@@ -95,7 +95,12 @@ export default function Header({
       const sandboxCrumb = isSandboxEditor ? { label: 'sandbox', to: -1 } : { label: 'sandbox', to: '/sandbox' };
       const crumbs = [{ label: 'home', to: '/' }, sandboxCrumb];
 
-      if (isSandboxDatabase || isSandboxEditor) {
+      if (isSandboxDatabase) {
+        // In the DB viewer, keep a final "database tables" crumb and make the DB name navigable
+        // so users can go back to the editor they came from.
+        crumbs.push({ label: String(dbNameParam || '').toLowerCase(), to: -1 });
+        crumbs.push({ label: `${String(dbNameParam || '').toLowerCase()} tables` });
+      } else if (isSandboxEditor) {
         crumbs.push({ label: String(dbNameParam || '').toLowerCase() });
       }
 
