@@ -24,8 +24,6 @@ export default function Editor() {
   const [resultRows, setResultRows] = useState([]);
   const [dbLoadError, setDbLoadError] = useState('');
   const [uploadedTableCount, setUploadedTableCount] = useState(null);
-  const [isHintOpen, setIsHintOpen] = useState(false);
-  const [isInfoCollapsed, setIsInfoCollapsed] = useState(false);
 
   // Dragging logic refs
   const panelRef = useRef(null);
@@ -57,10 +55,6 @@ export default function Editor() {
       void cancelled;
     };
   }, [dbName]);
-
-  useEffect(() => {
-    setIsHintOpen(false);
-  }, [challengeId]);
 
   useEffect(() => {
     const handleMouseMove = (e) => {
@@ -161,65 +155,18 @@ export default function Editor() {
     <div className="flex-1 flex flex-col min-h-0 bg-slate-950 text-slate-100">
       {/* Top Section: Workspace */}
       <div className="flex-1 flex min-h-0 relative">
-        {isInfoCollapsed ? (
-          <button
-            type="button"
-            onClick={() => setIsInfoCollapsed(false)}
-            className="absolute top-4 left-4 z-10 px-3 py-2 rounded-lg border border-slate-800 bg-slate-900/70 backdrop-blur text-xs font-bold uppercase tracking-widest text-slate-200 hover:bg-slate-900/85 transition-colors shadow-sm"
-            title="Show info"
-          >
-            Info
-          </button>
-        ) : (
-          <div className="absolute top-4 left-4 z-10 bg-slate-900/80 backdrop-blur px-4 py-2 rounded-lg border border-slate-800 shadow-sm relative max-h-28 overflow-auto break-words">
+        <div className="absolute top-4 left-4 z-10 bg-slate-900/80 backdrop-blur px-4 py-2 rounded-lg border border-slate-800 shadow-sm max-w-[48rem]">
+          <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+            Active DB:{' '}
             <button
               type="button"
-              onClick={() => setIsInfoCollapsed(true)}
-              className="absolute top-1.5 right-1.5 text-slate-400 hover:text-slate-200 transition-colors"
-              title="Collapse"
-              aria-label="Collapse info"
+              onClick={handleOpenTables}
+              className="text-blue-600 hover:text-blue-400 underline underline-offset-2 pointer-events-auto normal-case font-semibold break-all text-left"
             >
-              <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" />
-              </svg>
+              {dbName}
             </button>
-
-            <div className="text-xs font-bold text-slate-500 uppercase tracking-wider flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span>Active DB:</span>
-              <button
-                type="button"
-                onClick={handleOpenTables}
-                className="text-blue-600 hover:text-blue-400 underline underline-offset-2 normal-case font-semibold break-all text-left"
-              >
-                {dbName}
-              </button>
-            </div>
-            {challenge ? (
-              <div className="mt-1 text-xs text-slate-400">
-                Challenge: <span className="text-slate-200">{challenge.prompt}</span>
-                {challenge.hint ? (
-                  <div className="mt-1">
-                    <div className="flex items-start gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setIsHintOpen((v) => !v)}
-                        className="shrink-0 text-[10px] font-bold uppercase tracking-widest text-white border border-indigo-400/30 rounded px-2 py-0.5 bg-indigo-600/80 hover:bg-indigo-500/80 shadow-sm shadow-indigo-900/20 transition-colors"
-                      >
-                        {isHintOpen ? 'Hide Hint' : 'Show Hint'}
-                      </button>
-                      {isHintOpen ? (
-                        <div className="text-xs text-slate-500 leading-snug">
-                          <span className="text-slate-500">Hint:</span>{' '}
-                          <span className="text-slate-300">{challenge.hint}</span>
-                        </div>
-                      ) : null}
-                    </div>
-                  </div>
-                ) : null}
-              </div>
-            ) : null}
-          </div>
-        )}
+          </span>
+        </div>
 
         <BlockEditor
           cacheKey={queryId ? `sandbox:${dbName}:query:${queryId}` : `sandbox:${dbName}`}
