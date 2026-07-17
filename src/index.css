@@ -54,3 +54,30 @@
   font-size: 12px !important;
   letter-spacing: 0.08em !important;
 }
+
+/* ==========================================
+   BLOCKLY FIELD TEXT INPUT (HTML OVERLAY)
+   Fix readability while typing into blocks.
+========================================== */
+
+.blocklyHtmlInput {
+  background: transparent !important;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  caret-color: #000000 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.blocklyHtmlInput::selection {
+  color: #000000 !important;
+  background: rgba(99, 102, 241, 0.35) !important; /* subtle indigo selection */
+}
+
+.blocklyHtmlInput:focus {
+  border-color: transparent !important;
+  box-shadow: none !important;
+}

@@ -475,7 +475,7 @@ export default function PracticeEditor() {
               <div className="w-3 mx-2" aria-hidden="true" />
               <div className="flex-1 min-w-0">
                 <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">
-                  Expected Result (shown after 3 attempts)
+                  Expected Result
                 </span>
               </div>
             </div>
@@ -497,7 +497,7 @@ export default function PracticeEditor() {
                   </div>
                 ) : resultRows.length === 0 ? (
                   <div className="w-full h-full border-2 border-dashed border-slate-800 rounded-lg flex items-center justify-center text-slate-400 bg-slate-900/40">
-                    <p className="font-medium text-sm">Query results will appear here</p>
+                    <p className="font-medium text-sm">Query results appear here</p>
                   </div>
                 ) : (
                   <div className="w-full h-full overflow-auto p-2 rounded-lg border border-slate-800 bg-slate-900/20">
@@ -539,7 +539,9 @@ export default function PracticeEditor() {
 
               <div className="flex-1 h-full min-w-0 border-2 border-dashed border-slate-800 rounded-lg flex items-center justify-center text-slate-400 bg-slate-900/40 overflow-auto">
                 {executeCount < 3 && answerStatus.state !== 'correct' ? (
-                  <p className="font-medium text-sm">Expected results unlock after 3 attempts</p>
+                  <p className="font-medium text-sm">
+                    {`Expected results unlock after ${Math.max(0, 3 - executeCount)} more attempt(s)`}
+                  </p>
                 ) : !isExpectedCached ? (
                   <p className="font-medium text-sm">Loading expected results…</p>
                 ) : expectedError ? (
