@@ -176,19 +176,26 @@ sqlGenerator.forBlock['sql_limit'] = function(block) {
 Blockly.Blocks['sql_join'] = {
   init: function() {
     this.appendDummyInput()
-        .appendField("JOIN");
+        .appendField(new Blockly.FieldDropdown([
+          ["JOIN", "JOIN"],
+          ["LEFT JOIN", "LEFT JOIN"],
+          ["RIGHT JOIN", "RIGHT JOIN"],
+          ["FULL JOIN", "FULL JOIN"],
+          ["CROSS JOIN", "CROSS JOIN"]
+        ]), "JOIN_TYPE");
     this.appendValueInput("TABLE")
         .setCheck("Table");
     this.setPreviousStatement(true, "JOIN");
     this.setNextStatement(true, ["JOIN", "WHERE", "GROUPBY", "HAVING", "ORDERBY", "LIMIT"]);
-    this.setTooltip('join another table to connect, plug in a table (or SUBQUERY), then chain AS and ON to add alias + join condition.');
+    this.setTooltip('Choose a JOIN type, plug in a table (or SUBQUERY), then chain AS and ON to add alias + join condition.');
     this.setColour(140);
   }
 };
 
 sqlGenerator.forBlock['sql_join'] = function(block) {
+  const joinType = block.getFieldValue('JOIN_TYPE') || 'JOIN';
   const table = sqlGenerator.valueToCode(block, 'TABLE', sqlGenerator.ORDER_ATOMIC) || '';
-  return table ? `JOIN ${table} ` : 'JOIN ';
+  return table ? `${joinType} ${table} ` : `${joinType} `;
 };
 
 
