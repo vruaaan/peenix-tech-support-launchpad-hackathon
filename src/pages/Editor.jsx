@@ -31,6 +31,7 @@ export default function Editor() {
   const [isSuggesting, setIsSuggesting] = useState(false);
   const [isSuggestPanelOpen, setIsSuggestPanelOpen] = useState(false);
   const blocklyWorkspaceRef = useRef(null);
+  const infoStackRef = useRef(null);
 
   // Dragging logic refs
   const panelRef = useRef(null);
@@ -205,7 +206,8 @@ export default function Editor() {
         block.render();
         const m = ws.getMetrics();
         const x = (m?.viewLeft ?? 0) + 20;
-        const y = (m?.viewTop ?? 0) + 140;
+        const infoH = infoStackRef.current?.offsetHeight ?? 120;
+        const y = (m?.viewTop ?? 0) + infoH + 24;
         block.moveBy(x, y);
       } catch (e) {
         setSuggestError(e?.message ?? String(e));
@@ -221,7 +223,7 @@ export default function Editor() {
     <div className="flex-1 flex flex-col min-h-0 bg-slate-950 text-slate-100">
       {/* Top Section: Workspace */}
       <div className="flex-1 flex min-h-0 relative">
-        <div className="absolute top-4 left-4 z-10 flex flex-col gap-2">
+        <div ref={infoStackRef} className="absolute top-4 left-4 z-10 flex flex-col gap-2">
           <div className="bg-slate-900/80 backdrop-blur px-4 py-2 rounded-lg border border-slate-800 shadow-sm max-w-[48rem]">
             <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
               Active DB:{' '}

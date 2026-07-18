@@ -25,12 +25,12 @@ export function getSuggestSession() {
       const head = new TextDecoder().decode(new Uint8Array(buf, 0, Math.min(64, buf.byteLength)));
       if (head.startsWith('<!DOCTYPE') || head.startsWith('<html') || head.includes('<head')) {
         throw new Error(
-          `Failed to load model: ${url} looks like HTML, not an .onnx file. Check the file path and that the file is in public/models/.`,
+          `Failed to load model: ${url} looks like HTML, not an .onnx file. Check the import path and that the file exists at src/models/lstm.onnx.`,
         );
       }
       if (head.includes('version https://git-lfs.github.com/spec')) {
         throw new Error(
-          `Failed to load model: ${url} looks like a Git LFS pointer, not the real .onnx. Download the actual model binary and place it in public/models/.`,
+          `Failed to load model: ${url} looks like a Git LFS pointer, not the real .onnx. Download the actual model binary and place it at src/models/lstm.onnx.`,
         );
       }
 
@@ -52,8 +52,15 @@ async function getTokens() {
         throw new Error('tokens.json must be either an array of tokens or an object like { "tokens": [...] }.');
       }
       const tokens = list.map(String);
-      if (tokens[0] !== '<PAD>' || tokens[1] !== '<SOS>' || tokens[2] !== '<EOS>') {
-        throw new Error('tokens.json must start with ["<PAD>","<SOS>","<EOS>", ...] in that exact order.');
+      if (
+        tokens[0] !== '<PAD>' ||
+        tokens[1] !== '<SOS>' ||
+        tokens[2] !== '<EOS>' ||
+        tokens[3] !== '<CURSOR>'
+      ) {
+        throw new Error(
+          'tokens.json must start with ["<PAD>","<SOS>","<EOS>","<CURSOR>", ...] in that exact order (so <CURSOR> has ID 3).',
+        );
       }
       return tokens;
     })();
@@ -70,6 +77,7 @@ function buildVocab(tokens) {
     padId: tokenToId.get('<PAD>') ?? 0,
     sosId: tokenToId.get('<SOS>') ?? 1,
     eosId: tokenToId.get('<EOS>') ?? 2,
+    cursorId: tokenToId.get('<CURSOR>') ?? 3,
   };
 }
 
@@ -79,48 +87,93 @@ function pickSingleInput(session) {
   return { name, meta };
 }
 
+function tokenPositions(sqlUpper) {
+  const entries = [];
+  const addAll = (re, token) => {
+    const regex = new RegExp(re, 'g');
+    let m;
+    while ((m = regex.exec(sqlUpper))) {
+      entries.push({ token, i: m.index });
+    }
+  };
+
+  addAll('\\bSELECT\\b', 'SELECT');
+  addAll('\\bDISTINCT\\b', 'DISTINCT');
+  addAll('\\bFROM\\b', 'FROM');
+  addAll('\\bJOIN\\b', 'JOIN');
+  addAll('\\bON\\b', 'ON');
+  addAll('\\bWHERE\\b', 'WHERE');
+  addAll('\\bGROUP\\s+BY\\b', 'GROUP_BY');
+  addAll('\\bHAVING\\b', 'HAVING');
+  addAll('\\bORDER\\s+BY\\b', 'ORDER_BY');
+  addAll('\\bLIMIT\\b', 'LIMIT');
+  addAll('\\bOFFSET\\b', 'OFFSET');
+  addAll('\\bAND\\b', 'AND');
+  addAll('\\bOR\\b', 'OR');
+  addAll('\\bLIKE\\b', 'LIKE');
+  addAll('\\bIN\\b', 'IN');
+  addAll('\\bIS\\s+NULL\\b', 'IS_NULL');
+  addAll('\\bIS\\s+NOT\\s+NULL\\b', 'IS_NOT_NULL');
+
+  return entries.sort((a, b) => a.i - b.i).map((e) => e.token);
+}
+
 function encodeSqlToTrainingTokens(sqlText) {
-  const sql = String(sqlText ?? '').trim();
-  if (!sql) return [];
+  const sql = String(sqlText ?? '');
+  const trimmed = sql.trim();
+  if (!trimmed) return [];
 
-  const upper = sql.toUpperCase();
-  const tokens = [];
+  const upper = trimmed.toUpperCase();
+  const tokens = tokenPositions(upper);
 
-  // Clause keywords (in likely appearance order)
-  if (/\bSELECT\b/.test(upper)) tokens.push('SELECT');
-  if (/\bDISTINCT\b/.test(upper)) tokens.push('DISTINCT');
-  if (/\*/.test(sql)) tokens.push('STAR');
-  if (/[A-Za-z_][A-Za-z0-9_]*\s*\(/.test(sql)) tokens.push('AGG_FUNC');
-  if (/\bFROM\b/.test(upper)) tokens.push('FROM');
-  if (/\bJOIN\b/.test(upper)) tokens.push('JOIN');
-  if (/\bON\b/.test(upper)) tokens.push('ON');
-  if (/\bWHERE\b/.test(upper)) tokens.push('WHERE');
-  if (/\bGROUP\s+BY\b/.test(upper)) tokens.push('GROUP_BY');
-  if (/\bHAVING\b/.test(upper)) tokens.push('HAVING');
-  if (/\bORDER\s+BY\b/.test(upper)) tokens.push('ORDER_BY');
-  if (/\bLIMIT\b/.test(upper)) tokens.push('LIMIT');
-  if (/\bOFFSET\b/.test(upper)) tokens.push('OFFSET');
+  // Insert <CURSOR> for "obvious missing piece" patterns so the model can do insertion suggestions.
+  // This expects tokens.json to assign <CURSOR> ID 3.
+  if (!tokens.includes('<CURSOR>')) {
+    if (/\bSELECT\b\s*\bFROM\b/.test(upper)) {
+      const i = tokens.indexOf('SELECT');
+      if (i !== -1) tokens.splice(i + 1, 0, '<CURSOR>');
+    } else if (/\bFROM\b\s*(?:$|\bWHERE\b|\bJOIN\b|\bGROUP\b|\bORDER\b|\bLIMIT\b|\bOFFSET\b)/.test(upper)) {
+      const i = tokens.indexOf('FROM');
+      if (i !== -1) tokens.splice(i + 1, 0, '<CURSOR>');
+    } else if (/\bWHERE\b\s*(?:$|\bGROUP\b|\bORDER\b|\bLIMIT\b|\bOFFSET\b)/.test(upper)) {
+      const i = tokens.indexOf('WHERE');
+      if (i !== -1) tokens.splice(i + 1, 0, '<CURSOR>');
+    } else if (/\bON\b\s*(?:$|\bWHERE\b|\bGROUP\b|\bORDER\b|\bLIMIT\b|\bOFFSET\b)/.test(upper)) {
+      const i = tokens.indexOf('ON');
+      if (i !== -1) tokens.splice(i + 1, 0, '<CURSOR>');
+    } else if (/\bGROUP\s+BY\b\s*(?:$|\bHAVING\b|\bORDER\b|\bLIMIT\b|\bOFFSET\b)/.test(upper)) {
+      const i = tokens.indexOf('GROUP_BY');
+      if (i !== -1) tokens.splice(i + 1, 0, '<CURSOR>');
+    } else if (/\bORDER\s+BY\b\s*(?:$|\bLIMIT\b|\bOFFSET\b)/.test(upper)) {
+      const i = tokens.indexOf('ORDER_BY');
+      if (i !== -1) tokens.splice(i + 1, 0, '<CURSOR>');
+    } else if (/\bLIMIT\b\s*(?:$|\bOFFSET\b)/.test(upper)) {
+      const i = tokens.indexOf('LIMIT');
+      if (i !== -1) tokens.splice(i + 1, 0, '<CURSOR>');
+    }
+  }
 
-  // Condition-ish
-  if (/\bAND\b/.test(upper)) tokens.push('AND');
-  if (/\bOR\b/.test(upper)) tokens.push('OR');
-  if (/\bLIKE\b/.test(upper)) tokens.push('LIKE');
-  if (/\bIN\b/.test(upper)) tokens.push('IN');
-  if (/\bIS\s+NULL\b/.test(upper)) tokens.push('IS_NULL');
-  if (/\bIS\s+NOT\s+NULL\b/.test(upper)) tokens.push('IS_NOT_NULL');
-  if (/[=<>!]=?|<>/.test(sql)) tokens.push('OPERATOR');
+  // If we inserted a cursor, we want the model to predict the token *at the cursor*.
+  // That means the prefix we feed should end with <CURSOR> (not with later clauses).
+  const cursorIdx = tokens.indexOf('<CURSOR>');
+  if (cursorIdx !== -1) {
+    const prefix = tokens.slice(0, cursorIdx + 1);
+    return prefix.filter((t, idx) => prefix.indexOf(t) === idx);
+  }
 
-  // Ordering
+  // Non-positional hints (best-effort).
+  if (/\*/.test(trimmed)) tokens.push('STAR');
+  if (/[A-Za-z_][A-Za-z0-9_]*\s*\(/.test(trimmed)) tokens.push('AGG_FUNC');
+  if (/[=<>!]=?|<>/.test(trimmed)) tokens.push('OPERATOR');
   if (/\bASC\b/.test(upper)) tokens.push('ASC');
   if (/\bDESC\b/.test(upper)) tokens.push('DESC');
-
-  // Basic placeholders to help the model when identifiers/literals exist.
+  if (/\bNOT\b/.test(upper)) tokens.push('NOT');
   if (/\bAS\b/.test(upper)) tokens.push('AS');
-  if (/[A-Za-z_][A-Za-z0-9_]*\.[A-Za-z_][A-Za-z0-9_]*/.test(sql)) tokens.push('COLUMN');
-  if (/\bFROM\s+[A-Za-z_][A-Za-z0-9_]*\b/i.test(sql)) tokens.push('TABLE');
-  if (/'[^']*'|\"[^\"]*\"|\b\d+(\.\d+)?\b/.test(sql)) tokens.push('VALUE');
+  if (/\bFROM\s+[A-Za-z_][A-Za-z0-9_]*\b/i.test(trimmed)) tokens.push('TABLE');
+  if (/[A-Za-z_][A-Za-z0-9_]*\.[A-Za-z_][A-Za-z0-9_]*/.test(trimmed)) tokens.push('COLUMN');
+  if (/'[^']*'|\"[^\"]*\"|\b\d+(\.\d+)?\b/.test(trimmed)) tokens.push('VALUE');
 
-  return tokens;
+  return tokens.filter((t, idx) => tokens.indexOf(t) === idx);
 }
 
 function toInputIdsTensor({ prefixTokens, vocab, maxLen = 64 }) {
@@ -219,6 +272,7 @@ export function tokenToBlocklyBlockSuggestion(token) {
     case '<PAD>':
     case '<SOS>':
     case '<EOS>':
+    case '<CURSOR>':
       return null;
     case 'SELECT':
       return { type: 'sql_select' };

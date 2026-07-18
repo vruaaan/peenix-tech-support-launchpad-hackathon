@@ -45,6 +45,7 @@ export default function PracticeEditor() {
   const expectedCachePromiseRef = useRef(null);
   const answerCheckRunIdRef = useRef(0);
   const blocklyWorkspaceRef = useRef(null);
+  const infoStackRef = useRef(null);
 
   const normalizeSql = (sql) =>
     String(sql ?? '')
@@ -254,7 +255,8 @@ export default function PracticeEditor() {
         block.render();
         const m = ws.getMetrics();
         const x = (m?.viewLeft ?? 0) + 20;
-        const y = (m?.viewTop ?? 0) + 140;
+        const infoH = infoStackRef.current?.offsetHeight ?? 120;
+        const y = (m?.viewTop ?? 0) + infoH + 24;
         block.moveBy(x, y);
       } catch (e) {
         setSuggestError(e?.message ?? String(e));
@@ -411,7 +413,7 @@ export default function PracticeEditor() {
   return (
     <div className="flex-1 flex flex-col min-h-0 bg-slate-950 text-slate-100">
       <div className="flex-1 flex min-h-0 relative">
-        <div className="absolute top-4 left-4 z-10 flex flex-col gap-2">
+        <div ref={infoStackRef} className="absolute top-4 left-4 z-10 flex flex-col gap-2">
           {isInfoCollapsed ? (
             <button
               type="button"
