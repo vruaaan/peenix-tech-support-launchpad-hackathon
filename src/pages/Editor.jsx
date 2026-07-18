@@ -237,26 +237,24 @@ export default function Editor() {
             </span>
           </div>
 
-          <div className="bg-slate-900/80 backdrop-blur px-3 py-2 rounded-lg border border-slate-800 shadow-sm w-fit">
-            <button
-              type="button"
-              onClick={() => setIsSuggestPanelOpen((v) => !v)}
-              className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-slate-200 hover:text-white transition-colors"
-              title={isSuggestPanelOpen ? 'Hide suggestions' : 'Show suggestions'}
-            >
-              <span>AI</span>
-              <svg
-                viewBox="0 0 24 24"
-                className={`w-4 h-4 transition-transform ${isSuggestPanelOpen ? 'rotate-180' : ''}`}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
+          {isSuggestPanelOpen ? (
+            <div className="bg-slate-900/80 backdrop-blur px-3 py-2 rounded-lg border border-slate-800 shadow-sm w-fit relative">
+              <button
+                type="button"
+                onClick={() => setIsSuggestPanelOpen(false)}
+                className="absolute top-1.5 right-1.5 text-slate-400 hover:text-slate-200 transition-colors"
+                title="Collapse"
+                aria-label="Collapse AI panel"
               >
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" />
-              </svg>
-            </button>
+                <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" />
+                </svg>
+              </button>
 
-            {isSuggestPanelOpen ? (
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-slate-200 select-none pr-5">
+                <span>AI</span>
+              </div>
+
               <div className="mt-2 flex items-center gap-2 flex-wrap">
                 <button
                   type="button"
@@ -270,8 +268,17 @@ export default function Editor() {
                   <span className="text-xs text-rose-300 max-w-[24rem] break-words">{suggestError}</span>
                 ) : null}
               </div>
-            ) : null}
-          </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setIsSuggestPanelOpen(true)}
+              className="px-3 py-2 rounded-lg border border-slate-800 bg-slate-900/70 backdrop-blur text-xs font-bold uppercase tracking-widest text-slate-200 hover:bg-slate-900/85 transition-colors shadow-sm w-fit"
+              title="Show AI panel"
+            >
+              AI
+            </button>
+          )}
         </div>
 
         <BlockEditor

@@ -1,4 +1,5 @@
 const STORAGE_KEY = 'sqleazy:practiceProgress:v1';
+const WORKSPACE_PREFIX = 'sqleazy:blockly:practice:';
 
 export function getPracticeProgress() {
   try {
@@ -37,3 +38,13 @@ export function setPracticeQuestionStatus(questionId, status) {
   }
 }
 
+export function hasPracticeWorkspaceCache({ datasetName, questionId }) {
+  if (!datasetName || !questionId) return false;
+  try {
+    const key = `${WORKSPACE_PREFIX}${String(datasetName)}:${String(questionId)}`;
+    const xml = window.localStorage.getItem(key);
+    return typeof xml === 'string' && xml.trim().length > 0;
+  } catch {
+    return false;
+  }
+}

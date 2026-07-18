@@ -12,23 +12,40 @@ export default function BlockEditor({ onSqlChange, onQueryChange, cacheKey, onWo
   const workspace = useRef(null);
   const saveTimerRef = useRef(null);
   const isRestoringRef = useRef(false);
+  const callbacksRef = useRef({ onSqlChange: null, onQueryChange: null, onWorkspaceReady: null });
+  const storageKeyRef = useRef(null);
 
   const storageKey = useMemo(() => {
     if (!cacheKey) return null;
     return `sqleazy:blockly:${cacheKey}`;
   }, [cacheKey]);
 
+  useEffect(() => {
+    callbacksRef.current = { onSqlChange, onQueryChange, onWorkspaceReady };
+  }, [onSqlChange, onQueryChange, onWorkspaceReady]);
+
+  useEffect(() => {
+    storageKeyRef.current = storageKey;
+  }, [storageKey]);
+
   const scheduleSave = () => {
-    if (!storageKey) return;
+    const key = storageKeyRef.current;
+    if (!key) return;
     if (!workspace.current) return;
     if (isRestoringRef.current) return;
 
     if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
     saveTimerRef.current = window.setTimeout(() => {
       try {
+        const hasRealBlocks =
+          workspace.current.getAllBlocks(false).filter((b) => b && !b.isShadow()).length > 0;
+        if (!hasRealBlocks) {
+          window.localStorage.removeItem(key);
+          return;
+        }
         const dom = Blockly.Xml.workspaceToDom(workspace.current);
         const xmlText = Blockly.Xml.domToText(dom);
-        window.localStorage.setItem(storageKey, xmlText);
+        window.localStorage.setItem(key, xmlText);
       } catch {
         // Ignore storage/quota errors.
       }
@@ -96,26 +113,11 @@ export default function BlockEditor({ onSqlChange, onQueryChange, cacheKey, onWo
         grid: { spacing: 20, length: 0, colour: '#0f172a', snap: true },
       });
 
-      if (typeof onWorkspaceReady === 'function') {
+      if (typeof callbacksRef.current.onWorkspaceReady === 'function') {
         try {
-          onWorkspaceReady(workspace.current);
+          callbacksRef.current.onWorkspaceReady(workspace.current);
         } catch {
           // ignore
-        }
-      }
-
-      if (storageKey) {
-        try {
-          const xmlText = window.localStorage.getItem(storageKey);
-          if (xmlText) {
-            isRestoringRef.current = true;
-            const dom = Blockly.utils.xml.textToDom(xmlText);
-            Blockly.Xml.domToWorkspace(dom, workspace.current);
-          }
-        } catch {
-          // Ignore invalid/corrupt cached XML.
-        } finally {
-          isRestoringRef.current = false;
         }
       }
 
@@ -136,8 +138,9 @@ export default function BlockEditor({ onSqlChange, onQueryChange, cacheKey, onWo
           const cleanSql = sql.replace(/\n/g, ' ').trim();
           const displaySql = formatSqlForDisplay(cleanSql, params);
 
-          if (onQueryChange) onQueryChange({ sql: cleanSql, params, displaySql });
-          if (onSqlChange) onSqlChange(displaySql);
+          const cb = callbacksRef.current;
+          if (cb.onQueryChange) cb.onQueryChange({ sql: cleanSql, params, displaySql });
+          if (cb.onSqlChange) cb.onSqlChange(displaySql);
           scheduleSave();
         }
       });
@@ -154,7 +157,28 @@ export default function BlockEditor({ onSqlChange, onQueryChange, cacheKey, onWo
         workspace.current = null;
       }
     };
-  }, [onSqlChange]);
+  }, []);
+
+  useEffect(() => {
+    const ws = workspace.current;
+    if (!ws) return;
+
+    // When the cacheKey changes (switching practice questions), restore that question's workspace.
+    if (!storageKey) return;
+    try {
+      const xmlText = window.localStorage.getItem(storageKey);
+      isRestoringRef.current = true;
+      ws.clear();
+      if (xmlText) {
+        const dom = Blockly.utils.xml.textToDom(xmlText);
+        Blockly.Xml.domToWorkspace(dom, ws);
+      }
+    } catch {
+      // Ignore invalid/corrupt cached XML.
+    } finally {
+      isRestoringRef.current = false;
+    }
+  }, [storageKey]);
 
   return <div ref={blocklyDiv} className="w-full h-full absolute inset-0" />;
 }

@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import Header from '../components/Header';
 import { practiceLevels, practiceQuestions } from '../challenges/challenges';
-import { getPracticeProgress, setPracticeQuestionStatus } from '../lib/practiceProgress';
+import { getPracticeProgress, hasPracticeWorkspaceCache, setPracticeQuestionStatus } from '../lib/practiceProgress';
 
 export default function Questions() {
   const navigate = useNavigate();
@@ -39,12 +39,13 @@ export default function Questions() {
     };
   }, []);
 
-  const renderStatus = (id) => {
-    const status = progress?.[String(id)]?.status;
+  const renderStatus = (q) => {
+    const status = progress?.[String(q.id)]?.status;
     if (status === 'completed') {
       return <span className="text-[11px] font-bold text-emerald-300">Completed</span>;
     }
-    if (status === 'in_progress') {
+    const hasCache = hasPracticeWorkspaceCache({ datasetName: q.datasetName, questionId: q.id });
+    if (status === 'in_progress' || hasCache) {
       return <span className="text-[11px] font-bold text-amber-300">In Progress</span>;
     }
     return <span className="text-[11px] font-bold text-slate-500">No Attempt</span>;
@@ -95,7 +96,7 @@ export default function Questions() {
                     >
                       Attempt
                     </button>
-                    {renderStatus(c.id)}
+                    {renderStatus(c)}
                   </div>
                 </div>
               </div>
