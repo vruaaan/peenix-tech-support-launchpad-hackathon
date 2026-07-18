@@ -1,102 +1,115 @@
 # SQLEAZY
 
-Visual SQL learning app with two modes:
+SQLEAZY is a **visual SQL learning app**. Users build queries with **Blockly blocks** and run them against an **in-browser database** — no backend required.
 
-- **Practice Mode**: guided question bank + datasets.
-- **Sandbox Mode**: upload your own tables (CSV / Excel) into an in-browser database and query them with the block editor.
+## Features
 
-Built with React + Vite and runs entirely in the browser using DuckDB-Wasm for query execution.
+- **Practice Mode** — guided question bank with bundled datasets.
+- **Sandbox Mode** — upload your own tables (CSV / Excel), save them locally, and build reusable block queries.
+- **Autoregressive Model** — suggests the next block based on the current query shape.
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| UI | React (Vite), Tailwind CSS |
+| Routing | `react-router-dom` |
+| Visual query builder | Google Blockly (`blockly` + `@blockly/field-colour`) |
+| SQL execution (in-browser) | `@duckdb/duckdb-wasm` |
+| Sandbox persistence (local) | IndexedDB (uploaded tables) + `localStorage` (saved queries + Blockly XML) |
+| File parsing | `xlsx` (Excel → CSV for import) |
+| Optional suggestions | `onnxruntime-web`, loading an ONNX model from `src/models/` |
+| Deploy | Vercel SPA rewrite (`vercel.json`) |
 
 ## Getting Started
 
-### Install
-
 ```bash
 npm install
-```
-
-### Run dev server
-
-```bash
 npm run dev
 ```
 
-### Build
+Build for production:
 
 ```bash
 npm run build
+npm run preview
 ```
 
-## Project Structure
+## How the App Works
 
-- `src/pages/Practice.jsx`: practice landing (levels)
-- `src/pages/Questions.jsx`: practice question list
-- `src/pages/PracticeEditor.jsx`: practice block editor (shows “expected result” after attempts)
-- `src/pages/Sandbox.jsx`: sandbox landing (your uploaded DBs)
-- `src/pages/UploadDB.jsx`: upload tables into a named sandbox DB
-- `src/pages/Editor.jsx`: sandbox block editor + query execution
-- `src/pages/CSVViewer.jsx`: CSV/table preview viewer
-- `src/pages/DBViewer.jsx`: relational DB/table browser viewer (lists tables + previews rows)
-- `src/db/duckdb.js`: DuckDB-Wasm bootstrap + dataset/table loaders
-- `src/db/uploadStore.js`: IndexedDB persistence for sandbox uploads
-- `src/challenges/challenges.js`: practice levels + questions
+### 1. Blocks → SQL (+ parameters)
+
+The block toolbox and SQL generator live in:
+- `src/components/BlockEditor.jsx`
+- `src/blocks/sqlBlocks.js`
+
+As the workspace changes, the generator produces three outputs:
+
+| Output | Description |
+|---|---|
+| `sql` | Parameterized SQL using `?` placeholders |
+| `params` | Ordered parameter array |
+| `displaySql` | User-friendly preview with params rendered as literals (display-only) |
+
+When executing, the app uses DuckDB prepared statements whenever `params.length > 0`.
+
+### 2. DuckDB-Wasm runs everything in the browser
+
+DuckDB is instantiated once and reused via `src/db/duckdb.js#getDuckDb()`.
+
+Data loading paths:
+
+| Context | Behavior |
+|---|---|
+| Practice (CSV) | Fetches `public/datasets/<file>.csv` and creates a table via `read_csv_auto(...)` (`ensureCsvLoaded`) |
+| Practice (relational) | Fetches `public/datasets/<dbName>/schema.sql` + `seed.sql` and runs them (`ensureRelationalLoaded`) |
+| Sandbox uploads | Reads picked files, creates tables in DuckDB, and stores raw bytes to IndexedDB for persistence (`ensureUploadedDbLoaded`) |
+
+### 3. Storage model (no backend)
+
+| Data | Location |
+|---|---|
+| Uploaded sandbox "databases" (table bytes + metadata) | `src/db/uploadStore.js` — IndexedDB DB: `sqleazy_uploads` |
+| Saved sandbox queries list | `src/db/queryStore.js` — `localStorage` key: `sqleazy:sandbox-queries` |
+| Blockly workspace autosave (per editor context) | `localStorage` keys like `sqleazy:blockly:<cacheKey>` |
+| Practice progress | `src/lib/practiceProgress.js` — `localStorage` key: `sqleazy:practiceProgress:v1` |
+
+### 4. ONNX-based suggestions (optional)
+
+If present, the app loads:
+- `src/models/lstm.onnx`
+- `src/models/tokens.json`
+
+Inference helpers live in `src/lib/onnxSuggest.js`. The app still works without the model — the suggest panel will show an error instead.
+
+## Routes
+
+Defined in `src/App.jsx`.
+
+**Practice:**
+- `/practice` → `/practice/questions` → `/practice/editor/:dbName?challenge=<id>`
+
+**Sandbox:**
+- `/sandbox` → `/sandbox/upload` → `/sandbox/queries/:dbName` → `/sandbox/editor/:dbName?query=<id>&queryName=<name>`
+
+**Viewers:**
+- `/practice/database/:dbName` — single table preview
+- `/practice/db/:dbName` — relational browser
+- `/sandbox/database/:dbName` — single uploaded table preview
+- `/sandbox/db/:dbName` — multi-table browser
 
 ## Datasets (Practice Mode)
 
-Practice datasets are served as static assets from `public/datasets/`.
+Practice datasets are static assets under `public/datasets/`.
 
 Example relational dataset:
-
 - `public/datasets/UniversityEnrollmentDB/schema.sql`
 - `public/datasets/UniversityEnrollmentDB/seed.sql`
 - `public/datasets/UniversityEnrollmentDB/description.md`
 
-These are loaded by the browser (DuckDB-Wasm) at runtime.
-
-## Sandbox Uploads (No Backend)
-
-Sandbox mode supports uploading **individual tables** into a single named “database”.
-
-- Each uploaded file becomes a **table** in DuckDB.
-- Uploads are **persisted locally** using **IndexedDB** (no backend required).
-- When you open `/sandbox/editor/:dbName`, the app rebuilds tables in DuckDB from IndexedDB automatically.
-
-### Supported upload formats
-
-- CSV: `.csv`, `.tsv`, `.txt`
-- Excel: `.xlsx`, `.xls` (first sheet only)
-
-### Notes on table names
-
-Table names are sanitized to SQL identifiers:
-
-- non-alphanumeric characters become `_`
-- leading digits get prefixed (e.g. `123` → `t_123`)
-
-## Viewers
-
-Sandbox routes:
-
-- `/sandbox/database/:dbName`
-  - Uses `CSVViewer` for databases that contain exactly **one** uploaded table.
-- `/sandbox/db/:dbName`
-  - Uses `DBViewer` for databases that contain **multiple** tables.
-
-Practice routes:
-
-- `/practice/database/:dbName` (CSV preview)
-- `/practice/db/:dbName` (relational preview)
-
 ## Local SQLite Helper (Optional)
 
-There’s a helper script that can build a local SQLite `.db` file from the relational dataset SQL scripts.
-
-SQL scripts live under:
-
-- `public/datasets/UniversityEnrollmentDB/schema.sql`
-- `public/datasets/UniversityEnrollmentDB/seed.sql`
-
-Reset/create SQLite database (requires `sqlite3` on your PATH):
+A helper script can build a local SQLite `.db` file from the relational dataset SQL scripts:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/sqlite-reset-universityenrollment.ps1
@@ -106,13 +119,12 @@ This creates `UniversityEnrollment.db` in the repo root (ignored by git).
 
 ## Troubleshooting
 
-### “I uploaded tables but don’t see them”
+### "I uploaded tables but don't see them"
 
-- Make sure you’re opening the sandbox editor for your DB name: `/sandbox/editor/<dbName>`
-- In the editor, click **Execute Query** to run the generated SQL and display results.
-- If you uploaded multiple tables, use `DBViewer` to confirm the table names (left “Tables” list).
+1. Open the sandbox queries page for your DB name: `/sandbox/queries/<dbName>`.
+2. Create or open a query, then click **Execute** in the editor to run the generated SQL.
+3. If you uploaded multiple tables, use `/sandbox/db/<dbName>` to confirm the inferred table names.
 
 ### Clearing uploads
 
-Sandbox has a Delete mode (checkbox select) to remove uploaded DBs stored in IndexedDB.
-
+Sandbox has a **Delete mode** to remove uploaded DBs stored in IndexedDB.
