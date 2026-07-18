@@ -480,8 +480,10 @@ Blockly.Blocks['sql_sort_dir'] = {
             ["ASC","ASC"],
             ["DESC","DESC"]
         ]), "DIR");
-    this.setOutput(true, "SortDir");
-    this.setTooltip('sort direction, in ASCending or DESCending order');
+    // Output "Modifier" so it can plug into a column's NEXT socket
+    // (e.g. column_name -> ASC) and render as "col ASC" instead of a comma list.
+    this.setOutput(true, "Modifier");
+    this.setTooltip('sort direction modifier (ASC/DESC). Connect to the back of a column block.');
     this.setColour(120);
   }
 };
@@ -533,7 +535,7 @@ Blockly.Blocks['sql_order_item'] = {
         .setCheck("Column")
         .appendField("SORT");
     this.appendValueInput("DIR")
-        .setCheck("SortDir")
+        .setCheck("Modifier")
         .appendField(" ");
     this.setOutput(true, "Column");   // outputs Column so it drops into ORDER BY's socket
     this.setTooltip('one ORDER BY item: plug in a column, then plug in ASC/DESC.');

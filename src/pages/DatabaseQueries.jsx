@@ -95,7 +95,7 @@ export default function DatabaseQueries() {
         <div className="w-full space-y-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <h2 className="text-3xl font-bold">Database Queries</h2>
+              <h2 className="text-3xl font-bold">{dbName} Database Queries</h2>
               <p className="mt-1 text-sm text-slate-400">
                 Create or reopen block queries for <span className="text-slate-200">{dbName}</span>.
               </p>
