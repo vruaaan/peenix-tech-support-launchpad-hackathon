@@ -51,12 +51,8 @@ export default function Practice() {
       <main className="flex-1 p-6 overflow-auto">
         <div className="w-full space-y-6">
           <div className="space-y-0">
-            <h2 className="text-3xl font-bold text-slate-100">Learn from Scratch</h2>
-            <p className="text-slate-400">
-              progress level by level 
-            </p>
+            <h2 className="text-3xl font-bold text-slate-100">Problem Sets</h2>
           </div>
-
           <div className="grid gap-4">
             {practiceLevels.map((c) => (
               <div

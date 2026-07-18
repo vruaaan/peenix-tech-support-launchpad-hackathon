@@ -97,7 +97,7 @@ export default function DatabaseQueries() {
             <div>
               <h2 className="text-3xl font-bold">Database Queries</h2>
               <p className="mt-1 text-sm text-slate-400">
-                Create and reopen block queries for <span className="text-slate-200">{dbName}</span>.
+                Create or reopen block queries for <span className="text-slate-200">{dbName}</span>.
               </p>
             </div>
 

@@ -375,7 +375,7 @@ export default function Editor() {
               </div>
             ) : resultRows.length === 0 ? (
               <div className="w-full h-full border-2 border-dashed border-slate-800 rounded-lg flex items-center justify-center text-slate-400 bg-slate-900/40">
-                <p className="font-medium text-sm">Table results appear here</p>
+                <p className="font-medium text-sm">table results appear here</p>
               </div>
             ) : (
               <div className="w-full h-full overflow-auto p-2 rounded-lg border border-slate-800 bg-slate-900/20">

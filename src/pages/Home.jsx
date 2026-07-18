@@ -8,7 +8,7 @@ export default function Home() {
     <div className="relative flex flex-col h-screen w-screen items-center justify-center bg-slate-950 text-slate-100 space-y-8 font-mono">
       <div className="text-center space-y-2">
         <h1 className="text-5xl font-extrabold text-slate-100 tracking-tight">SQLEAZY</h1>
-        <p className="text-slate-400 text-lg">Learn SQL visually, one block at a time.</p>
+        <p className="text-slate-400 text-lg">Learn SQL block by block.</p>
       </div>
       
       <div className="flex space-x-6">
