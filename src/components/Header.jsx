@@ -4,7 +4,7 @@ import { practiceLevels, practiceQuestions } from '../challenges/challenges';
 import { listStoredQueries } from '../db/queryStore';
 
 export default function Header({ 
-  title = "SQLEAZY", 
+  title = "", 
   backText = "Exit to Home Page", 
   backTo = "/",
   breadcrumbs,
@@ -308,10 +308,12 @@ export default function Header({
               {'>'}
             </button>
           </div>
-        ) : (
+        ) : title ? (
           <div className="font-bold tracking-widest text-blue-400 uppercase">
             {title}
           </div>
+        ) : (
+          <div />
         )}
       </header>
     );

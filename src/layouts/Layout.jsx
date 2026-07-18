@@ -25,7 +25,7 @@ export default function Layout() {
     <div className="flex flex-col h-screen w-screen overflow-hidden font-mono bg-slate-950 text-slate-100">
       
       {showPracticeBreadcrumb || showSandboxBreadcrumb ? (
-        <Header title="SQLEAZY" />
+        <Header title="" />
       ) : (
         <Header title="Sandbox" backText="Exit to Home Page" backTo="/" />
       )}

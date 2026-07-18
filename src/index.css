@@ -1,17 +1,119 @@
 @import "tailwindcss";
+:root {
+  --sq-bg: #020617; /* slate-950-ish */
+  --sq-surface: #0f172a; /* slate-900-ish */
+  --sq-surface-2: #1e293b; /* slate-800-ish */
+  --sq-border: #1e293b; /* slate-800 */
+  --sq-fg: #e2e8f0; /* slate-100 */
+  --sq-muted: #94a3b8; /* slate-400 */
+  --sq-muted-2: #64748b; /* slate-500 */
+  --sq-accent: #4f46e5; /* indigo-600 */
+  --sq-accent-hover: #6366f1; /* indigo-500 */
+  --sq-link: #2563eb; /* blue-600 */
+  --sq-success: #6ee7b7; /* emerald-300 */
+  --sq-warning: #fcd34d; /* amber-300 */
+  --sq-error: #fca5a5; /* rose-300 */
+
+  /* Blockly sidebar variables */
+  --sq-blockly-toolbox-bg: #0f172a;
+  --sq-blockly-toolbox-border: #1e293b;
+  --sq-blockly-cat-bg: #4f46e5;
+  --sq-blockly-cat-bg-hover: #4338ca;
+  --sq-blockly-cat-fg: #ffffff;
+  --sq-blockly-label: #94a3b8;
+}
+
+/* Themes (approx palettes) */
+[data-theme="modern_dark"] {
+  /* VS Code Default Dark Modern-ish */
+  --sq-bg: #1f1f1f;
+  --sq-surface: #252526;
+  --sq-surface-2: #2d2d30;
+  --sq-border: #3c3c3c;
+  --sq-fg: #cccccc;
+  --sq-muted: #9d9d9d;
+  --sq-muted-2: #858585;
+  --sq-accent: #007acc;
+  --sq-accent-hover: #3794ff;
+  --sq-link: #3794ff;
+  --sq-success: #89d185;
+  --sq-warning: #cca700;
+  --sq-error: #f14c4c;
+
+  --sq-blockly-toolbox-bg: #252526;
+  --sq-blockly-toolbox-border: #3c3c3c;
+  --sq-blockly-cat-bg: #007acc;
+  --sq-blockly-cat-bg-hover: #3794ff;
+  --sq-blockly-cat-fg: #ffffff;
+  --sq-blockly-label: #9d9d9d;
+}
+
+/* Apply theme only for non-classic. Classic uses Tailwind defaults. */
+[data-theme="modern_dark"] .bg-slate-950,
+[data-theme="modern_dark"] .bg-slate-950 { background-color: var(--sq-bg) !important; }
+
+[data-theme="modern_dark"] .bg-slate-900,
+[data-theme="modern_dark"] .bg-slate-900 { background-color: var(--sq-surface) !important; }
+
+[data-theme="modern_dark"] .border-slate-800,
+[data-theme="modern_dark"] .border-slate-800 { border-color: var(--sq-border) !important; }
+
+[data-theme="modern_dark"] .text-slate-100,
+[data-theme="modern_dark"] .text-slate-100 { color: var(--sq-fg) !important; }
+
+[data-theme="modern_dark"] .text-slate-200,
+[data-theme="modern_dark"] .text-slate-200 { color: var(--sq-fg) !important; }
+
+[data-theme="modern_dark"] .text-slate-300,
+[data-theme="modern_dark"] .text-slate-300 { color: var(--sq-fg) !important; opacity: 0.9; }
+
+[data-theme="modern_dark"] .text-slate-400,
+[data-theme="modern_dark"] .text-slate-400 { color: var(--sq-muted) !important; }
+
+[data-theme="modern_dark"] .text-slate-500,
+[data-theme="modern_dark"] .text-slate-500 { color: var(--sq-muted-2) !important; }
+
+[data-theme="modern_dark"] .bg-indigo-600,
+[data-theme="modern_dark"] .bg-indigo-600 { background-color: var(--sq-accent) !important; }
+
+[data-theme="modern_dark"] .hover\\:bg-indigo-500:hover,
+[data-theme="modern_dark"] .hover\\:bg-indigo-500:hover { background-color: var(--sq-accent-hover) !important; }
+
+[data-theme="modern_dark"] .text-blue-600,
+[data-theme="modern_dark"] .text-blue-600 { color: var(--sq-link) !important; }
+
+[data-theme="modern_dark"] .hover\\:text-blue-400:hover,
+[data-theme="modern_dark"] .hover\\:text-blue-400:hover { color: var(--sq-link) !important; opacity: 0.9; }
+
+/* Status accents */
+[data-theme="modern_dark"] .text-emerald-300,
+[data-theme="modern_dark"] .text-emerald-300 { color: var(--sq-success) !important; }
+
+[data-theme="modern_dark"] .text-amber-300,
+[data-theme="modern_dark"] .text-amber-300 { color: var(--sq-warning) !important; }
+
+[data-theme="modern_dark"] .text-rose-300,
+[data-theme="modern_dark"] .text-rose-300 { color: var(--sq-error) !important; }
+
+[data-theme="modern_dark"] .bg-emerald-400,
+[data-theme="modern_dark"] .bg-emerald-400 { background-color: var(--sq-success) !important; }
+
+[data-theme="modern_dark"] .bg-rose-400,
+[data-theme="modern_dark"] .bg-rose-400 { background-color: var(--sq-error) !important; }
+
 /* ==========================================
    BLOCKLY SIDEBAR OVERRIDES (DARK MODE)
 ========================================== */
 
 .blocklyToolboxDiv {
-  background-color: #0f172a !important; /* Matches your toolboxBackgroundColour */
-  border-left: 1px solid #1e293b !important; 
+  background-color: var(--sq-blockly-toolbox-bg) !important;
+  border-left: 1px solid var(--sq-blockly-toolbox-border) !important;
   width: 160px !important;
 }
 
 /* Style the category row like a primary button */
 .blocklyTreeRow {
-  background-color: #4f46e5 !important;
+  background-color: var(--sq-blockly-cat-bg) !important;
   border-radius: 8px !important;
   margin: 16px 12px !important;
   padding: 12px 0 !important;
@@ -23,7 +125,7 @@
 }
 
 .blocklyTreeRow:hover {
-  background-color: #4338ca !important;
+  background-color: var(--sq-blockly-cat-bg-hover) !important;
 }
 
 /* Hide the default folder icon */
@@ -33,7 +135,7 @@
 
 /* Style the button text to match your monospace font */
 .blocklyTreeLabel {
-  color: white !important;
+  color: var(--sq-blockly-cat-fg) !important;
   font-weight: 700 !important;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
   font-size: 13px !important;
@@ -48,11 +150,20 @@
 
 /* Toolbox labels used to visually split vertical vs horizontal blocks */
 .sqleazy-toolbox-label .blocklyFlyoutLabelText {
-  fill: #94a3b8 !important;
+  fill: var(--sq-blockly-label) !important;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
   font-weight: 800 !important;
   font-size: 12px !important;
   letter-spacing: 0.08em !important;
+}
+
+/* Blockly workspace surfaces (so themes apply even though Blockly uses SVG fills) */
+[data-theme="modern_dark"] .blocklyMainBackground {
+  fill: var(--sq-bg) !important;
+}
+
+[data-theme="modern_dark"] .blocklyFlyoutBackground {
+  fill: var(--sq-blockly-toolbox-bg) !important;
 }
 
 /* ==========================================

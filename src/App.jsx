@@ -14,12 +14,24 @@ import CSVViewer from './pages/CSVViewer';
 import DBViewer from './pages/DBViewer';
 import UploadDB from './pages/UploadDB';
 import DatabaseQueries from './pages/DatabaseQueries';
+import Settings from './pages/Settings';
+import { applyThemeToDocument, getSavedThemeId } from './lib/theme';
+import { useEffect } from 'react';
 
 export default function App() {
+  useEffect(() => {
+    const onStorage = (e) => {
+      if (e?.key === 'sqleazy:theme:v1') applyThemeToDocument(getSavedThemeId());
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
   return (
     <Router>
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/settings" element={<Settings />} />
         <Route path="/practice" element={<Practice />} />
         <Route path="/practice/questions" element={<Questions />} />
         
