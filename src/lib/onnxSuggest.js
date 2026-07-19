@@ -1,43 +1,59 @@
 import * as ort from 'onnxruntime-web';
 
-let sessionPromise = null;
+const MODEL_CONFIG = {
+  lstm: {
+    label: 'LSTM',
+    filename: 'lstm.onnx',
+    maxLen: 64,
+  },
+  transformer: {
+    label: 'Transformer',
+    filename: 'transformer.onnx',
+    maxLen: 64,
+    optional: true,
+  },
+};
+
+const sessionPromises = new Map();
 let tokensPromise = null;
 
-export function getSuggestSession() {
-  if (!sessionPromise) {
-    sessionPromise = (async () => {
-      // The app expects a *single-file* ONNX (no external data .onnx.data) so it can run in onnxruntime-web.
-      // Place it at src/models/lstm.onnx (or replace the existing file with your single-file export).
-      const url = new URL('../models/lstm.onnx', import.meta.url).toString();
+function modelUrl(filename) {
+  return new URL(`../models/${filename}`, import.meta.url).toString();
+}
 
+export function getSuggestSession(modelName = 'lstm') {
+  const config = MODEL_CONFIG[modelName] ?? MODEL_CONFIG.lstm;
+  if (!sessionPromises.has(modelName)) {
+    sessionPromises.set(modelName, (async () => {
+      // The app expects a *single-file* ONNX (no external data .onnx.data) so it can run in onnxruntime-web.
+      // Place models in src/models/, e.g. lstm.onnx and transformer.onnx.
+      const url = modelUrl(config.filename);
       // Fetch ourselves so we can provide clearer errors than "protobuf parsing failed"
       // when the server returns HTML (404) or a Git LFS pointer file.
       const res = await fetch(url);
       if (!res.ok) {
-        throw new Error(`Failed to load model: ${url} returned ${res.status} ${res.statusText}`);
+        throw new Error(`Failed to load ${config.label} model: ${url} returned ${res.status} ${res.statusText}`);
       }
-
       const buf = await res.arrayBuffer();
       if (buf.byteLength < 16) {
-        throw new Error(`Failed to load model: ${url} is too small (${buf.byteLength} bytes).`);
+        throw new Error(`Failed to load ${config.label} model: ${url} is too small (${buf.byteLength} bytes).`);
       }
 
       const head = new TextDecoder().decode(new Uint8Array(buf, 0, Math.min(64, buf.byteLength)));
       if (head.startsWith('<!DOCTYPE') || head.startsWith('<html') || head.includes('<head')) {
         throw new Error(
-          `Failed to load model: ${url} looks like HTML, not an .onnx file. Check the import path and that the file exists at src/models/lstm.onnx.`,
+          `Failed to load ${config.label} model: ${url} looks like HTML, not an .onnx file. Check the import path and that the file exists at src/models/${config.filename}.`,
         );
       }
       if (head.includes('version https://git-lfs.github.com/spec')) {
         throw new Error(
-          `Failed to load model: ${url} looks like a Git LFS pointer, not the real .onnx. Download the actual model binary and place it at src/models/lstm.onnx.`,
+          `Failed to load ${config.label} model: ${url} looks like a Git LFS pointer, not the real .onnx. Download the actual model binary and place it at src/models/${config.filename}.`,
         );
       }
-
       return ort.InferenceSession.create(buf, { executionProviders: ['wasm'] });
-    })();
+    })());
   }
-  return sessionPromise;
+  return sessionPromises.get(modelName);
 }
 
 async function getTokens() {
@@ -112,6 +128,8 @@ function tokenPositions(sqlUpper) {
   addAll('\\bOR\\b', 'OR');
   addAll('\\bLIKE\\b', 'LIKE');
   addAll('\\bIN\\b', 'IN');
+  addAll('\\bBETWEEN\\b', 'BETWEEN');
+  addAll('\\bEXISTS\\b', 'EXISTS');
   addAll('\\bIS\\s+NULL\\b', 'IS_NULL');
   addAll('\\bIS\\s+NOT\\s+NULL\\b', 'IS_NOT_NULL');
 
@@ -164,6 +182,8 @@ function encodeSqlToTrainingTokens(sqlText) {
   // Non-positional hints (best-effort).
   if (/\*/.test(trimmed)) tokens.push('STAR');
   if (/[A-Za-z_][A-Za-z0-9_]*\s*\(/.test(trimmed)) tokens.push('AGG_FUNC');
+  if (/\b(?:ABS|DATE)\s*\(/.test(upper)) tokens.push('ABS_DATE');
+  if (/[+\-*/]/.test(trimmed.replace(/'[^']*'|"[^"]*"/g, ''))) tokens.push('MATH_OP');
   if (/[=<>!]=?|<>/.test(trimmed)) tokens.push('OPERATOR');
   if (/\bASC\b/.test(upper)) tokens.push('ASC');
   if (/\bDESC\b/.test(upper)) tokens.push('DESC');
@@ -171,25 +191,113 @@ function encodeSqlToTrainingTokens(sqlText) {
   if (/\bAS\b/.test(upper)) tokens.push('AS');
   if (/\bFROM\s+[A-Za-z_][A-Za-z0-9_]*\b/i.test(trimmed)) tokens.push('TABLE');
   if (/[A-Za-z_][A-Za-z0-9_]*\.[A-Za-z_][A-Za-z0-9_]*/.test(trimmed)) tokens.push('COLUMN');
-  if (/'[^']*'|\"[^\"]*\"|\b\d+(\.\d+)?\b/.test(trimmed)) tokens.push('VALUE');
+  if (/'[^']*'|"[^"]*"|\b\d+(\.\d+)?\b/.test(trimmed)) tokens.push('VALUE');
 
   return tokens.filter((t, idx) => tokens.indexOf(t) === idx);
 }
 
-function toInputIdsTensor({ prefixTokens, vocab, maxLen = 64 }) {
+function maxParenDepth(sqlText) {
+  let depth = 0;
+  let maxDepth = 0;
+  for (const ch of String(sqlText ?? '')) {
+    if (ch === '(') {
+      depth += 1;
+      maxDepth = Math.max(maxDepth, depth);
+    } else if (ch === ')') {
+      depth = Math.max(0, depth - 1);
+    }
+  }
+  return maxDepth;
+}
+
+function countMatches(text, re) {
+  return String(text ?? '').match(re)?.length ?? 0;
+}
+
+export function analyzeSqlComplexity(sqlText, prefixTokens = null) {
+  const sql = String(sqlText ?? '');
+  const upper = sql.toUpperCase();
+  const tokens = Array.isArray(prefixTokens) ? prefixTokens : encodeSqlToTrainingTokens(sql);
+  const tokenCount = tokens.length;
+  const selectCount = countMatches(upper, /\bSELECT\b/g);
+  const subqueryCount = Math.max(0, selectCount - 1);
+  const parenDepth = maxParenDepth(sql);
+  const joinCount = countMatches(upper, /\bJOIN\b/g);
+  const hasDerivedTable = /\b(?:FROM|JOIN)\s*\(\s*SELECT\b/i.test(sql);
+  const hasExists = /\bEXISTS\b/i.test(sql);
+  const hasNestedAggregateSubquery =
+    /\bHAVING\b[\s\S]*\(\s*SELECT[\s\S]*\(\s*SELECT/i.test(upper) ||
+    /\b(?:AVG|MAX|MIN|COUNT|SUM)\s*\([^)]*\)\s*[<>=!]+\s*\(\s*SELECT/i.test(upper);
+  const reasons = [];
+
+  if (tokenCount > 40) reasons.push(`tokenCount=${tokenCount}`); // sequence longer than 40 
+  if (subqueryCount >= 2) reasons.push(`subqueryCount=${subqueryCount}`); // subquery count larger than or equal 2
+  if (parenDepth >= 4) reasons.push(`parenDepth=${parenDepth}`); // if paranthesis nested more than or equal 4
+  if (joinCount >= 2) reasons.push(`joinCount=${joinCount}`); // if more than or equal to 2 joins
+  if (hasDerivedTable) reasons.push('derivedTable'); // if there is a derived table used
+  if (hasExists) reasons.push('exists'); // if exists is used
+  if (hasNestedAggregateSubquery) reasons.push('nestedAggregateSubquery'); // 
+
+  return {
+    tokenCount,
+    subqueryCount,
+    parenDepth,
+    joinCount,
+    hasDerivedTable,
+    hasExists,
+    hasNestedAggregateSubquery,
+    reasons,
+    route: reasons.length > 0 ? 'transformer' : 'lstm', // CHOOSE THE MODEL HERE
+  };
+}
+
+function getFixedSequenceLength(session) {
+  const inputName = session?.inputNames?.includes('input_ids') ? 'input_ids' : session?.inputNames?.[0];
+  const meta = session?.inputMetadata?.[inputName];
+  const shape = Array.isArray(meta?.shape) ? meta.shape : [];
+  const seq = shape[1];
+  return Number.isInteger(seq) && seq > 0 ? seq : null;
+}
+
+function toInputIdsTensor({ prefixTokens, vocab, maxLen = 64, fixedLength = null }) {
   const ids = [vocab.sosId];
   for (const t of prefixTokens) {
     const id = vocab.tokenToId.get(t);
     if (typeof id === 'number') ids.push(id);
   }
 
-  const sliced = ids.length > maxLen ? ids.slice(ids.length - maxLen) : ids;
-  const data = BigInt64Array.from(sliced.map((n) => BigInt(n)));
-  return new ort.Tensor('int64', data, [1, data.length]);
+  const effectiveMaxLen = fixedLength ?? maxLen;
+  const sliced = ids.length > effectiveMaxLen ? ids.slice(ids.length - effectiveMaxLen) : ids;
+  const actualLength = sliced.length;
+  const padded = fixedLength
+    ? [...sliced, ...Array.from({ length: Math.max(0, fixedLength - sliced.length) }, () => vocab.padId)]
+    : sliced;
+  const data = BigInt64Array.from(padded.map((n) => BigInt(n)));
+  return {
+    tensor: new ort.Tensor('int64', data, [1, padded.length]),
+    lastTokenIndex: Math.max(0, actualLength - 1),
+  };
 }
 
 export async function runSuggestInference({ sqlText }) {
-  const session = await getSuggestSession();
+  const vocab = buildVocab(await getTokens());
+  const prefixTokens = encodeSqlToTrainingTokens(sqlText);
+  const complexity = analyzeSqlComplexity(sqlText, prefixTokens);
+  let selectedModel = complexity.route;
+  let session;
+
+  try {
+    session = await getSuggestSession(selectedModel);
+  } catch (err) {
+    if (selectedModel !== 'lstm') {
+      selectedModel = 'lstm';
+      session = await getSuggestSession('lstm');
+      complexity.reasons.push(`fallbackToLstm=${err?.message ?? 'transformer unavailable'}`);
+    } else {
+      throw err;
+    }
+  }
+
   const { name: inputName, meta } = pickSingleInput(session);
 
   if (!inputName) {
@@ -207,13 +315,17 @@ export async function runSuggestInference({ sqlText }) {
     return {
       ok: false,
       message: `Model input "${inputName}" expects ${meta?.type ?? 'unknown'}; expected int64 input_ids.`,
-      debug: { inputName, inputMeta: meta, inputNames: session.inputNames, outputNames: session.outputNames },
+      debug: { model: selectedModel, complexity, inputName, inputMeta: meta, inputNames: session.inputNames, outputNames: session.outputNames },
     };
   }
 
-  const vocab = buildVocab(await getTokens());
-  const prefixTokens = encodeSqlToTrainingTokens(sqlText);
-  const tensor = toInputIdsTensor({ prefixTokens, vocab, maxLen: 64 });
+  const fixedLength = getFixedSequenceLength(session);
+  const { tensor, lastTokenIndex } = toInputIdsTensor({
+    prefixTokens,
+    vocab,
+    maxLen: MODEL_CONFIG[selectedModel]?.maxLen ?? MODEL_CONFIG.lstm.maxLen,
+    fixedLength,
+  });
 
   const results = await session.run({ [effectiveInputName]: tensor });
   const logits = results?.logits ?? results?.[session.outputNames?.[0]];
@@ -226,7 +338,8 @@ export async function runSuggestInference({ sqlText }) {
     if (data && Array.isArray(dims) && dims.length === 3) {
       const vocabSize = dims[2];
       const time = dims[1];
-      const base = (time - 1) * vocabSize; // batch 0
+      const outputIndex = Math.min(lastTokenIndex, time - 1);
+      const base = outputIndex * vocabSize; // batch 0
       const arr = Array.from({ length: vocabSize }, (_, i) => ({ id: i, v: data[base + i] }));
       arr.sort((a, b) => b.v - a.v);
       for (const it of arr.slice(0, 5)) {
@@ -241,7 +354,7 @@ export async function runSuggestInference({ sqlText }) {
     ok: true,
     results,
     suggestions,
-    debug: { inputName, inputMeta: meta, inputNames: session.inputNames, outputNames: session.outputNames },
+    debug: { model: selectedModel, complexity, fixedLength, lastTokenIndex, inputName, inputMeta: meta, inputNames: session.inputNames, outputNames: session.outputNames },
   };
 }
 
@@ -267,7 +380,7 @@ export function extractSuggestedBlocklyXml(ortResults) {
   return null;
 }
 
-export function tokenToBlocklyBlockSuggestion(token) {
+export function tokenToBlocklyBlockSuggestion(token) { // converting token to block generated
   switch (token) {
     case '<PAD>':
     case '<SOS>':
@@ -306,6 +419,10 @@ export function tokenToBlocklyBlockSuggestion(token) {
       return { type: 'sql_like' };
     case 'IN':
       return { type: 'sql_in' };
+    case 'BETWEEN':
+      return { type: 'sql_between' };
+    case 'EXISTS':
+      return { type: 'sql_exists' };
     case 'OPERATOR':
       return { type: 'sql_ops' };
     case 'ASC':
@@ -326,6 +443,12 @@ export function tokenToBlocklyBlockSuggestion(token) {
       return { type: 'sql_agg_func' };
     case 'AS':
       return { type: 'sql_alias' };
+    case 'SELECT_ITEM':
+      return { type: 'sql_select_item' };
+    case 'MATH_OP':
+      return { type: 'sql_math_expr' };
+    case 'ABS_DATE':
+      return { type: 'sql_func_expr' };
     default:
       return null;
   }
