@@ -14,6 +14,7 @@ const MODEL_CONFIG = {
   },
 };
 
+const LSTM_CONFIDENCE_MARGIN = 0.1;
 const sessionPromises = new Map();
 let tokensPromise = null;
 
@@ -279,29 +280,19 @@ function toInputIdsTensor({ prefixTokens, vocab, maxLen = 64, fixedLength = null
   };
 }
 
-export async function runSuggestInference({ sqlText }) {
-  const vocab = buildVocab(await getTokens());
-  const prefixTokens = encodeSqlToTrainingTokens(sqlText);
-  const complexity = analyzeSqlComplexity(sqlText, prefixTokens);
-  let selectedModel = complexity.route;
-  let session;
+function softmaxFromLogits(logits) {
+  const max = Math.max(...logits);
+  const exps = logits.map((v) => Math.exp(v - max));
+  const sum = exps.reduce((acc, v) => acc + v, 0);
+  return exps.map((v) => v / sum);
+}
 
-  try {
-    session = await getSuggestSession(selectedModel);
-  } catch (err) {
-    if (selectedModel !== 'lstm') {
-      selectedModel = 'lstm';
-      session = await getSuggestSession('lstm');
-      complexity.reasons.push(`fallbackToLstm=${err?.message ?? 'transformer unavailable'}`);
-    } else {
-      throw err;
-    }
-  }
-
+async function runModelInference({ modelName, prefixTokens, vocab, complexity }) {
+  const session = await getSuggestSession(modelName);
   const { name: inputName, meta } = pickSingleInput(session);
 
   if (!inputName) {
-    return { ok: false, message: 'Model has no inputs.' };
+    return { ok: false, message: `${MODEL_CONFIG[modelName]?.label ?? modelName} model has no inputs.` };
   }
 
   const metaType = String(meta?.type ?? '').toLowerCase();
@@ -315,7 +306,7 @@ export async function runSuggestInference({ sqlText }) {
     return {
       ok: false,
       message: `Model input "${inputName}" expects ${meta?.type ?? 'unknown'}; expected int64 input_ids.`,
-      debug: { model: selectedModel, complexity, inputName, inputMeta: meta, inputNames: session.inputNames, outputNames: session.outputNames },
+      debug: { model: modelName, complexity, inputName, inputMeta: meta, inputNames: session.inputNames, outputNames: session.outputNames },
     };
   }
 
@@ -323,7 +314,7 @@ export async function runSuggestInference({ sqlText }) {
   const { tensor, lastTokenIndex } = toInputIdsTensor({
     prefixTokens,
     vocab,
-    maxLen: MODEL_CONFIG[selectedModel]?.maxLen ?? MODEL_CONFIG.lstm.maxLen,
+    maxLen: MODEL_CONFIG[modelName]?.maxLen ?? MODEL_CONFIG.lstm.maxLen,
     fixedLength,
   });
 
@@ -340,10 +331,17 @@ export async function runSuggestInference({ sqlText }) {
       const time = dims[1];
       const outputIndex = Math.min(lastTokenIndex, time - 1);
       const base = outputIndex * vocabSize; // batch 0
-      const arr = Array.from({ length: vocabSize }, (_, i) => ({ id: i, v: data[base + i] }));
-      arr.sort((a, b) => b.v - a.v);
+      const rowLogits = Array.from({ length: vocabSize }, (_, i) => Number(data[base + i]));
+      const probabilities = softmaxFromLogits(rowLogits);
+      const arr = probabilities.map((probability, id) => ({
+        id,
+        token: vocab.tokens[id] ?? String(id),
+        probability,
+        logit: rowLogits[id],
+      }));
+      arr.sort((a, b) => b.probability - a.probability);
       for (const it of arr.slice(0, 5)) {
-        suggestions.push({ id: it.id, token: vocab.tokens[it.id] ?? String(it.id), score: it.v });
+        suggestions.push({ id: it.id, token: it.token, score: it.probability, probability: it.probability, logit: it.logit });
       }
     }
   } catch {
@@ -354,8 +352,71 @@ export async function runSuggestInference({ sqlText }) {
     ok: true,
     results,
     suggestions,
-    debug: { model: selectedModel, complexity, fixedLength, lastTokenIndex, inputName, inputMeta: meta, inputNames: session.inputNames, outputNames: session.outputNames },
+    debug: { model: modelName, complexity, fixedLength, lastTokenIndex, inputName, inputMeta: meta, inputNames: session.inputNames, outputNames: session.outputNames },
   };
+}
+
+function confidenceMargin(suggestions) {
+  const first = suggestions?.[0]?.probability;
+  const second = suggestions?.[1]?.probability;
+  if (typeof first !== 'number' || typeof second !== 'number') return null;
+  return first - second;
+}
+
+export async function runSuggestInference({ sqlText }) {
+  const vocab = buildVocab(await getTokens());
+  const prefixTokens = encodeSqlToTrainingTokens(sqlText);
+  const complexity = analyzeSqlComplexity(sqlText, prefixTokens);
+
+  if (complexity.route === 'transformer') {
+    try {
+      return await runModelInference({ modelName: 'transformer', prefixTokens, vocab, complexity });
+    } catch (err) {
+      const out = await runModelInference({ modelName: 'lstm', prefixTokens, vocab, complexity });
+      out.debug = {
+        ...out.debug,
+        routedModel: 'transformer',
+        model: 'lstm',
+        fallbackReason: err?.message ?? 'transformer unavailable',
+      };
+      return out;
+    }
+  }
+
+  const lstmOut = await runModelInference({ modelName: 'lstm', prefixTokens, vocab, complexity });
+  const margin = confidenceMargin(lstmOut.suggestions);
+  const confidence = {
+    threshold: LSTM_CONFIDENCE_MARGIN,
+    margin,
+    topProbability: lstmOut.suggestions?.[0]?.probability ?? null,
+    secondProbability: lstmOut.suggestions?.[1]?.probability ?? null,
+    confident: typeof margin === 'number' ? margin >= LSTM_CONFIDENCE_MARGIN : true,
+  };
+
+  if (confidence.confident) {
+    lstmOut.debug = { ...lstmOut.debug, confidence, routedModel: 'lstm' };
+    return lstmOut;
+  }
+
+  try {
+    const transformerOut = await runModelInference({ modelName: 'transformer', prefixTokens, vocab, complexity });
+    transformerOut.debug = {
+      ...transformerOut.debug,
+      confidence,
+      routedModel: 'lstm',
+      model: 'transformer',
+      rerouteReason: `lstmConfidenceMargin=${margin}`,
+    };
+    return transformerOut;
+  } catch (err) {
+    lstmOut.debug = {
+      ...lstmOut.debug,
+      confidence,
+      routedModel: 'lstm',
+      fallbackReason: err?.message ?? 'transformer unavailable after low LSTM confidence',
+    };
+    return lstmOut;
+  }
 }
 
 export function extractSuggestedBlocklyXml(ortResults) {
