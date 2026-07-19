@@ -186,8 +186,7 @@ export const practiceQuestions = [ // question bank
     difficulty: 'Complete Beginner',
     prompt: 'Show all columns for students whose house is either "Tulpar" or "Garuda" (use IN).',
     hint: 'use WHERE COLUMN IN VALUE VALUE to filter by membership.',
-    ans: "SELECT * FROM cefest WHERE house I
-N ('Tulpar', 'Garuda');",
+    ans: "SELECT * FROM cefest WHERE house IN ('Tulpar', 'Garuda');",
   },
   {
     id: 'TQ16',
