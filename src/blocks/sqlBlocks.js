@@ -31,6 +31,48 @@ export function formatSqlForDisplay(sql, params) {
   return String(sql).replace(/\?/g, () => formatParamForSqlDisplay(params?.[index++]));
 }
 
+function hasOutputCheck(block, check) {
+  return (block?.outputConnection?.getCheck?.() || []).includes(check);
+}
+
+function appendSqlList(block, inputName, headCode) {
+  const nextBlock = block.getInputTargetBlock(inputName);
+  const nextCode = sqlGenerator.valueToCode(block, inputName, sqlGenerator.ORDER_ATOMIC) || '';
+  if (!nextBlock) return headCode;
+  if (nextBlock.type === 'sql_math_expr') {
+    return buildMathChain(headCode, nextBlock);
+  }
+  return hasOutputCheck(nextBlock, 'Modifier')
+    ? `${headCode} ${nextCode}`.trim()
+    : `${headCode}, ${nextCode}`.trim();
+}
+
+function buildMathChain(leftSql, mathBlock) {
+  const op = mathBlock.getFieldValue('OP');
+  const operand = sqlGenerator.valueToCode(mathBlock, 'RIGHT', sqlGenerator.ORDER_ATOMIC) || '';
+  const expr = `(${leftSql} ${op} ${operand})`;
+  const nextBlock = mathBlock.getInputTargetBlock('NEXT');
+
+  if (!nextBlock) return expr;
+  if (nextBlock.type === 'sql_math_expr') {
+    return buildMathChain(expr, nextBlock);
+  }
+
+  const nextCode = sqlGenerator.valueToCode(mathBlock, 'NEXT', sqlGenerator.ORDER_ATOMIC) || '';
+  return `${expr} ${nextCode}`.trim();
+}
+
+function normalizeParamInput(value) {
+  const text = String(value ?? '').trim();
+  if (
+    (text.startsWith("'") && text.endsWith("'")) ||
+    (text.startsWith('"') && text.endsWith('"'))
+  ) {
+    return text.slice(1, -1);
+  }
+  return text;
+}
+
 // 2. Define Visual Blocks
 
 // VERTICAL BLOCKS---------------------------
@@ -44,7 +86,7 @@ Blockly.Blocks['sql_select'] = {
         .setCheck("Column");
     // Only allow a SELECT to be placed "inside" a SUBQUERY statement input.
     // Top-level SELECTs can remain unconnected above.
-    this.setPreviousStatement(true, "SUBQUERY");
+    this.setPreviousStatement(true, ["SUBQUERY", "SELECT"]);
     this.setNextStatement(true, ["FROM"]);   // only FROM may follow
     this.setTooltip('start a query, connect column blocks horizontally then connect FROM block below');
     this.setColour(230);
@@ -230,7 +272,7 @@ Blockly.Blocks['sql_distinct'] = {
         .setCheck("Column")
         .appendField("DISTINCT");
     this.setOutput(true, "Column");
-    this.setTooltip('remove duplicates for the selected columns (SELECT DISTINCT ...)');
+    this.setTooltip('remove duplicates for selected columns, or plug into an aggregate to make COUNT(DISTINCT column).');
     this.setColour(230);
   }
 };
@@ -238,6 +280,26 @@ Blockly.Blocks['sql_distinct'] = {
 sqlGenerator.forBlock['sql_distinct'] = function(block) {
   const next = sqlGenerator.valueToCode(block, 'NEXT', sqlGenerator.ORDER_ATOMIC) || '';
   return [next ? `DISTINCT ${next}`.trim() : 'DISTINCT', sqlGenerator.ORDER_ATOMIC];
+};
+
+// SELECT item wrapper: lets any column/expression chain AS or another SELECT item.
+Blockly.Blocks['sql_select_item'] = {
+  init: function() {
+    this.appendValueInput("ITEM")
+        .setCheck("Column")
+        .appendField("ITEM");
+    this.appendValueInput("NEXT")
+        .setCheck(["Column", "Modifier"])
+        .appendField(" ");
+    this.setOutput(true, "Column");
+    this.setTooltip('wrap any column or expression so it can be aliased with AS or chained with another selected item.');
+    this.setColour(230);
+  }
+};
+
+sqlGenerator.forBlock['sql_select_item'] = function(block) {
+  const item = sqlGenerator.valueToCode(block, 'ITEM', sqlGenerator.ORDER_ATOMIC) || '';
+  return [appendSqlList(block, 'NEXT', item), sqlGenerator.ORDER_ATOMIC];
 };
 
 // <COL>
@@ -254,26 +316,22 @@ Blockly.Blocks['sql_column_name'] = {
 
 sqlGenerator.forBlock['sql_column_name'] = function(block) {
   const name = block.getFieldValue('NAME');
-  const nextBlock = block.getInputTargetBlock('NEXT');
-  const nextCode = sqlGenerator.valueToCode(block, 'NEXT', sqlGenerator.ORDER_ATOMIC) || '';
-  if (!nextBlock) return [name, sqlGenerator.ORDER_ATOMIC];
-  const isModifier = (nextBlock.outputConnection.getCheck() || []).includes('Modifier');
-  const result = isModifier ? `${name} ${nextCode}`.trim() : `${name}, ${nextCode}`.trim();
-  return [result, sqlGenerator.ORDER_ATOMIC];
+  return [appendSqlList(block, 'NEXT', name), sqlGenerator.ORDER_ATOMIC];
 };
 
 // (*)
 Blockly.Blocks['sql_column_star'] = {
   init: function() {
-    this.appendDummyInput()
+    this.appendValueInput("NEXT")
+        .setCheck(["Column", "Modifier"])
         .appendField("*");
     this.setOutput(true, "Column");
-    this.setTooltip('to indicate all the columns');
+    this.setTooltip('select all columns; chain another selected item after it when needed');
     this.setColour(230);
   }
 };
-sqlGenerator.forBlock['sql_column_star'] = function() {
-  return ["*", sqlGenerator.ORDER_ATOMIC];
+sqlGenerator.forBlock['sql_column_star'] = function(block) {
+  return [appendSqlList(block, 'NEXT', '*'), sqlGenerator.ORDER_ATOMIC];
 };
 
 // <TABLE> 
@@ -300,8 +358,8 @@ Blockly.Blocks['sql_alias'] = {
         .setCheck("On")
         .appendField("AS")
         .appendField(new Blockly.FieldTextInput("t"), "ALIAS");
-    this.setOutput(true, "Alias");
-    this.setTooltip('add an alias (AS name) for easy reference. inside JOINs, chain an ON block after this.');
+    this.setOutput(true, ["Alias", "Modifier"]);
+    this.setTooltip('add an alias (AS name) for a table, subquery, column, or expression. Inside JOINs, chain an ON block after this.');
     this.setColour(160);
   }
 };
@@ -315,18 +373,20 @@ sqlGenerator.forBlock['sql_alias'] = function(block) {
 // <VALUE> — parameterized literal for comparisons/LIKE/etc.
 Blockly.Blocks['sql_value'] = {
   init: function() {
-    this.appendDummyInput()
+    this.appendValueInput('NEXT')
+      .setCheck('Value')
       .appendField(new Blockly.FieldTextInput('value'), 'VALUE');
     this.setOutput(true, 'Value');
-    this.setTooltip('horizontal block to indicate a value to connect with =/LIKE/IN; executed as a parameter');
+    this.setTooltip('literal value for comparisons/LIKE/IN; chain another value after it to make a comma list');
     this.setColour(160);
   },
 };
 
 sqlGenerator.forBlock['sql_value'] = function(block) {
-  const value = block.getFieldValue('VALUE');
+  const value = normalizeParamInput(block.getFieldValue('VALUE'));
   const placeholder = sqlGenerator.addParam(value);
-  return [placeholder, sqlGenerator.ORDER_ATOMIC];
+  const next = sqlGenerator.valueToCode(block, 'NEXT', sqlGenerator.ORDER_ATOMIC) || '';
+  return [next ? `${placeholder}, ${next}` : placeholder, sqlGenerator.ORDER_ATOMIC];
 };
 
 // IS NULL/NOT NULL - condition
@@ -363,10 +423,10 @@ Blockly.Blocks['sql_ops'] = {
       ]),
       'OPERATOR'
     );
-    // Accept either a literal value (parameterized) or a subquery block (currently outputs "Table").
-    this.appendValueInput('RIGHT').setCheck(['Value', 'Table']).appendField(' ');
+    // Accept literal values, columns/expressions, and scalar subqueries.
+    this.appendValueInput('RIGHT').setCheck(['Value', 'Column', 'Table']).appendField(' ');
     this.setOutput(true, "Modifier");
-    this.setTooltip('Operators, plug a VALUE (or SUBQUERY) into the socket (e.g. = 10, >= 3, = (subquery)).');
+    this.setTooltip('Operators, plug a VALUE, COLUMN, expression, or SUBQUERY into the socket.');
     this.setColour(120);
   }
 };
@@ -400,26 +460,70 @@ sqlGenerator.forBlock['sql_like'] = function(block) {
   return [pattern ? `${op} ${pattern}`.trim() : `${op}`, sqlGenerator.ORDER_ATOMIC];
 };
 
-// IN (<list>)
-Blockly.Blocks['sql_in'] = {
+// BETWEEN low AND high
+Blockly.Blocks['sql_between'] = {
   init: function() {
     this.appendDummyInput()
-        .appendField("IN")
-        .appendField(new Blockly.FieldTextInput("<list>"), "LIST");
+        .appendField('BETWEEN')
+        .appendField(new Blockly.FieldTextInput('low'), 'LOW')
+        .appendField('AND')
+        .appendField(new Blockly.FieldTextInput('high'), 'HIGH');
+    this.setInputsInline(false);
+    this.setOutput(true, 'Modifier');
+    this.setTooltip('range test, e.g. year BETWEEN 2 AND 4.');
+    this.setColour(120);
+  }
+};
+
+sqlGenerator.forBlock['sql_between'] = function(block) {
+  const low = sqlGenerator.addParam(normalizeParamInput(block.getFieldValue('LOW')));
+  const high = sqlGenerator.addParam(normalizeParamInput(block.getFieldValue('HIGH')));
+  return [`BETWEEN ${low} AND ${high}`.trim(), sqlGenerator.ORDER_ATOMIC];
+};
+
+// IN/NOT IN (<list or subquery>)
+Blockly.Blocks['sql_in'] = {
+  init: function() {
+    this.appendValueInput('ITEMS')
+        .setCheck(['Column', 'Value', 'Table'])
+        .appendField(new Blockly.FieldDropdown([
+          ['IN', 'IN'],
+          ['NOT IN', 'NOT IN'],
+        ]), 'IN_OP');
     this.setOutput(true, "Modifier");
-    this.setTooltip("membership test, checks if something is in a table or a list of tables");
+    this.setTooltip("membership test against connected values, columns, or a subquery");
     this.setColour(120);
   }
 };
 
 sqlGenerator.forBlock['sql_in'] = function(block) {
-  const list = block.getFieldValue('LIST');
-  const values = list
-    .split(',')
-    .map((v) => v.trim())
-    .filter((v) => v.length > 0);
-  const placeholders = values.map((v) => sqlGenerator.addParam(v));
-  return [`IN (${placeholders.join(', ')})`, sqlGenerator.ORDER_ATOMIC];
+  const op = block.getFieldValue('IN_OP') || 'IN';
+  const itemsBlock = block.getInputTargetBlock('ITEMS');
+  const items = sqlGenerator.valueToCode(block, 'ITEMS', sqlGenerator.ORDER_ATOMIC) || '';
+  if (!items) return [op, sqlGenerator.ORDER_ATOMIC];
+  if (hasOutputCheck(itemsBlock, 'Table')) return [`${op} ${items}`, sqlGenerator.ORDER_ATOMIC];
+  return [`${op} (${items})`, sqlGenerator.ORDER_ATOMIC];
+};
+
+// EXISTS/NOT EXISTS (<subquery>)
+Blockly.Blocks['sql_exists'] = {
+  init: function() {
+    this.appendValueInput('SUBQUERY')
+        .setCheck('Table')
+        .appendField(new Blockly.FieldDropdown([
+          ['EXISTS', 'EXISTS'],
+          ['NOT EXISTS', 'NOT EXISTS'],
+        ]), 'EXISTS_OP');
+    this.setOutput(true, 'Condition');
+    this.setTooltip('test whether a connected subquery returns rows.');
+    this.setColour(290);
+  }
+};
+
+sqlGenerator.forBlock['sql_exists'] = function(block) {
+  const op = block.getFieldValue('EXISTS_OP') || 'EXISTS';
+  const subquery = sqlGenerator.valueToCode(block, 'SUBQUERY', sqlGenerator.ORDER_ATOMIC) || '';
+  return [`${op} ${subquery}`.trim(), sqlGenerator.ORDER_ATOMIC];
 };
 
 // AND/OR chaining wrapper: <cond> (AND|OR) <cond>
@@ -459,9 +563,12 @@ Blockly.Blocks['sql_agg_func'] = {
           ["MIN", "MIN"],
           ["MAX", "MAX"]
         ]), "FUNC");
+    this.appendValueInput("NEXT")
+        .setCheck(["Column", "Modifier"])
+        .appendField(" ");
     this.setInputsInline(false);
     this.setOutput(true, "Column");
-    this.setTooltip('aggregate function like COUNT(col) or AVG(col). Plug in a column (or * for COUNT(*)).');
+    this.setTooltip('aggregate function like COUNT(col), COUNT(DISTINCT col), or AVG(col). Plug DISTINCT into the argument socket when needed.');
     this.setColour(230);
   }
 };
@@ -469,7 +576,57 @@ Blockly.Blocks['sql_agg_func'] = {
 sqlGenerator.forBlock['sql_agg_func'] = function(block) {
   const func = block.getFieldValue('FUNC');
   const arg = sqlGenerator.valueToCode(block, 'ARG', sqlGenerator.ORDER_ATOMIC) || '';
-  return [arg ? `${func}(${arg})` : `${func}()`, sqlGenerator.ORDER_ATOMIC];
+  const head = arg ? `${func}(${arg})` : `${func}()`;
+  return [appendSqlList(block, 'NEXT', head), sqlGenerator.ORDER_ATOMIC];
+};
+
+// Chainable math operator: <previous expression> OP <connected operand>.
+Blockly.Blocks['sql_math_expr'] = {
+  init: function() {
+    this.appendValueInput('RIGHT')
+        .setCheck(['Column', 'Value'])
+        .appendField(new Blockly.FieldDropdown([
+          ['+', '+'],
+          ['-', '-'],
+          ['*', '*'],
+          ['/', '/'],
+        ]), 'OP');
+    this.appendValueInput('NEXT')
+        .setCheck('Modifier')
+        .appendField(' ');
+    this.setInputsInline(false);
+    this.setOutput(true, 'Modifier');
+    this.setTooltip('chain math behind a column/expression. Add another math block or AS behind it when needed.');
+    this.setColour(230);
+  }
+};
+
+sqlGenerator.forBlock['sql_math_expr'] = function(block) {
+  const op = block.getFieldValue('OP');
+  const operand = sqlGenerator.valueToCode(block, 'RIGHT', sqlGenerator.ORDER_ATOMIC) || '';
+  const next = sqlGenerator.valueToCode(block, 'NEXT', sqlGenerator.ORDER_ATOMIC) || '';
+  return [`${op} ${operand} ${next}`.trim(), sqlGenerator.ORDER_ATOMIC];
+};
+
+// General single-argument SQL function for ABS(), DATE(), etc.
+Blockly.Blocks['sql_func_expr'] = {
+  init: function() {
+    this.appendValueInput('ARG')
+        .setCheck(['Column', 'Value'])
+        .appendField(new Blockly.FieldDropdown([
+          ['ABS', 'ABS'],
+          ['DATE', 'DATE'],
+        ]), 'FUNC');
+    this.setOutput(true, 'Column');
+    this.setTooltip('single-argument function expression, e.g. ABS(x) or DATE(value). Wrap with ITEM to alias it.');
+    this.setColour(230);
+  }
+};
+
+sqlGenerator.forBlock['sql_func_expr'] = function(block) {
+  const func = block.getFieldValue('FUNC');
+  const arg = sqlGenerator.valueToCode(block, 'ARG', sqlGenerator.ORDER_ATOMIC) || '';
+  return [`${func}(${arg})`, sqlGenerator.ORDER_ATOMIC];
 };
 
 // ASC / DESC (as column modifier)

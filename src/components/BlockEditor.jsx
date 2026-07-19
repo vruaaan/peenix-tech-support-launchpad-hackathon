@@ -74,6 +74,7 @@ export default function BlockEditor({ onSqlChange, onQueryChange, cacheKey, onWo
             <sep gap="24"></sep>
             <label text="HORIZONTAL BLOCKS" web-class="sqleazy-toolbox-label"></label>
             <block type="sql_distinct"></block>
+            <block type="sql_select_item"></block>
             <block type="sql_column_name"></block>
             <block type="sql_column_star"></block>
             <block type="sql_table_name"></block>
@@ -81,13 +82,17 @@ export default function BlockEditor({ onSqlChange, onQueryChange, cacheKey, onWo
             <block type="sql_alias"></block>
             <block type="sql_null_check"></block>
             <block type="sql_ops"></block>
+            <block type="sql_between"></block>
             <block type="sql_like"></block>
             <block type="sql_value"></block>
             <block type="sql_in"></block>
+            <block type="sql_exists"></block>
             <block type="sql_sort_dir"></block>
             <block type="sql_offset"></block>
             <block type="sql_bool_op"></block>
             <block type="sql_agg_func"></block>
+            <block type="sql_math_expr"></block>
+            <block type="sql_func_expr"></block>
             <block type="sql_on"></block>
           </xml>
         `,

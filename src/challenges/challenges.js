@@ -706,10 +706,10 @@ export const practiceQuestions = [ // question bank
     id: 'L2Q19',
     levelId: 'L2',
     datasetName: 'cefest.csv',
-    title: 'Top 10 first-third diffs',
+    title: 'Top 3 first-choice trails',
     difficulty: 'Beginner',
-    prompt: 'Find the first 10 students with the largest difference between first_choice and third_choice, ordered by alphabetical order.',
-    ans: 'WITH ranked AS (SELECT *, ABS(first_choice - third_choice) AS diff FROM cefest ORDER BY diff DESC LIMIT 10) SELECT * FROM ranked ORDER BY name ASC;'
+    prompt: 'Find all students whose first_choice is one of the 3 most common first_choice values.',
+    ans: 'SELECT * FROM cefest WHERE first_choice IN (SELECT first_choice FROM cefest GROUP BY first_choice ORDER BY COUNT(*) DESC LIMIT 3);'
   },
   {
     id: 'L2Q20',
