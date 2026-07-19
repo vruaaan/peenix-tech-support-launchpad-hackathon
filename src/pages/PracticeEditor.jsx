@@ -267,8 +267,9 @@ export default function PracticeEditor() {
 
   const runExpectedQuery = async () => {
     if (!challenge?.ans) {
-      setExpectedError('No answer key (ans) found for this question.');
-      return;
+      const error = 'No answer key (ans) found for this question.';
+      setExpectedError(error);
+      return { columns: [], rows: [], error };
     }
 
     try {
@@ -290,23 +291,28 @@ export default function PracticeEditor() {
         setExpectedColumns(cols);
         setExpectedRows(rows);
         setIsExpectedCached(true);
+        return { columns: cols, rows, error: '' };
       } finally {
         await conn.close();
       }
     } catch (e) {
+      const error = e?.message ?? String(e);
       setExpectedColumns([]);
       setExpectedRows([]);
-      setExpectedError(e?.message ?? String(e));
+      setExpectedError(error);
       setIsExpectedCached(true);
+      return { columns: [], rows: [], error };
     }
   };
 
   const ensureExpectedCached = async () => {
-    if (isExpectedCached) return;
+    if (isExpectedCached) {
+      return { columns: expectedColumns, rows: expectedRows, error: expectedError };
+    }
     if (expectedCachePromiseRef.current) return expectedCachePromiseRef.current;
 
     expectedCachePromiseRef.current = (async () => {
-      await runExpectedQuery();
+      return runExpectedQuery();
     })();
 
     return expectedCachePromiseRef.current;
@@ -372,13 +378,13 @@ export default function PracticeEditor() {
         }
 
         // Layer 2: compare result sets against cached expected results.
-        const finalizeWithExpected = () => {
+        const finalizeWithExpected = ({ columns: expectedCols, rows: expectedResultRows, error: expectedResultError }) => {
           if (runId !== answerCheckRunIdRef.current) return;
-          if (expectedError) {
+          if (expectedResultError) {
             setAnswerStatusState({ state: 'error', label: 'Expected error' });
             return;
           }
-          if (compareResults(cols, rows, expectedColumns, expectedRows)) {
+          if (compareResults(cols, rows, expectedCols, expectedResultRows)) {
             setAnswerStatusState({ state: 'correct', label: 'Correct' });
             if (challengeId) setPracticeQuestionStatus(challengeId, 'completed');
           } else {
@@ -387,7 +393,7 @@ export default function PracticeEditor() {
         };
 
         if (isExpectedCached) {
-          finalizeWithExpected();
+          finalizeWithExpected({ columns: expectedColumns, rows: expectedRows, error: expectedError });
         } else {
           void ensureExpectedCached().then(finalizeWithExpected);
         }

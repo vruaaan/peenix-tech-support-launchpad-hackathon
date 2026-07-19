@@ -176,8 +176,7 @@ function encodeSqlToTrainingTokens(sqlText) {
   // That means the prefix we feed should end with <CURSOR> (not with later clauses).
   const cursorIdx = tokens.indexOf('<CURSOR>');
   if (cursorIdx !== -1) {
-    const prefix = tokens.slice(0, cursorIdx + 1);
-    return prefix.filter((t, idx) => prefix.indexOf(t) === idx);
+    return tokens.slice(0, cursorIdx + 1);
   }
 
   // Non-positional hints (best-effort).
@@ -194,7 +193,7 @@ function encodeSqlToTrainingTokens(sqlText) {
   if (/[A-Za-z_][A-Za-z0-9_]*\.[A-Za-z_][A-Za-z0-9_]*/.test(trimmed)) tokens.push('COLUMN');
   if (/'[^']*'|"[^"]*"|\b\d+(\.\d+)?\b/.test(trimmed)) tokens.push('VALUE');
 
-  return tokens.filter((t, idx) => tokens.indexOf(t) === idx);
+  return tokens;
 }
 
 function maxParenDepth(sqlText) {
