@@ -1,11 +1,9 @@
-import * as Blockly from 'blockly/core';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import BlockEditor from '../components/BlockEditor';
 import { practiceQuestions } from '../challenges/challenges';
 import { ensureCsvLoaded, ensureRelationalLoaded, getDuckDb } from '../db/duckdb';
 import { getPracticeQuestionStatus, setPracticeQuestionStatus } from '../lib/practiceProgress';
-import { pickFirstMappableSuggestion, runSuggestInference } from '../lib/onnxSuggest';
 
 export default function PracticeEditor() {
   const { dbName } = useParams();
@@ -32,10 +30,6 @@ export default function PracticeEditor() {
   const [isAnsOpen, setIsAnsOpen] = useState(false);
   const [isExpectedCached, setIsExpectedCached] = useState(false);
   const [answerStatusState, setAnswerStatusState] = useState({ state: 'no_query', label: 'NO QUERY' });
-  const [suggestError, setSuggestError] = useState('');
-  const [suggestResult, setSuggestResult] = useState(null);
-  const [isSuggesting, setIsSuggesting] = useState(false);
-  const [isSuggestPanelOpen, setIsSuggestPanelOpen] = useState(false);
 
   const panelRef = useRef(null);
   const isDraggingRef = useRef(false);
@@ -44,8 +38,6 @@ export default function PracticeEditor() {
   const isResultsDraggingRef = useRef(false);
   const expectedCachePromiseRef = useRef(null);
   const answerCheckRunIdRef = useRef(0);
-  const blocklyWorkspaceRef = useRef(null);
-  const infoStackRef = useRef(null);
 
   const normalizeSql = (sql) =>
     String(sql ?? '')
@@ -92,10 +84,6 @@ export default function PracticeEditor() {
     setDbLoadError('');
     setIsHintOpen(false);
     setIsAnsOpen(false);
-    setSuggestError('');
-    setSuggestResult(null);
-    setIsSuggesting(false);
-    setIsSuggestPanelOpen(false);
   }, [challengeId]);
 
   useEffect(() => {
@@ -206,63 +194,6 @@ export default function PracticeEditor() {
   const handleResultsDividerMouseDown = () => {
     isResultsDraggingRef.current = true;
     document.body.classList.add('select-none');
-  };
-
-  const handleSuggest = async () => {
-    try {
-      setSuggestError('');
-      setSuggestResult(null);
-      setIsSuggesting(true);
-
-      const sqlText = String(generatedSql || '').trim();
-      if (!sqlText) {
-        setSuggestError('No query yet — build a query first so Suggest has something to read.');
-        return;
-      }
-      const out = await runSuggestInference({ sqlText });
-      if (!out?.ok) {
-        setSuggestError(out?.message ?? 'Suggest failed.');
-        return;
-      }
-      setSuggestResult(out);
-      const ws = blocklyWorkspaceRef.current;
-      if (!ws) {
-        setSuggestError('Blockly workspace not ready yet.');
-        return;
-      }
-
-      try {
-        const picked = pickFirstMappableSuggestion(out?.suggestions);
-        if (!picked) {
-          const first = out?.suggestions?.[0]?.token;
-          setSuggestError(`No UI mapping for suggested token: ${String(first)}`);
-          return;
-        }
-        const block = ws.newBlock(picked.mapped.type);
-        if (picked.mapped.fields) {
-          for (const [k, v] of Object.entries(picked.mapped.fields)) {
-            try {
-              block.setFieldValue(String(v), String(k));
-            } catch {
-              // ignore field mismatch
-            }
-          }
-        }
-        block.initSvg();
-        block.render();
-        const m = ws.getMetrics();
-        const x = (m?.viewLeft ?? 0) + 20;
-        const infoH = infoStackRef.current?.offsetHeight ?? 120;
-        const y = (m?.viewTop ?? 0) + infoH + 24;
-        block.moveBy(x, y);
-      } catch (e) {
-        setSuggestError(e?.message ?? String(e));
-      }
-    } catch (e) {
-      setSuggestError(e?.message ?? String(e));
-    } finally {
-      setIsSuggesting(false);
-    }
   };
 
   const runExpectedQuery = async () => {
@@ -416,7 +347,7 @@ export default function PracticeEditor() {
   return (
     <div className="flex-1 flex flex-col min-h-0 bg-slate-950 text-slate-100">
       <div className="flex-1 flex min-h-0 relative">
-        <div ref={infoStackRef} className="absolute top-4 left-4 z-10 flex flex-col gap-2">
+        <div className="absolute top-4 left-4 z-10 flex flex-col gap-2">
           {isInfoCollapsed ? (
             <button
               type="button"
@@ -523,56 +454,10 @@ export default function PracticeEditor() {
             ) : null}
             </div>
           )}
-
-          {isSuggestPanelOpen ? (
-            <div className="bg-slate-900/80 backdrop-blur px-3 py-2 rounded-lg border border-slate-800 shadow-sm w-fit relative">
-              <button
-                type="button"
-                onClick={() => setIsSuggestPanelOpen(false)}
-                className="absolute top-1.5 right-1.5 text-slate-400 hover:text-slate-200 transition-colors"
-                title="Collapse"
-                aria-label="Collapse AI panel"
-              >
-                <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" />
-                </svg>
-              </button>
-
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-slate-200 select-none pr-5">
-                <span>AI</span>
-              </div>
-
-              <div className="mt-2 flex items-center gap-2 flex-wrap">
-                <button
-                  type="button"
-                  onClick={handleSuggest}
-                  disabled={isSuggesting}
-                  className="shrink-0 text-[10px] font-bold uppercase tracking-widest text-white border border-emerald-400/30 rounded px-2 py-0.5 bg-emerald-600/80 hover:bg-emerald-500/80 shadow-sm shadow-emerald-900/20 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
-                >
-                  {isSuggesting ? 'Generating…' : 'Generate'}
-                </button>
-                {suggestError ? (
-                  <span className="text-xs text-rose-300 max-w-[24rem] break-words">{suggestError}</span>
-                ) : null}
-              </div>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setIsSuggestPanelOpen(true)}
-              className="px-3 py-2 rounded-lg border border-slate-800 bg-slate-900/70 backdrop-blur text-xs font-bold uppercase tracking-widest text-slate-200 hover:bg-slate-900/85 transition-colors shadow-sm w-fit"
-              title="Show AI panel"
-            >
-              AI
-            </button>
-          )}
         </div>
 
         <BlockEditor
           cacheKey={`practice:${dbName}:${challengeId ?? 'free'}`}
-          onWorkspaceReady={(ws) => {
-            blocklyWorkspaceRef.current = ws;
-          }}
           onQueryChange={({ sql, params, displaySql }) => {
             setExecuteSql(sql);
             setGeneratedSql(displaySql);
