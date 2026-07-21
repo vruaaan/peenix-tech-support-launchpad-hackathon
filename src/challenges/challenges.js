@@ -45,7 +45,7 @@ export const practiceQuestions = [ // question bank
     title: 'See the table',
     difficulty: 'Complete Beginner',
     prompt: 'Show all columns for all rows in the dataset.',
-    hint: 'Use SELECT * and the table name (cefest).',
+    hint: 'use SELECT * and the table name (cefest).',
     ans: 'SELECT * FROM cefest;',
   },
   {
@@ -65,7 +65,7 @@ export const practiceQuestions = [ // question bank
     title: 'Pick two columns',
     difficulty: 'Complete Beginner',
     prompt: 'Show only each student’s name and email.',
-    hint: 'Chain multiple column blocks to select more than one column at once.',
+    hint: 'chain multiple column blocks to select more than one column at once.',
     ans: 'SELECT name, email FROM cefest;',
   },
   {
@@ -85,7 +85,7 @@ export const practiceQuestions = [ // question bank
     title: 'Simple filter (text)',
     difficulty: 'Complete Beginner',
     prompt: 'Show all students in the "Dragon" house.',
-    hint: 'Text values for filtering conditions need quotes, e.g. house = \'Dragon\'.',
+    hint: 'text values for filtering conditions need quotes, e.g. house = \'Dragon\'.',
     ans: "SELECT * FROM cefest WHERE house = 'Dragon';",
   },
   {
@@ -105,7 +105,7 @@ export const practiceQuestions = [ // question bank
     title: 'Sort Z→A',
     difficulty: 'Complete Beginner',
     prompt: 'List all columns of students ordered by name Z to A.',
-    hint: 'Use ORDER BY COLUMN ASC/DESC to sort by a specefic key.',
+    hint: 'connect ORDER BY COLUMN ASC/DESC to sort by a specefic key.',
     ans: 'SELECT * FROM cefest ORDER BY name DESC;',
   },
   {
@@ -125,7 +125,7 @@ export const practiceQuestions = [ // question bank
     title: 'Count rows',
     difficulty: 'Complete Beginner',
     prompt: 'Count the total number of students as total_students.',
-    hint: 'COUNT(*) to count the number of rows and AS to assign a new name to the data.',
+    hint: 'use COUNT(*) to count the number of rows and AS to assign a new name to the data.',
     ans: 'SELECT COUNT(*) AS total_students FROM cefest;',
   },
   {
@@ -135,7 +135,7 @@ export const practiceQuestions = [ // question bank
     title: 'Count with a condition',
     difficulty: 'Complete Beginner',
     prompt: 'Count how many students are in the "Garuda" house as garuda_students.',
-    hint: 'Use COUNT(*) with WHERE to implement a filter condition.',
+    hint: 'use COUNT(*) with WHERE to implement a filter condition.',
     ans: "SELECT COUNT(*) AS garuda_students FROM cefest WHERE house = 'Garuda';",
   },
   {
@@ -145,7 +145,7 @@ export const practiceQuestions = [ // question bank
     title: 'Distinct values',
     difficulty: 'Complete Beginner',
     prompt: 'Show all distinct houses.',
-    hint: 'Use SELECT DISTINCT COLUMN to select only DISTINCT entries for the column.',
+    hint: 'use SELECT DISTINCT COLUMN to select only DISTINCT entries for the column.',
     ans: 'SELECT DISTINCT house FROM cefest;',
   },
   {
@@ -154,8 +154,8 @@ export const practiceQuestions = [ // question bank
     datasetName: 'cefest.csv',
     title: 'Distinct count',
     difficulty: 'Complete Beginner',
-    prompt: 'Count how many distinct majors there are as distinct-majors.',
-    hint: 'Use COUNT(DISTINCT major).',
+    prompt: 'Count how many distinct majors there are as distinct_majors.',
+    hint: 'use COUNT(DISTINCT COLUMN) to count the number of distinct values for only a certain column',
     ans: 'SELECT COUNT(DISTINCT major) AS distinct_majors FROM cefest;',
   },
   {
@@ -184,8 +184,8 @@ export const practiceQuestions = [ // question bank
     datasetName: 'cefest.csv',
     title: 'IN list',
     difficulty: 'Complete Beginner',
-    prompt: 'Show all columns for students whose house is either "Tulpar" or "Garuda" (use IN).',
-    hint: 'use WHERE COLUMN IN VALUE VALUE to filter by membership.',
+    prompt: 'Show all columns for students whose house is either "Tulpar" or "Garuda" (using IN).',
+    hint: 'use WHERE COLUMN IN VALUE VALUE to filter by multiple membership.',
     ans: "SELECT * FROM cefest WHERE house IN ('Tulpar', 'Garuda');",
   },
   {
@@ -195,7 +195,7 @@ export const practiceQuestions = [ // question bank
     title: 'BETWEEN (numbers)',
     difficulty: 'Complete Beginner',
     prompt: 'Show all columns of students whose second_choice is between 5 and 10 inclusive.',
-    hint: 'Use COLUMN BETWEEN to create a filter condition with an interval.',
+    hint: 'use COLUMN BETWEEN to create a filter condition with an interval.',
     ans: 'SELECT * FROM cefest WHERE second_choice BETWEEN 5 AND 10;',
   },
   {
@@ -205,7 +205,7 @@ export const practiceQuestions = [ // question bank
     title: 'LIKE starts with',
     difficulty: 'Complete Beginner',
     prompt: 'Show all columns of students whose major starts with "A".',
-    hint: 'Use LIKE \'A%\' to make a filter condition that checks if something starts with "A".',
+    hint: 'use LIKE \'A%\' to make a filter condition that checks if something starts with "A".',
     ans: "SELECT * FROM cefest WHERE major LIKE 'A%';",
   },
   {
@@ -215,7 +215,7 @@ export const practiceQuestions = [ // question bank
     title: 'LIKE contains',
     difficulty: 'Complete Beginner',
     prompt: 'Show all columns of students whose name contains "a" anywhere (case-sensitive).',
-    hint: 'Use LIKE with wildcards: NAME LIKE \'%a%\' to check if the letter "a" appears anywhere.',
+    hint: 'use LIKE with wildcards: NAME LIKE \'%a%\' to check if the letter "a" appears anywhere.',
     ans: "SELECT * FROM cefest WHERE name LIKE '%a%';",
   },
   {
@@ -225,7 +225,7 @@ export const practiceQuestions = [ // question bank
     title: 'Column aliases',
     difficulty: 'Complete Beginner',
     prompt: 'Show each student’s name and tele_handle, but rename the columns to StudentName and Telegram.',
-    hint: 'Use AS to rename columns',
+    hint: 'use AS to rename columns',
     ans: 'SELECT name AS StudentName, tele_handle AS Telegram FROM cefest;',
   },
   {
@@ -234,8 +234,8 @@ export const practiceQuestions = [ // question bank
     datasetName: 'cefest.csv',
     title: 'Math expression',
     difficulty: 'Complete Beginner',
-    prompt: 'Show name and the average of (first_choice, second_choice, third_choice) as avg_choice.',
-    hint: 'Compute (first_choice + second_choice + third_choice) / 3.0 and alias it as avg_choice.',
+    prompt: 'Show name and the average of (first_choice, second_choice, third_choice) renaming the column as avg_choice.',
+    hint: 'compute (first_choice + second_choice + third_choice) / 3.0 and alias it as avg_choice.',
     ans: 'SELECT name, (first_choice + second_choice + third_choice) / 3.0 AS avg_choice FROM cefest;',
   },
   {
@@ -245,7 +245,7 @@ export const practiceQuestions = [ // question bank
     title: 'Top 5 by computed value',
     difficulty: 'Complete Beginner',
     prompt: 'Show the 5 students with the highest avg_choice (average of the 3 choices).',
-    hint: 'ORDER BY avg_choice DESC and LIMIT 5 (avg_choice can be computed in SELECT).',
+    hint: 'use ORDER BY avg_choice DESC and LIMIT 5, avg_choice can be computed in SELECT.',
     ans: 'SELECT name, (first_choice + second_choice + third_choice) / 3.0 AS avg_choice FROM cefest ORDER BY avg_choice DESC LIMIT 5;',
   },
   {
@@ -255,8 +255,8 @@ export const practiceQuestions = [ // question bank
     title: 'MIN and MAX',
     difficulty: 'Complete Beginner',
     prompt: 'Find the minimum and maximum year in the dataset.',
-    hint: 'Use MIN(year) and MAX(year) in the same SELECT.',
-    ans: 'SELECT MIN(year) AS min_year, MAX(year) AS max_year FROM cefest;',
+    hint: 'use both MIN COLUMN and MAX COLUMN in the same SELECT.',
+    ans: 'SELECT MIN(year), MAX(year) FROM cefest;',
   },
   {
     id: 'TQ23',
@@ -264,8 +264,8 @@ export const practiceQuestions = [ // question bank
     datasetName: 'cefest.csv',
     title: 'Average',
     difficulty: 'Complete Beginner',
-    prompt: 'Find the average year of all students.',
-    hint: 'Use AVG(year).',
+    prompt: 'Find the average year of all students, renaming the column as avg_year.',
+    hint: 'use AVG COLUMN to find the average value of the column across all rows.',
     ans: 'SELECT AVG(year) AS avg_year FROM cefest;',
   },
   {
@@ -274,8 +274,8 @@ export const practiceQuestions = [ // question bank
     datasetName: 'cefest.csv',
     title: 'Group count',
     difficulty: 'Complete Beginner',
-    prompt: 'Count how many students are in each house.',
-    hint: 'Use GROUP BY house and COUNT(*).',
+    prompt: 'Count how many students are in each house, storing it as num_students',
+    hint: 'use COUNT(*) to select the rows and then GROUP BY COLUMN to group by the column itself.',
     ans: 'SELECT house, COUNT(*) AS num_students FROM cefest GROUP BY house;',
   },
   {
@@ -284,8 +284,8 @@ export const practiceQuestions = [ // question bank
     datasetName: 'cefest.csv',
     title: 'Group + sort',
     difficulty: 'Complete Beginner',
-    prompt: 'Count students per faculty and sort from most to least.',
-    hint: 'GROUP BY faculty, then ORDER BY COUNT(*) DESC.',
+    prompt: 'Count students per faculty, storing it as num_students and sort from most to least.',
+    hint: 'use COUNT(*), assign the new column a name and then GROUP BY another column before ORDER BY to order it by a certain COLUMN',
     ans: 'SELECT faculty, COUNT(*) AS num_students FROM cefest GROUP BY faculty ORDER BY num_students DESC;',
   },
   {
@@ -295,8 +295,8 @@ export const practiceQuestions = [ // question bank
     title: 'HAVING (filter groups)',
     difficulty: 'Complete Beginner',
     prompt: 'Show houses that have at least 10 students.',
-    hint: 'Use HAVING COUNT(*) >= 10 after GROUP BY house.',
-    ans: 'SELECT house, COUNT(*) AS num_students FROM cefest GROUP BY house HAVING COUNT(*) >= 10;',
+    hint: 'use HAVING COUNT(*) >= VALUE after GROUP BY COLUMN. HAVING is used instead of WHERE for conditions when aggregate functions are used',
+    ans: 'SELECT house, COUNT(*) FROM cefest GROUP BY house HAVING COUNT(*) >= 10;',
   },
   {
     id: 'TQ27',
@@ -305,7 +305,7 @@ export const practiceQuestions = [ // question bank
     title: 'Combine filters',
     difficulty: 'Complete Beginner',
     prompt: 'Show students in year 3 whose major starts with "C".',
-    hint: 'Combine AND with LIKE: year = 3 AND major LIKE \'C%\'.',
+    hint: 'use AND with LIKE: year = 3 AND major LIKE \'C%\'.',
     ans: "SELECT * FROM cefest WHERE year = 3 AND major LIKE 'C%';",
   },
   {
@@ -315,7 +315,7 @@ export const practiceQuestions = [ // question bank
     title: 'Two-level ORDER BY',
     difficulty: 'Complete Beginner',
     prompt: 'Order students by year (ascending), then by name (ascending).',
-    hint: 'Use ORDER BY year ASC, name ASC.',
+    hint: 'use ORDER BY COLUMN ASC, COLUMN ASC to utilise 2 sorting keys',
     ans: 'SELECT * FROM cefest ORDER BY year ASC, name ASC;',
   },
   {
@@ -325,7 +325,7 @@ export const practiceQuestions = [ // question bank
     title: 'LIMIT + OFFSET',
     difficulty: 'Complete Beginner',
     prompt: 'Show 5 rows starting from the 6th row (i.e. skip 5 rows, then take 5).',
-    hint: 'Use LIMIT 5 OFFSET 5.',
+    hint: 'use OFFSET 5 to skip the first 5 rows before using LIMIT',
     ans: 'SELECT * FROM cefest LIMIT 5 OFFSET 5;',
   },
   {
@@ -335,18 +335,18 @@ export const practiceQuestions = [ // question bank
     title: 'Putting it together',
     difficulty: 'Complete Beginner',
     prompt: 'Show name, house, and year for year 2–4 students, ordered by year then name, and only show the first 10 rows.',
-    hint: 'Use WHERE year BETWEEN 2 AND 4, then ORDER BY year, name, then LIMIT 10.',
+    hint: 'Use WHERE COLUMN BETWEEN to set an interval for the filtering conditon, then ORDER BY COLUMN COLUMN before using LIMIT.',
     ans: 'SELECT name, house, year FROM cefest WHERE year BETWEEN 2 AND 4 ORDER BY year ASC, name ASC LIMIT 10;',
   },
   {
     id: 'L1Q1',
     levelId: 'L1',
     datasetName: 'cefest.csv',
-    title: 'Dragon house students',
+    title: 'Roc house students',
     difficulty: 'Beginner',
-    prompt: 'Select all columns for every student in "Dragon" house.',
-    hint: 'Use WHERE house = \'Dragon\'.',
-    ans: "SELECT * FROM cefest WHERE house = 'Dragon';"
+    prompt: 'Select all columns for every student in "Roc" house.',
+    hint: 'use WHERE house = \'Roc\'.',
+    ans: "SELECT * FROM cefest WHERE house = 'Roc';"
   },
   {
     id: 'L1Q2',
@@ -355,7 +355,7 @@ export const practiceQuestions = [ // question bank
     title: 'Year 4 contacts',
     difficulty: 'Beginner',
     prompt: 'List the name and email of all students in Year 4.',
-    hint: 'Select only name and email, then filter with WHERE year = 4.',
+    hint: 'select only name and email, then filter with WHERE COLUMN =.',
     ans: 'SELECT name, email FROM cefest WHERE year = 4;'
   },
   {
@@ -365,18 +365,18 @@ export const practiceQuestions = [ // question bank
     title: 'Distinct faculties',
     difficulty: 'Beginner',
     prompt: 'Find all distinct values in the faculty column.',
-    hint: 'Use SELECT DISTINCT faculty FROM cefest.',
+    hint: 'use SELECT DISTINCT COLUMN',
     ans: 'SELECT DISTINCT faculty FROM cefest;'
   },
   {
     id: 'L1Q4',
     levelId: 'L1',
     datasetName: 'cefest.csv',
-    title: 'Total students count',
+    title: 'Total contacts count',
     difficulty: 'Beginner',
-    prompt: 'Count the total number of students in the dataset.',
-    hint: 'Use COUNT(*): SELECT COUNT(*) FROM cefest.',
-    ans: 'SELECT COUNT(*) FROM cefest;'
+    prompt: 'Count how many students have an email address, storing the result as total_contacts.',
+    hint: 'use COUNT(email), then AS to assign an alias.',
+    ans: 'SELECT COUNT(email) AS total_contacts FROM cefest;'
   },
   {
     id: 'L1Q5',
@@ -385,18 +385,18 @@ export const practiceQuestions = [ // question bank
     title: 'Female students (A→Z)',
     difficulty: 'Beginner',
     prompt: 'List all students whose gender is "Female", ordered by name alphabetically.',
-    hint: 'Use WHERE gender = \'Female\' and ORDER BY name ASC.',
+    hint: 'use WHERE to set a filtering condition and ORDER BY COLUMN ASC to set the sorting key and sorting direction.',
     ans: "SELECT * FROM cefest WHERE gender = 'Female' ORDER BY name ASC;"
   },
   {
     id: 'L1Q6',
     levelId: 'L1',
     datasetName: 'cefest.csv',
-    title: 'Students per house',
+    title: 'Students per year',
     difficulty: 'Beginner',
-    prompt: 'Find the number of students in each house.',
-    hint: 'Group by house: SELECT house, COUNT(*) ... GROUP BY house.',
-    ans: 'SELECT house, COUNT(*) AS num_students FROM cefest GROUP BY house;'
+    prompt: 'Find the number of students in each year, storing the column as num_students.',
+    hint: 'use COUNT(*) and then AS to assign an alias, then GROUP BY COLUMN to group by a certain column.',
+    ans: 'SELECT year, COUNT(*) AS num_students FROM cefest GROUP BY year;'
   },
   {
     id: 'L1Q7',
@@ -404,19 +404,19 @@ export const practiceQuestions = [ // question bank
     datasetName: 'cefest.csv',
     title: 'Computer Science majors',
     difficulty: 'Beginner',
-    prompt: 'List all students majoring in "Computer Science".',
-    hint: 'Filter with WHERE major = \'Computer Science\'.',
+    prompt: 'List all columns of students majoring in "Computer Science".',
+    hint: 'use WHERE COLUMN = VALUE to set a filtering condition',
     ans: "SELECT * FROM cefest WHERE major = 'Computer Science';"
   },
   {
     id: 'L1Q8',
     levelId: 'L1',
     datasetName: 'cefest.csv',
-    title: 'Average year',
+    title: 'Average first choice',
     difficulty: 'Beginner',
-    prompt: 'Find the average year of all students.',
-    hint: 'Use AVG(year): SELECT AVG(year) FROM cefest.',
-    ans: 'SELECT AVG(year) FROM cefest;'
+    prompt: 'Find the average first_choice value across all students, storing it as avg_first_choice.',
+    hint: 'use AVG COLUMN to find the average value of a certain column across all the rows.',
+    ans: 'SELECT AVG(first_choice) AS avg_first_choice FROM cefest;'
   },
   {
     id: 'L1Q9',
@@ -425,7 +425,7 @@ export const practiceQuestions = [ // question bank
     title: 'First choice = 12',
     difficulty: 'Beginner',
     prompt: 'List students whose first_choice is 12.',
-    hint: 'Use WHERE first_choice = 12.',
+    hint: 'use WHERE first_choice = VALUE to set a filtering condition.',
     ans: 'SELECT * FROM cefest WHERE first_choice = 12;'
   },
   {
@@ -434,8 +434,8 @@ export const practiceQuestions = [ // question bank
     datasetName: 'cefest.csv',
     title: 'Max/min year',
     difficulty: 'Beginner',
-    prompt: 'Find the maximum and minimum year values in the dataset.',
-    hint: 'Use MAX(year) and MIN(year) in the same SELECT.',
+    prompt: 'Find the maximum and minimum year values in the dataset, storing the maximum as max_year and minimum as min_year',
+    hint: 'use MAX(COLUMN) AS and MIN(year) AS in the same SELECT to assign an alias to both columns .',
     ans: 'SELECT MAX(year) AS max_year, MIN(year) AS min_year FROM cefest;'
   },
   {
@@ -462,7 +462,7 @@ export const practiceQuestions = [ // question bank
     datasetName: 'cefest.csv',
     title: 'Top 5 by avg choice',
     difficulty: 'Beginner',
-    prompt: 'List the top 5 students with the highest average value for their choices (avg of the 3 choices).',
+    prompt: 'List the top 5 students with the highest average value for their choices (avg of the 3 choices), storing this column as avg_choice',
     ans: 'SELECT *, ((first_choice + second_choice + third_choice) / 3.0) AS avg_choice FROM cefest ORDER BY avg_choice DESC LIMIT 5;'
   },
   {
@@ -471,44 +471,44 @@ export const practiceQuestions = [ // question bank
     datasetName: 'cefest.csv',
     title: 'Students per faculty',
     difficulty: 'Beginner',
-    prompt: 'Count the number of students in each faculty.',
+    prompt: 'Count the number of students in each faculty, storing the column as num_students',
     ans: 'SELECT faculty, COUNT(*) AS num_students FROM cefest GROUP BY faculty;'
   },
   {
     id: 'L1Q15',
     levelId: 'L1',
     datasetName: 'cefest.csv',
-    title: 'Major starts with A',
+    title: 'Name starts with S',
     difficulty: 'Beginner',
-    prompt: 'Find all students whose major starts with the letter "A".',
-    ans: "SELECT * FROM cefest WHERE major LIKE 'A%';"
+    prompt: 'Find all students whose name starts with the letter "S".',
+    ans: "SELECT * FROM cefest WHERE name LIKE 'S%';"
   },
   {
     id: 'L1Q16',
     levelId: 'L1',
     datasetName: 'cefest.csv',
-    title: 'Tulpar or Garuda',
+    title: 'Phoenix or Roc',
     difficulty: 'Beginner',
-    prompt: 'List all students in "Tulpar" or "Garuda" house.',
-    ans: "SELECT * FROM cefest WHERE house IN ('Tulpar', 'Garuda');"
+    prompt: 'List all students in "Phoenix" or "Roc" house.',
+    ans: "SELECT * FROM cefest WHERE house IN ('Phoenix', 'Roc');"
   },
   {
     id: 'L1Q17',
     levelId: 'L1',
     datasetName: 'cefest.csv',
-    title: 'Distinct majors count',
+    title: 'Distinct faculties count',
     difficulty: 'Beginner',
-    prompt: 'Find the number of distinct major values in the dataset.',
-    ans: 'SELECT COUNT(DISTINCT major) FROM cefest;'
+    prompt: 'Find the number of distinct faculty values in the dataset, storing it as distinct_faculties.',
+    ans: 'SELECT COUNT(DISTINCT faculty) AS distinct_faculties FROM cefest;'
   },
   {
     id: 'L1Q18',
     levelId: 'L1',
     datasetName: 'cefest.csv',
-    title: 'Second choice 5–10',
+    title: 'Third choice 3–8',
     difficulty: 'Beginner',
-    prompt: 'List all students whose second_choice is between 5 and 10 (inclusive).',
-    ans: 'SELECT * FROM cefest WHERE second_choice BETWEEN 5 AND 10;'
+    prompt: 'List all students whose third_choice is between 3 and 8 (inclusive).',
+    ans: 'SELECT * FROM cefest WHERE third_choice BETWEEN 3 AND 8;'
   },
   {
     id: 'L1Q19',
@@ -516,7 +516,7 @@ export const practiceQuestions = [ // question bank
     datasetName: 'cefest.csv',
     title: 'Least common first_choice',
     difficulty: 'Beginner',
-    prompt: 'Find the trail with the least number of students selecting it as their first_choice.',
+    prompt: 'Find the trail with the least number of students selecting it as their first_choice, renaming first_choice as trail and the count as signups.',
     ans: 'SELECT first_choice AS trail, COUNT(*) AS signups FROM cefest GROUP BY first_choice ORDER BY signups ASC LIMIT 1;'
   },
   {
@@ -525,7 +525,7 @@ export const practiceQuestions = [ // question bank
     datasetName: 'cefest.csv',
     title: 'Top 3 first_choice trails',
     difficulty: 'Beginner',
-    prompt: 'Find the top 3 trails with the most students selecting them as their first_choice.',
+    prompt: 'Find the top 3 trails with the most students selecting them as their first_choice, renaming first_choice as trail and the count as signups.',
     ans: 'SELECT first_choice AS trail, COUNT(*) AS signups FROM cefest GROUP BY first_choice ORDER BY signups DESC LIMIT 3;'
   },
 
@@ -537,7 +537,7 @@ export const practiceQuestions = [ // question bank
     title: 'Year above overall avg',
     difficulty: 'Beginner',
     prompt: 'Find all students whose year is greater than the average year of all students.',
-    hint: 'Put a subquery in WHERE: year > (SELECT AVG(year) FROM cefest).',
+    hint: 'put a subquery in WHERE : COLUMN > SUBQUERY, building the subquery to find the average year of all students.',
     ans: 'SELECT * FROM cefest WHERE year > (SELECT AVG(year) FROM cefest);'
   },
   {
@@ -547,7 +547,7 @@ export const practiceQuestions = [ // question bank
     title: 'First choice above overall avg',
     difficulty: 'Beginner',
     prompt: 'List students whose first_choice is higher than the average first_choice across all students.',
-    hint: 'Compare to a scalar subquery: first_choice > (SELECT AVG(first_choice) FROM cefest).',
+    hint: 'put a subquery in WHERE : first_choice > SUBQUERY, building the subquery to find the average first_choice of all students.',
     ans: 'SELECT * FROM cefest WHERE first_choice > (SELECT AVG(first_choice) FROM cefest);'
   },
   {
@@ -557,7 +557,7 @@ export const practiceQuestions = [ // question bank
     title: 'Third choice above overall avg',
     difficulty: 'Beginner',
     prompt: 'List all students whose third_choice is above the overall average third_choice.',
-    hint: 'Same pattern: third_choice > (SELECT AVG(third_choice) FROM cefest).',
+    hint: 'put a subquery in WHERE : COLUMN > SUBQUERY, building the subquery to find the average third_choice of all students..',
     ans: 'SELECT * FROM cefest WHERE third_choice > (SELECT AVG(third_choice) FROM cefest);'
   },
   {
@@ -567,7 +567,7 @@ export const practiceQuestions = [ // question bank
     title: 'First choice above faculty avg',
     difficulty: 'Beginner',
     prompt: 'Find students whose first_choice is higher than the average first_choice of students in their own faculty.',
-    hint: 'Use a correlated subquery matching faculty: WHERE c2.faculty = c1.faculty.',
+    hint: 'use a correlated subquery matching faculty: WHERE c2.faculty = c1.faculty.',
     ans: 'SELECT * FROM cefest c1 WHERE first_choice > (SELECT AVG(c2.first_choice) FROM cefest c2 WHERE c2.faculty = c1.faculty);'
   },
   {
@@ -577,7 +577,7 @@ export const practiceQuestions = [ // question bank
     title: 'Year above house avg',
     difficulty: 'Beginner',
     prompt: 'Find students whose year is above the average year of students in their own house.',
-    hint: 'Use a correlated subquery matching house: WHERE c2.house = c1.house.',
+    hint: 'use a correlated subquery matching house: WHERE c2.house = c1.house.',
     ans: 'SELECT * FROM cefest c1 WHERE year > (SELECT AVG(c2.year) FROM cefest c2 WHERE c2.house = c1.house);'
   },
   {
@@ -587,7 +587,7 @@ export const practiceQuestions = [ // question bank
     title: 'Oldest in each house',
     difficulty: 'Beginner',
     prompt: 'List students who are the oldest (highest year) within their own house, including the name, house and year.',
-    hint: 'Compare year to a correlated MAX(year) for the same house.',
+    hint: 'compare year to a correlated MAX(year) for the same house.',
     ans: 'SELECT name, house, year FROM cefest c1 WHERE year = (SELECT MAX(c2.year) FROM cefest c2 WHERE c2.house = c1.house);'
   },
   {
@@ -597,7 +597,7 @@ export const practiceQuestions = [ // question bank
     title: 'Faculties with > 30 students',
     difficulty: 'Beginner',
     prompt: 'List all students whose faculty is one of the faculties that has more than 30 students.',
-    hint: 'Use IN with a GROUP BY subquery: faculty IN (SELECT faculty ... HAVING COUNT(*) > 30).',
+    hint: 'use IN with a GROUP BY subquery: faculty IN (SELECT faculty ... HAVING COUNT(*) > 30).',
     ans: 'SELECT * FROM cefest WHERE faculty IN (SELECT faculty FROM cefest GROUP BY faculty HAVING COUNT(*) > 30);'
   },
   {
@@ -607,7 +607,7 @@ export const practiceQuestions = [ // question bank
     title: 'Majors with < 10 students',
     difficulty: 'Beginner',
     prompt: 'Find students whose major is one of the majors with fewer than 10 students.',
-    hint: 'Use IN with a GROUP BY subquery: major IN (SELECT major ... HAVING COUNT(*) < 10).',
+    hint: 'use IN with a GROUP BY subquery: major IN (SELECT major ... HAVING COUNT(*) < 10).',
     ans: 'SELECT * FROM cefest WHERE major IN (SELECT major FROM cefest GROUP BY major HAVING COUNT(*) < 10);'
   },
   {
@@ -617,7 +617,7 @@ export const practiceQuestions = [ // question bank
     title: 'tele_handle not in first_choice=12',
     difficulty: 'Beginner',
     prompt: 'List students whose tele_handle is not among students who selected first_choice = 12.',
-    hint: 'Use NOT IN with a subquery of tele_handle values for first_choice = 12.',
+    hint: 'use NOT IN with a subquery of tele_handle values for first_choice = 12.',
     ans: 'SELECT * FROM cefest WHERE tele_handle NOT IN (SELECT tele_handle FROM cefest WHERE first_choice = 12);'
   },
   {
@@ -627,7 +627,7 @@ export const practiceQuestions = [ // question bank
     title: 'Majors with any Year 4 student',
     difficulty: 'Beginner',
     prompt: 'List distinct major values where at least one student in that major is in Year 4.',
-    hint: 'Use EXISTS with a correlated condition (c2.major = c1.major) and c2.year = 4.',
+    hint: 'use EXISTS with a correlated condition (c2.major = c1.major) and c2.year = 4.',
     ans: 'SELECT DISTINCT major FROM cefest c1 WHERE EXISTS (SELECT 1 FROM cefest c2 WHERE c2.major = c1.major AND c2.year = 4);'
   },
   {
@@ -636,7 +636,7 @@ export const practiceQuestions = [ // question bank
     datasetName: 'cefest.csv',
     title: 'Houses with all choices > 10',
     difficulty: 'Beginner',
-    prompt: 'Find distinct house values where at least one student has all three choices (first_choice, second_choice, third_choice) above 10.',
+    prompt: 'find distinct house values where at least one student has all three choices (first_choice, second_choice, third_choice) above 10.',
     ans: 'SELECT DISTINCT house FROM cefest c1 WHERE EXISTS (SELECT 1 FROM cefest c2 WHERE c2.house = c1.house AND c2.first_choice > 10 AND c2.second_choice > 10 AND c2.third_choice > 10);'
   },
   {
@@ -645,7 +645,7 @@ export const practiceQuestions = [ // question bank
     datasetName: 'cefest.csv',
     title: 'Faculties above avg students',
     difficulty: 'Beginner',
-    prompt: 'Find faculties where the number of students is greater than the average number of students per faculty.',
+    prompt: 'Find faculties where the number of students, named num_students, is greater than the average number of students per faculty.',
     ans: 'SELECT faculty, COUNT(*) AS num_students FROM cefest GROUP BY faculty HAVING COUNT(*) > (SELECT AVG(cnt) FROM (SELECT COUNT(*) AS cnt FROM cefest GROUP BY faculty) sub);'
   },
   {
@@ -654,7 +654,7 @@ export const practiceQuestions = [ // question bank
     datasetName: 'cefest.csv',
     title: 'Majors below avg students',
     difficulty: 'Beginner',
-    prompt: 'Find majors where the number of students is less than the average number of students per major.',
+    prompt: 'Find majors where the number of students, named num_students, is less than the average number of students per major.',
     ans: 'SELECT major, COUNT(*) AS num_students FROM cefest GROUP BY major HAVING COUNT(*) < (SELECT AVG(cnt) FROM (SELECT COUNT(*) AS cnt FROM cefest GROUP BY major) sub);'
   },
   {
@@ -663,7 +663,7 @@ export const practiceQuestions = [ // question bank
     datasetName: 'cefest.csv',
     title: 'Houses with max count',
     difficulty: 'Beginner',
-    prompt: 'List houses where the count of students is equal to the maximum house count.',
+    prompt: 'List houses where the count of students, named num_students, is equal to the maximum house count.',
     ans: 'SELECT house, COUNT(*) AS num_students FROM cefest GROUP BY house HAVING COUNT(*) = (SELECT MAX(cnt) FROM (SELECT COUNT(*) AS cnt FROM cefest GROUP BY house) sub);'
   },
   {
@@ -672,7 +672,7 @@ export const practiceQuestions = [ // question bank
     datasetName: 'cefest.csv',
     title: 'Second-highest faculty count',
     difficulty: 'Beginner',
-    prompt: 'Find the faculty with the second-highest number of students (using a subquery to exclude the max).',
+    prompt: 'Find the faculty with the second-highest number of students, named num_students, using a subquery to exclude the max.',
     ans: 'SELECT faculty, COUNT(*) AS num_students FROM cefest GROUP BY faculty HAVING COUNT(*) = (SELECT MAX(cnt) FROM (SELECT COUNT(*) AS cnt FROM cefest GROUP BY faculty) sub WHERE cnt < (SELECT MAX(cnt) FROM (SELECT COUNT(*) AS cnt FROM cefest GROUP BY faculty) sub2));'
   },
   {
@@ -681,7 +681,7 @@ export const practiceQuestions = [ // question bank
     datasetName: 'cefest.csv',
     title: 'Genders below avg count',
     difficulty: 'Beginner',
-    prompt: 'List genders where the number of students is below the overall average count per gender.',
+    prompt: 'List genders where the number of students, named num_students, is below the overall average count per gender.',
     ans: 'SELECT gender, COUNT(*) AS num_students FROM cefest GROUP BY gender HAVING COUNT(*) < (SELECT AVG(cnt) FROM (SELECT COUNT(*) AS cnt FROM cefest GROUP BY gender) sub);'
   },
   {
@@ -690,7 +690,7 @@ export const practiceQuestions = [ // question bank
     datasetName: 'cefest.csv',
     title: 'Major with highest avg first_choice',
     difficulty: 'Beginner',
-    prompt: 'Find the major with the highest average first_choice value.',
+    prompt: 'Find the major with the highest average first_choice value, named avg_first_choice.',
     ans: 'SELECT major, AVG(first_choice) AS avg_first_choice FROM cefest GROUP BY major HAVING AVG(first_choice) = (SELECT MAX(avg_fc) FROM (SELECT AVG(first_choice) AS avg_fc FROM cefest GROUP BY major) sub);'
   },
   {
@@ -699,7 +699,7 @@ export const practiceQuestions = [ // question bank
     datasetName: 'cefest.csv',
     title: 'House with lowest avg year',
     difficulty: 'Beginner',
-    prompt: 'Find the house with the lowest average year.',
+    prompt: 'Find the house with the lowest average year, named avg_year.',
     ans: 'SELECT house, AVG(year) AS avg_year FROM cefest GROUP BY house HAVING AVG(year) = (SELECT MIN(avg_yr) FROM (SELECT AVG(year) AS avg_yr FROM cefest GROUP BY house) sub);'
   },
   {
@@ -715,10 +715,10 @@ export const practiceQuestions = [ // question bank
     id: 'L2Q20',
     levelId: 'L2',
     datasetName: 'cefest.csv',
-    title: 'Year above overall avg (again)',
+    title: 'Faculties without Year 1 students',
     difficulty: 'Beginner',
-    prompt: 'Find all students whose year is greater than the average year of all students.',
-    ans: 'SELECT * FROM cefest WHERE year > (SELECT AVG(year) FROM cefest);'
+    prompt: 'Find all students whose faculty is not among the faculties that have at least one Year 1 student.',
+    ans: 'SELECT * FROM cefest WHERE faculty NOT IN (SELECT faculty FROM cefest WHERE year = 1);'
   },
   {
     id: 'L3Q1',
@@ -997,7 +997,7 @@ export const practiceQuestions = [ // question bank
     datasetName: 'UniversityEnrollmentDB',
     title: 'Faculties above avg department count',
     difficulty: 'Intermediate',
-    prompt: "List all faculties with the dean's name for faculties whose total number of departments exceeds the average number of departments per faculty.",
+    prompt: "List all faculties with the dean's name, named dean_name, for faculties whose total number of departments exceeds the average number of departments per faculty.",
     ans: 'SELECT f.faculty_name, i.instructor_name AS dean_name FROM faculty f JOIN instructor i ON f.dean_id = i.instructor_id WHERE f.faculty_name IN (SELECT faculty_name FROM department GROUP BY faculty_name HAVING COUNT(*) > (SELECT AVG(cnt) FROM (SELECT COUNT(*) AS cnt FROM department GROUP BY faculty_name) sub));'
   },
   {
@@ -1015,7 +1015,7 @@ export const practiceQuestions = [ // question bank
     datasetName: 'UniversityEnrollmentDB',
     title: 'Instructors above avg distinct courses',
     difficulty: 'Advanced',
-    prompt: 'List instructors who teach more distinct courses than the average number of distinct courses taught per instructor.',
+    prompt: 'List instructors who teach more distinct courses than the average number of distinct courses taught per instructor, naming the course count num_courses.',
     ans: 'SELECT i.instructor_id, i.instructor_name, COUNT(DISTINCT sec.course_code) AS num_courses FROM instructor i JOIN section sec ON i.instructor_id = sec.instructor_id GROUP BY i.instructor_id, i.instructor_name HAVING COUNT(DISTINCT sec.course_code) > (SELECT AVG(course_cnt) FROM (SELECT COUNT(DISTINCT course_code) AS course_cnt FROM section GROUP BY instructor_id) sub);'
   },
   {
@@ -1024,7 +1024,7 @@ export const practiceQuestions = [ // question bank
     datasetName: 'UniversityEnrollmentDB',
     title: 'Students across multiple departments',
     difficulty: 'Advanced',
-    prompt: 'List students who have taken courses from more than one distinct department, along with the number of distinct departments.',
+    prompt: 'List students who have taken courses from more than one distinct department, along with the number of distinct departments named num_departments.',
     ans: 'SELECT s.student_id, s.student_firstname, s.student_lastname, COUNT(DISTINCT c.department_code) AS num_departments FROM student s JOIN take t ON s.student_id = t.student_id JOIN section sec ON t.section_id = sec.section_id JOIN course c ON sec.course_code = c.course_code GROUP BY s.student_id, s.student_firstname, s.student_lastname HAVING COUNT(DISTINCT c.department_code) > 1;'
   },
   {
@@ -1033,7 +1033,7 @@ export const practiceQuestions = [ // question bank
     datasetName: 'UniversityEnrollmentDB',
     title: 'Courses with most instructors',
     difficulty: 'Advanced',
-    prompt: 'List the course(s) that have been taught by the highest number of distinct instructors.',
+    prompt: 'List the course(s) that have been taught by the highest number of distinct instructors, naming the instructor count num_instructors.',
     ans: 'SELECT c.course_code, c.course_name, COUNT(DISTINCT sec.instructor_id) AS num_instructors FROM course c JOIN section sec ON c.course_code = sec.course_code GROUP BY c.course_code, c.course_name HAVING COUNT(DISTINCT sec.instructor_id) = (SELECT MAX(instr_cnt) FROM (SELECT COUNT(DISTINCT instructor_id) AS instr_cnt FROM section GROUP BY course_code) sub);'
   },
   {
@@ -1051,7 +1051,7 @@ export const practiceQuestions = [ // question bank
     datasetName: 'UniversityEnrollmentDB',
     title: 'Departments with highest avg enrollment',
     difficulty: 'Advanced',
-    prompt: 'List the department(s) with the highest average number of enrolled students per section.',
+    prompt: 'List the department(s) with the highest average number of enrolled students per section, naming the average avg_enrollment.',
     ans: 'SELECT d.department_code, d.department_name, AVG(sc.num_students) AS avg_enrollment FROM department d JOIN course c ON d.department_code = c.department_code JOIN section sec ON c.course_code = sec.course_code JOIN (SELECT section_id, COUNT(*) AS num_students FROM take GROUP BY section_id) sc ON sec.section_id = sc.section_id GROUP BY d.department_code, d.department_name HAVING AVG(sc.num_students) = (SELECT MAX(avg_enroll) FROM (SELECT d2.department_code, AVG(sc2.num_students) AS avg_enroll FROM department d2 JOIN course c2 ON d2.department_code = c2.department_code JOIN section sec2 ON c2.course_code = sec2.course_code JOIN (SELECT section_id, COUNT(*) AS num_students FROM take GROUP BY section_id) sc2 ON sec2.section_id = sc2.section_id GROUP BY d2.department_code) sub);'
   },
   {
@@ -1060,7 +1060,7 @@ export const practiceQuestions = [ // question bank
     datasetName: 'UniversityEnrollmentDB',
     title: 'Faculties above avg sections',
     difficulty: 'Advanced',
-    prompt: 'List the faculty(ies) whose total number of sections offered exceeds the average number of sections offered per faculty.',
+    prompt: 'List the faculty(ies) whose total number of sections offered, named total_sections, exceeds the average number of sections offered per faculty.',
     ans: 'SELECT f.faculty_name, COUNT(sec.section_id) AS total_sections FROM faculty f JOIN department d ON f.faculty_name = d.faculty_name JOIN course c ON d.department_code = c.department_code JOIN section sec ON c.course_code = sec.course_code GROUP BY f.faculty_name HAVING COUNT(sec.section_id) > (SELECT AVG(cnt) FROM (SELECT f2.faculty_name, COUNT(sec2.section_id) AS cnt FROM faculty f2 JOIN department d2 ON f2.faculty_name = d2.faculty_name JOIN course c2 ON d2.department_code = c2.department_code JOIN section sec2 ON c2.course_code = sec2.course_code GROUP BY f2.faculty_name) sub);'
   },
   {
@@ -1087,7 +1087,7 @@ export const practiceQuestions = [ // question bank
     datasetName: 'UniversityEnrollmentDB',
     title: 'Classrooms with multi-instructor & multi-dept',
     difficulty: 'Advanced',
-    prompt: 'List classrooms that have hosted sections taught by more than one distinct instructor and belonging to more than one distinct department.',
+    prompt: 'List classrooms that have hosted sections taught by more than one distinct instructor and belonging to more than one distinct department, naming the counts num_instructors and num_departments.',
     ans: 'SELECT cl.classroom_id, cl.building, COUNT(DISTINCT sec.instructor_id) AS num_instructors, COUNT(DISTINCT c.department_code) AS num_departments FROM classroom cl JOIN section sec ON cl.classroom_id = sec.classroom_id JOIN course c ON sec.course_code = c.course_code GROUP BY cl.classroom_id, cl.building HAVING COUNT(DISTINCT sec.instructor_id) > 1 AND COUNT(DISTINCT c.department_code) > 1;'
   },
 ];
