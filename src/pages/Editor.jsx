@@ -186,10 +186,14 @@ export default function Editor() {
       }
 
       try {
-        const picked = pickFirstMappableSuggestion(out?.suggestions);
+        const picked = pickFirstMappableSuggestion(out?.suggestions, { sqlText });
         if (!picked) {
-          const first = out?.suggestions?.[0]?.token;
-          setSuggestError(`No UI mapping for suggested token: ${String(first)}`);
+          const tokens = (out?.suggestions ?? []).map((s) => s?.token).filter(Boolean);
+          setSuggestError(
+            tokens.length > 0
+              ? `No grammar-valid UI mapping for suggested tokens: ${tokens.join(', ')}`
+              : 'No grammar-valid suggestion was returned.',
+          );
           return;
         }
         const block = ws.newBlock(picked.mapped.type);

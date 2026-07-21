@@ -362,6 +362,24 @@ function confidenceMargin(suggestions) {
   return first - second;
 }
 
+function grammarValiditySummary(suggestions, sqlText, limit = 3) {
+  const top = (Array.isArray(suggestions) ? suggestions : []).slice(0, limit);
+  const items = top.map((s) => {
+    const token = s?.token;
+    return {
+      token,
+      grammarValid: Boolean(token && isGrammarValidSuggestion({ sqlText, token })),
+    };
+  });
+
+  return {
+    inspectedCount: items.length,
+    limit,
+    items,
+    allInvalid: items.length > 0 && items.every((it) => !it.grammarValid),
+  };
+}
+
 export async function runSuggestInference({ sqlText }) {
   const vocab = buildVocab(await getTokens());
   const prefixTokens = encodeSqlToTrainingTokens(sqlText);
@@ -397,22 +415,30 @@ export async function runSuggestInference({ sqlText }) {
     return lstmOut;
   }
 
+  const grammar = grammarValiditySummary(lstmOut.suggestions, sqlText, 3);
+  if (!grammar.allInvalid) {
+    lstmOut.debug = { ...lstmOut.debug, confidence, grammar, routedModel: 'lstm' };
+    return lstmOut;
+  }
+
   try {
     const transformerOut = await runModelInference({ modelName: 'transformer', prefixTokens, vocab, complexity });
     transformerOut.debug = {
       ...transformerOut.debug,
       confidence,
+      grammar,
       routedModel: 'lstm',
       model: 'transformer',
-      rerouteReason: `lstmConfidenceMargin=${margin}`,
+      rerouteReason: `lstmConfidenceMargin=${margin}; lstmTop3GrammarInvalid`,
     };
     return transformerOut;
   } catch (err) {
     lstmOut.debug = {
       ...lstmOut.debug,
       confidence,
+      grammar,
       routedModel: 'lstm',
-      fallbackReason: err?.message ?? 'transformer unavailable after low LSTM confidence',
+      fallbackReason: `transformer unavailable after low LSTM confidence and invalid LSTM grammar: ${err?.message ?? 'unknown error'}`,
     };
     return lstmOut;
   }
@@ -514,11 +540,150 @@ export function tokenToBlocklyBlockSuggestion(token) { // converting token to bl
   }
 }
 
-export function pickFirstMappableSuggestion(suggestions) {
+const CLAUSE_ORDER = ['SELECT', 'FROM', 'JOIN', 'WHERE', 'GROUP_BY', 'HAVING', 'ORDER_BY', 'LIMIT', 'OFFSET'];
+const REPEATABLE_CLAUSES = new Set(['JOIN']);
+
+function clauseIndex(token) {
+  const idx = CLAUSE_ORDER.indexOf(token);
+  return idx === -1 ? null : idx;
+}
+
+function lastClauseToken(tokens) {
+  for (let i = tokens.length - 1; i >= 0; i--) {
+    if (clauseIndex(tokens[i]) !== null) return tokens[i];
+  }
+  return null;
+}
+
+function lastGrammarContextToken(tokens) {
+  for (let i = tokens.length - 1; i >= 0; i--) {
+    if (tokens[i] === 'ON' || clauseIndex(tokens[i]) !== null) return tokens[i];
+  }
+  return null;
+}
+
+function hasClause(tokens, token) {
+  return tokens.includes(token);
+}
+
+function hasTextAfterClause(sqlUpper, clausePattern) {
+  const match = clausePattern.exec(sqlUpper);
+  if (!match) return false;
+  const rest = sqlUpper.slice(match.index + match[0].length);
+  return !/^\s*(?:$|\bJOIN\b|\bWHERE\b|\bGROUP\s+BY\b|\bHAVING\b|\bORDER\s+BY\b|\bLIMIT\b|\bOFFSET\b)/.test(rest);
+}
+
+function clauseHasBody(sqlUpper, token) {
+  switch (token) {
+    case 'SELECT':
+      return hasTextAfterClause(sqlUpper, /\bSELECT\b/);
+    case 'FROM':
+      return hasTextAfterClause(sqlUpper, /\bFROM\b/);
+    case 'JOIN':
+      return hasTextAfterClause(sqlUpper, /\bJOIN\b/);
+    case 'WHERE':
+      return hasTextAfterClause(sqlUpper, /\bWHERE\b/);
+    case 'GROUP_BY':
+      return hasTextAfterClause(sqlUpper, /\bGROUP\s+BY\b/);
+    case 'HAVING':
+      return hasTextAfterClause(sqlUpper, /\bHAVING\b/);
+    case 'ORDER_BY':
+      return hasTextAfterClause(sqlUpper, /\bORDER\s+BY\b/);
+    case 'LIMIT':
+      return hasTextAfterClause(sqlUpper, /\bLIMIT\b/);
+    default:
+      return false;
+  }
+}
+
+function isClauseTokenGrammarValid({ token, tokens, sqlUpper }) {
+  if (token === 'SELECT') return tokens.length === 0;
+  if (!hasClause(tokens, 'SELECT')) return token === 'SELECT';
+  if (token !== 'FROM' && !hasClause(tokens, 'FROM')) return false;
+  if (hasClause(tokens, token) && !REPEATABLE_CLAUSES.has(token)) return false;
+  if (token === 'ON') return hasClause(tokens, 'JOIN') && lastClauseToken(tokens) === 'JOIN';
+
+  const prev = lastClauseToken(tokens);
+  const prevIdx = clauseIndex(prev);
+  const nextIdx = clauseIndex(token);
+  if (nextIdx === null) return false;
+  if (prevIdx !== null && nextIdx < prevIdx) return false;
+
+  if (token === 'HAVING' && !hasClause(tokens, 'GROUP_BY')) return false;
+  if (token === 'OFFSET' && !hasClause(tokens, 'LIMIT')) return false;
+  if (token === 'JOIN' && !clauseHasBody(sqlUpper, 'FROM')) return false;
+  return true;
+}
+
+function isExpressionTokenGrammarValid({ token, tokens, sqlUpper }) {
+  const currentClause = lastGrammarContextToken(tokens);
+  const selectReady = hasClause(tokens, 'SELECT');
+  const fromReady = hasClause(tokens, 'FROM');
+  const inSelectList = currentClause === 'SELECT' || (selectReady && !fromReady);
+  const inTableSlot = currentClause === 'FROM' || currentClause === 'JOIN';
+  const inConditionSlot = currentClause === 'WHERE' || currentClause === 'HAVING' || currentClause === 'ON';
+  const inOrderSlot = currentClause === 'ORDER_BY';
+
+  switch (token) {
+    case 'COLUMN':
+      return inSelectList || inConditionSlot || inOrderSlot || currentClause === 'GROUP_BY';
+    case 'STAR':
+    case 'DISTINCT':
+    case 'AGG_FUNC':
+    case 'SELECT_ITEM':
+    case 'ABS_DATE':
+      return inSelectList || inConditionSlot || currentClause === 'HAVING';
+    case 'TABLE':
+      return inTableSlot && !clauseHasBody(sqlUpper, currentClause);
+    case 'VALUE':
+      return inConditionSlot || /\b(?:=|!=|>=|<=|>|<|LIKE|NOT\s+LIKE|IN|NOT\s+IN)\s*$/i.test(sqlUpper);
+    case 'OPERATOR':
+    case 'LIKE':
+    case 'IN':
+    case 'BETWEEN':
+    case 'IS_NULL':
+    case 'IS_NOT_NULL':
+      return inConditionSlot && /[A-Z_][A-Z0-9_.]*\s*$/i.test(sqlUpper);
+    case 'AND':
+    case 'OR':
+      return inConditionSlot && clauseHasBody(sqlUpper, currentClause);
+    case 'ASC':
+    case 'DESC':
+      return inOrderSlot && clauseHasBody(sqlUpper, 'ORDER_BY');
+    case 'OFFSET':
+      return currentClause === 'LIMIT' && clauseHasBody(sqlUpper, 'LIMIT') && !hasClause(tokens, 'OFFSET');
+    case 'AS':
+      return inSelectList || inTableSlot;
+    case 'MATH_OP':
+      return inSelectList || inConditionSlot;
+    case 'EXISTS':
+      return inConditionSlot;
+    default:
+      return false;
+  }
+}
+
+export function isGrammarValidSuggestion({ sqlText, token }) {
+  const mapped = tokenToBlocklyBlockSuggestion(token);
+  if (!mapped) return false;
+
+  const sqlUpper = String(sqlText ?? '').trim().toUpperCase();
+  const tokens = encodeSqlToTrainingTokens(sqlText).filter((t) => t !== '<CURSOR>');
+  if (!sqlUpper) return token === 'SELECT';
+  if (clauseIndex(token) !== null || token === 'ON') {
+    return isClauseTokenGrammarValid({ token, tokens, sqlUpper });
+  }
+  return isExpressionTokenGrammarValid({ token, tokens, sqlUpper });
+}
+
+export function pickFirstMappableSuggestion(suggestions, options = {}) {
   const list = Array.isArray(suggestions) ? suggestions : [];
   for (const s of list) {
     const tok = s?.token;
     if (!tok) continue;
+    if (options.sqlText != null && !isGrammarValidSuggestion({ sqlText: options.sqlText, token: tok })) {
+      continue;
+    }
     const mapped = tokenToBlocklyBlockSuggestion(tok);
     if (mapped) return { token: tok, mapped };
   }
