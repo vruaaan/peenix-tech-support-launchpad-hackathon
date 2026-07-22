@@ -287,7 +287,7 @@ Blockly.Blocks['sql_select_item'] = {
   init: function() {
     this.appendValueInput("ITEM")
         .setCheck("Column")
-        .appendField("ITEM");
+        .appendField("util");
     this.appendValueInput("NEXT")
         .setCheck(["Column", "Modifier"])
         .appendField(" ");
@@ -355,19 +355,23 @@ sqlGenerator.forBlock['sql_table_name'] = function(block) {
 Blockly.Blocks['sql_alias'] = {
   init: function() {
     this.appendValueInput("NEXT")
-        .setCheck("On")
+        .setCheck(["Column", "On"])
         .appendField("AS")
         .appendField(new Blockly.FieldTextInput("t"), "ALIAS");
     this.setOutput(true, ["Alias", "Modifier"]);
-    this.setTooltip('add an alias (AS name) for a table, subquery, column, or expression. Inside JOINs, chain an ON block after this.');
+    this.setTooltip('add an alias (AS name) for a table, subquery, column, or expression. Chain a column after this for another SELECT item, or ON after a JOIN table alias.');
     this.setColour(160);
   }
 };
 
 sqlGenerator.forBlock['sql_alias'] = function(block) {
   const alias = block.getFieldValue('ALIAS');
+  const nextBlock = block.getInputTargetBlock('NEXT');
   const nextCode = sqlGenerator.valueToCode(block, 'NEXT', sqlGenerator.ORDER_ATOMIC) || '';
-  return [`AS ${alias} ${nextCode}`.trim(), sqlGenerator.ORDER_ATOMIC];
+  if (!nextBlock) return [`AS ${alias}`, sqlGenerator.ORDER_ATOMIC];
+  return hasOutputCheck(nextBlock, 'On')
+    ? [`AS ${alias} ${nextCode}`.trim(), sqlGenerator.ORDER_ATOMIC]
+    : [`AS ${alias}, ${nextCode}`.trim(), sqlGenerator.ORDER_ATOMIC];
 };
 
 // <VALUE> — parameterized literal for comparisons/LIKE/etc.
@@ -563,12 +567,9 @@ Blockly.Blocks['sql_agg_func'] = {
           ["MIN", "MIN"],
           ["MAX", "MAX"]
         ]), "FUNC");
-    this.appendValueInput("NEXT")
-        .setCheck(["Column", "Modifier"])
-        .appendField(" ");
     this.setInputsInline(false);
     this.setOutput(true, "Column");
-    this.setTooltip('aggregate function like COUNT(col), COUNT(DISTINCT col), or AVG(col). Plug DISTINCT into the argument socket when needed.');
+    this.setTooltip('aggregate function like COUNT(col), COUNT(DISTINCT col), or AVG(col). Plug a column or star into the socket.');
     this.setColour(230);
   }
 };
@@ -577,7 +578,7 @@ sqlGenerator.forBlock['sql_agg_func'] = function(block) {
   const func = block.getFieldValue('FUNC');
   const arg = sqlGenerator.valueToCode(block, 'ARG', sqlGenerator.ORDER_ATOMIC) || '';
   const head = arg ? `${func}(${arg})` : `${func}()`;
-  return [appendSqlList(block, 'NEXT', head), sqlGenerator.ORDER_ATOMIC];
+  return [head, sqlGenerator.ORDER_ATOMIC];
 };
 
 // Chainable math operator: <previous expression> OP <connected operand>.
