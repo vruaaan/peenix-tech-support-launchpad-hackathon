@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import BlockEditor from '../components/BlockEditor';
 import { practiceQuestions } from '../challenges/challenges';
+import { inferBlocksNeeded } from '../challenges/blocksNeeded.js';
+import { BLOCK_LABELS, BLOCK_TOOLTIPS } from '../blocks/blockTooltips.js';
 import { ensureCsvLoaded, ensureRelationalLoaded, getDuckDb } from '../db/duckdb';
 import { getPracticeQuestionStatus, setPracticeQuestionStatus } from '../lib/practiceProgress';
 
@@ -28,8 +30,22 @@ export default function PracticeEditor() {
   const [isHintOpen, setIsHintOpen] = useState(false);
   const [isInfoCollapsed, setIsInfoCollapsed] = useState(false);
   const [isAnsOpen, setIsAnsOpen] = useState(false);
+  const [requiredBlockIndex, setRequiredBlockIndex] = useState(-1);
+  const [isRequiredBlockOpen, setIsRequiredBlockOpen] = useState(false);
   const [isExpectedCached, setIsExpectedCached] = useState(false);
   const [answerStatusState, setAnswerStatusState] = useState({ state: 'no_query', label: 'NO QUERY' });
+
+  const requiredBlocks = useMemo(() => {
+    if (!challenge) return [];
+    const blocksNeeded = Array.isArray(challenge.blocksNeeded) ? challenge.blocksNeeded : null;
+    if (blocksNeeded && blocksNeeded.length > 0) return blocksNeeded;
+    return inferBlocksNeeded(challenge.ans);
+  }, [challenge]);
+
+  const activeRequiredBlock =
+    requiredBlocks.length > 0 && requiredBlockIndex >= 0
+      ? requiredBlocks[((requiredBlockIndex % requiredBlocks.length) + requiredBlocks.length) % requiredBlocks.length]
+      : null;
 
   const panelRef = useRef(null);
   const isDraggingRef = useRef(false);
@@ -84,6 +100,8 @@ export default function PracticeEditor() {
     setDbLoadError('');
     setIsHintOpen(false);
     setIsAnsOpen(false);
+    setRequiredBlockIndex(-1);
+    setIsRequiredBlockOpen(false);
   }, [challengeId]);
 
   useEffect(() => {
@@ -371,7 +389,7 @@ export default function PracticeEditor() {
               </svg>
             </button>
 
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+            <div className="text-xs font-bold text-slate-500 uppercase tracking-wider max-w-[32rem] whitespace-normal break-words">
               Active DB:{' '}
               <button
                 type="button"
@@ -384,13 +402,13 @@ export default function PracticeEditor() {
                     }${encodeURIComponent(dbName)}?challenge=${encodeURIComponent(challengeId ?? '')}`,
                   )
                 }
-                className="text-blue-600 hover:text-blue-400 underline underline-offset-2 pointer-events-auto"
+                className="text-blue-600 hover:text-blue-400 underline underline-offset-2 pointer-events-auto whitespace-normal break-words"
               >
                 {dbName}
               </button>
-            </span>
+            </div>
             {challenge ? (
-              <div className="mt-1 text-xs text-slate-400">
+              <div className="mt-1 text-xs text-slate-400 max-w-[32rem] whitespace-normal break-words">
                 Qn:{' '}
                 <span className="text-slate-200 whitespace-normal break-words">{challenge.prompt}</span>
                 {challenge.hint || challenge.ans ? (
@@ -407,7 +425,7 @@ export default function PracticeEditor() {
                           </button>
                           {isHintOpen ? (
                             <div className="text-xs text-slate-500 leading-snug">
-                              <span className="text-slate-300">{challenge.hint}</span>
+                              <span className="text-slate-300 whitespace-normal break-words">{challenge.hint}</span>
                             </div>
                           ) : null}
                         </div>
@@ -464,6 +482,64 @@ export default function PracticeEditor() {
             setGeneratedParams(params);
           }}
         />
+
+        {/* Help button anchored to the editor area, offset left of Blockly's right-side toolbox. */}
+        <div className="absolute bottom-4 right-4 md:right-[18rem] z-30 pointer-events-none">
+          <div className="pointer-events-auto flex items-end gap-2">
+            {isRequiredBlockOpen ? (
+              <div className="max-w-[20rem] bg-slate-900/90 backdrop-blur border border-slate-800 rounded-xl px-3 py-2 shadow-lg shadow-black/30 text-xs text-slate-300 relative">
+                <button
+                  type="button"
+	                  onClick={() => setIsRequiredBlockOpen(false)}
+	                  className="absolute top-1.5 right-1.5 text-slate-400 hover:text-slate-200 transition-colors"
+	                  title="Hide"
+	                  aria-label="Hide required block hint"
+	                >
+	                  <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2">
+	                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" />
+	                  </svg>
+	                </button>
+
+	                {activeRequiredBlock ? (
+	                  <div className="space-y-1">
+	                    <div className="flex items-start justify-between gap-3 pr-6">
+	                      <div className="font-mono text-slate-200 break-words">
+	                        {BLOCK_LABELS?.[activeRequiredBlock] ?? activeRequiredBlock}
+	                      </div>
+	                      {requiredBlocks.length > 1 ? (
+	                        <div className="text-[10px] text-slate-500 shrink-0 pt-0.5">
+	                          {((requiredBlockIndex % requiredBlocks.length) + requiredBlocks.length) % requiredBlocks.length + 1}
+	                          /{requiredBlocks.length}
+	                        </div>
+	                      ) : null}
+	                    </div>
+
+	                    {BLOCK_TOOLTIPS?.[activeRequiredBlock] ? (
+	                      <div className="text-slate-400 leading-snug">{BLOCK_TOOLTIPS[activeRequiredBlock]}</div>
+	                    ) : null}
+	                  </div>
+	                ) : (
+	                  <div className="text-slate-400">No required blocks detected for this question.</div>
+	                )}
+	              </div>
+	            ) : null}
+
+            <button
+              type="button"
+	              onClick={() => {
+	                if (requiredBlocks.length > 0) {
+	                  setRequiredBlockIndex((i) => (i + 1) % requiredBlocks.length);
+	                }
+	                setIsRequiredBlockOpen(true);
+	              }}
+              className="w-10 h-10 rounded-md border border-emerald-400/30 bg-emerald-600/80 hover:bg-emerald-500/80 text-white font-black shadow-lg shadow-emerald-900/20 transition-colors flex items-center justify-center"
+              title="Show a required block"
+              aria-label="Show a required block"
+            >
+              ?
+            </button>
+          </div>
+        </div>
       </div>
 
       <div

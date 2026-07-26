@@ -88,7 +88,6 @@ Blockly.Blocks['sql_select'] = {
     // Top-level SELECTs can remain unconnected above.
     this.setPreviousStatement(true, ["SUBQUERY", "SELECT"]);
     this.setNextStatement(true, ["FROM"]);   // only FROM may follow
-    this.setTooltip('start a query, connect column blocks horizontally then connect FROM block below');
     this.setColour(230);
   }
 };
@@ -107,7 +106,6 @@ Blockly.Blocks['sql_from'] = {
         .setCheck("Table");
     this.setPreviousStatement(true, "FROM"); // can previous can only be FROM
     this.setNextStatement(true, ["JOIN", "WHERE", "GROUPBY", "HAVING", "ORDERBY", "LIMIT"]); // vertical socket accommodates all JOIN, WHERE, GROUP BY, HAVING, ORDERBY, LIMIT
-    this.setTooltip('link under SELECT, connect table name (or SUBQUERY) horizontally to choose the data source.');
     this.setColour(120);
   }
 };
@@ -126,7 +124,6 @@ Blockly.Blocks['sql_where'] = {
         .setCheck(["Column", "Condition"]);   // widened to accept a column or a condition
     this.setPreviousStatement(true, "WHERE");
     this.setNextStatement(true, ["GROUPBY", "HAVING", "ORDERBY", "LIMIT"]);
-    this.setTooltip('filter rows, connecting a condition (e.g. column + =/LIKE/IN/IS NULL), or combine with AND/OR horizonally');
     this.setColour(290);
   }
 };
@@ -145,7 +142,6 @@ Blockly.Blocks['sql_group_by'] = {
         .setCheck("Column");
     this.setPreviousStatement(true, "GROUPBY");
     this.setNextStatement(true, ["HAVING", "ORDERBY", "LIMIT"]);
-    this.setTooltip('group rows by one or more columns, chain columns to make a list.');
     this.setColour(65);
   }
 };
@@ -164,7 +160,6 @@ Blockly.Blocks['sql_having'] = {
         .setCheck(["Column", "Condition"]);
     this.setPreviousStatement(true, "HAVING");
     this.setNextStatement(true, ["ORDERBY", "LIMIT"]);
-    this.setTooltip('filter groups after GROUP BY, using aggregate conditions (e.g. COUNT(*) > 1).');
     this.setColour(75);
   }
 };
@@ -183,7 +178,6 @@ Blockly.Blocks['sql_order_by'] = {
         .setCheck("Column");
     this.setPreviousStatement(true, "ORDERBY");
     this.setNextStatement(true, ["LIMIT"]);
-    this.setTooltip('order results, pluging in a column list or SORT items (column + ASC/DESC), sorts by ASC by default');
     this.setColour(20);
   }
 };
@@ -202,7 +196,6 @@ Blockly.Blocks['sql_limit'] = {
     this.appendValueInput("OFFSET")
         .setCheck("Offset")
         .appendField(" ");
-    this.setTooltip('limit the number of returned rows, optionally plug in an OFFSET block to skip certain number of rows.');
     this.setPreviousStatement(true, "LIMIT");   // already had no next — stays terminal
     this.setColour(0);
   }
@@ -229,7 +222,6 @@ Blockly.Blocks['sql_join'] = {
         .setCheck("Table");
     this.setPreviousStatement(true, "JOIN");
     this.setNextStatement(true, ["JOIN", "WHERE", "GROUPBY", "HAVING", "ORDERBY", "LIMIT"]);
-    this.setTooltip('Choose a JOIN type, plug in a table (or SUBQUERY), then chain AS and ON to add alias + join condition.');
     this.setColour(140);
   }
 };
@@ -252,7 +244,6 @@ Blockly.Blocks['sql_subquery'] = {
     this.appendStatementInput('QUERY').setCheck("SUBQUERY");
     this.appendValueInput('ALIAS').setCheck('Alias').appendField(' ');
     this.setOutput(true, 'Table');
-    this.setTooltip('wraps a query inside to generate a table. put a SELECT inside and plug this into FROM/JOIN.');
     this.setColour(120);
   },
 };
@@ -272,7 +263,6 @@ Blockly.Blocks['sql_distinct'] = {
         .setCheck("Column")
         .appendField("DISTINCT");
     this.setOutput(true, "Column");
-    this.setTooltip('remove duplicates for selected columns, or plug into an aggregate to make COUNT(DISTINCT column).');
     this.setColour(230);
   }
 };
@@ -292,7 +282,6 @@ Blockly.Blocks['sql_select_item'] = {
         .setCheck(["Column", "Modifier"])
         .appendField(" ");
     this.setOutput(true, "Column");
-    this.setTooltip('wrap any column or expression so it can be aliased with AS or chained with another selected item.');
     this.setColour(230);
   }
 };
@@ -310,7 +299,6 @@ Blockly.Blocks['sql_column_name'] = {
         .appendField(new Blockly.FieldTextInput("column_name"), "NAME");
     this.setOutput(true, "Column");
     this.setColour(230);
-    this.setTooltip('block to indicate column, chain another column after make a comma list, or chain a modifier (=, LIKE, IN, IS NULL) to start a condition');
   }
 };
 
@@ -326,7 +314,6 @@ Blockly.Blocks['sql_column_star'] = {
         .setCheck(["Column", "Modifier"])
         .appendField("*");
     this.setOutput(true, "Column");
-    this.setTooltip('select all columns; chain another selected item after it when needed');
     this.setColour(230);
   }
 };
@@ -341,7 +328,6 @@ Blockly.Blocks['sql_table_name'] = {
         .setCheck(["Alias", "On"])
         .appendField(new Blockly.FieldTextInput("table_name"), "NAME");
     this.setOutput(true, "Table");
-    this.setTooltip('block to indicate table name for FROM/JOIN, optionally chain AS (alias) and then ON (join condition).');
     this.setColour(120);
   }
 };
@@ -359,7 +345,6 @@ Blockly.Blocks['sql_alias'] = {
         .appendField("AS")
         .appendField(new Blockly.FieldTextInput("t"), "ALIAS");
     this.setOutput(true, ["Alias", "Modifier"]);
-    this.setTooltip('add an alias (AS name) for a table, subquery, column, or expression. Chain a column after this for another SELECT item, or ON after a JOIN table alias.');
     this.setColour(160);
   }
 };
@@ -381,7 +366,6 @@ Blockly.Blocks['sql_value'] = {
       .setCheck('Value')
       .appendField(new Blockly.FieldTextInput('value'), 'VALUE');
     this.setOutput(true, 'Value');
-    this.setTooltip('literal value for comparisons/LIKE/IN; chain another value after it to make a comma list');
     this.setColour(160);
   },
 };
@@ -403,7 +387,6 @@ Blockly.Blocks['sql_null_check'] = {
             ["NOT NULL","NOT NULL"]
         ]), "NULL_CHECK");
     this.setOutput(true, "Modifier");
-    this.setTooltip('NULL check modifier (IS NULL / IS NOT NULL) to create conditions');
     this.setColour(120);
   }
 };
@@ -430,7 +413,6 @@ Blockly.Blocks['sql_ops'] = {
     // Accept literal values, columns/expressions, and scalar subqueries.
     this.appendValueInput('RIGHT').setCheck(['Value', 'Column', 'Table']).appendField(' ');
     this.setOutput(true, "Modifier");
-    this.setTooltip('Operators, plug a VALUE, COLUMN, expression, or SUBQUERY into the socket.');
     this.setColour(120);
   }
 };
@@ -453,7 +435,6 @@ Blockly.Blocks['sql_like'] = {
     // Accept either a literal value (parameterized) or a subquery block (currently outputs "Table").
     this.appendValueInput('PATTERN').setCheck(['Value', 'Table']).appendField(' ');
     this.setOutput(true, "Modifier");
-    this.setTooltip("LIKE/NOT LIKE for pattern matching, plug in a VALUE or SUBQUERY");
     this.setColour(120);
   }
 };
@@ -474,7 +455,6 @@ Blockly.Blocks['sql_between'] = {
         .appendField(new Blockly.FieldTextInput('high'), 'HIGH');
     this.setInputsInline(false);
     this.setOutput(true, 'Modifier');
-    this.setTooltip('range test, e.g. year BETWEEN 2 AND 4.');
     this.setColour(120);
   }
 };
@@ -495,7 +475,6 @@ Blockly.Blocks['sql_in'] = {
           ['NOT IN', 'NOT IN'],
         ]), 'IN_OP');
     this.setOutput(true, "Modifier");
-    this.setTooltip("membership test against connected values, columns, or a subquery");
     this.setColour(120);
   }
 };
@@ -519,7 +498,6 @@ Blockly.Blocks['sql_exists'] = {
           ['NOT EXISTS', 'NOT EXISTS'],
         ]), 'EXISTS_OP');
     this.setOutput(true, 'Condition');
-    this.setTooltip('test whether a connected subquery returns rows.');
     this.setColour(290);
   }
 };
@@ -543,7 +521,6 @@ Blockly.Blocks['sql_bool_op'] = {
         ]), "OP");
     this.setInputsInline(false);
     this.setOutput(true, "Condition");
-    this.setTooltip('combine two conditions using AND / OR, can be chained with more AND/OR blocks to chain more conditions');
     this.setColour(290);
   }
 };
@@ -569,7 +546,6 @@ Blockly.Blocks['sql_agg_func'] = {
         ]), "FUNC");
     this.setInputsInline(false);
     this.setOutput(true, "Column");
-    this.setTooltip('aggregate function like COUNT(col), COUNT(DISTINCT col), or AVG(col). Plug a column or star into the socket.');
     this.setColour(230);
   }
 };
@@ -597,7 +573,6 @@ Blockly.Blocks['sql_math_expr'] = {
         .appendField(' ');
     this.setInputsInline(false);
     this.setOutput(true, 'Modifier');
-    this.setTooltip('chain math behind a column/expression. Add another math block or AS behind it when needed.');
     this.setColour(230);
   }
 };
@@ -619,7 +594,6 @@ Blockly.Blocks['sql_func_expr'] = {
           ['DATE', 'DATE'],
         ]), 'FUNC');
     this.setOutput(true, 'Column');
-    this.setTooltip('single-argument function expression, e.g. ABS(x) or DATE(value). Wrap with ITEM to alias it.');
     this.setColour(230);
   }
 };
@@ -641,7 +615,6 @@ Blockly.Blocks['sql_sort_dir'] = {
     // Output "Modifier" so it can plug into a column's NEXT socket
     // (e.g. column_name -> ASC) and render as "col ASC" instead of a comma list.
     this.setOutput(true, "Modifier");
-    this.setTooltip('sort direction modifier (ASC/DESC). Connect to the back of a column block.');
     this.setColour(120);
   }
 };
@@ -658,7 +631,6 @@ Blockly.Blocks['sql_offset'] = {
         .appendField("OFFSET")
         .appendField(new Blockly.FieldNumber(0, 0, Infinity, 1), "OFFSET");
     this.setOutput(true, "Offset");
-    this.setTooltip('offset to chain horizontally with LIMIT, skippng N rows');
     this.setColour(0);
   }
 };
@@ -675,7 +647,6 @@ Blockly.Blocks['sql_on'] = {
     this.appendValueInput("CONDITION")
         .setCheck(["Column", "Condition"]);
     this.setOutput(true, "On");
-    this.setTooltip('join condition for a JOIN (e.g. table1.id = table2.id).');
     this.setColour(140);
   }
 };
@@ -696,7 +667,6 @@ Blockly.Blocks['sql_order_item'] = {
         .setCheck("Modifier")
         .appendField(" ");
     this.setOutput(true, "Column");   // outputs Column so it drops into ORDER BY's socket
-    this.setTooltip('one ORDER BY item: plug in a column, then plug in ASC/DESC.');
     this.setColour(20);
   }
 };

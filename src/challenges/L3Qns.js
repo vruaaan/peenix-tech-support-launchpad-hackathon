@@ -1,4 +1,6 @@
-export const level3Questions = [
+import { withBlocksNeeded } from './blocksNeeded.js';
+
+const level3QuestionsRaw = [
   {
     "id": "L3Q1",
     "levelId": "L3",
@@ -280,3 +282,5 @@ export const level3Questions = [
     "ans": "SELECT f.faculty_name, i.instructor_name AS dean_name FROM faculty f JOIN instructor i ON f.dean_id = i.instructor_id WHERE f.faculty_name IN (SELECT faculty_name FROM department GROUP BY faculty_name HAVING COUNT(*) > (SELECT AVG(cnt) FROM (SELECT COUNT(*) AS cnt FROM department GROUP BY faculty_name) sub));"
   }
 ];
+
+export const level3Questions = withBlocksNeeded(level3QuestionsRaw);

@@ -1,4 +1,6 @@
-export const level1Questions = [
+import { withBlocksNeeded } from './blocksNeeded.js';
+
+const level1QuestionsRaw = [
   {
     "id": "L1Q1",
     "levelId": "L1",
@@ -270,3 +272,5 @@ export const level1Questions = [
     "ans": "SELECT first_choice AS trail, COUNT(*) AS signups FROM cefest GROUP BY first_choice ORDER BY signups DESC LIMIT 3;"
   }
 ];
+
+export const level1Questions = withBlocksNeeded(level1QuestionsRaw);

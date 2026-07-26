@@ -1,8 +1,8 @@
-﻿import React, { useEffect, useMemo, useRef } from 'react';
+﻿import { useEffect, useMemo, useRef } from 'react';
 import * as Blockly from 'blockly/core';
 import 'blockly/blocks';
 import * as En from 'blockly/msg/en'; 
-import { formatSqlForDisplay, generateParameterizedSQL, sqlGenerator } from '../blocks/sqlBlocks';
+import { formatSqlForDisplay, generateParameterizedSQL } from '../blocks/sqlBlocks';
 
 Blockly.setLocale(En);
 Blockly.Tooltip.HOVER_MS = 0;
@@ -50,6 +50,23 @@ export default function BlockEditor({ onSqlChange, onQueryChange, cacheKey, onWo
         // Ignore storage/quota errors.
       }
     }, 250);
+  };
+
+  const normalizeFlyoutScale = (ws) => {
+    try {
+      const flyout = ws?.getFlyout?.();
+      const flyoutWs = flyout?.getWorkspace?.() ?? flyout?.workspace_;
+      if (!flyoutWs) return;
+
+      // Keep toolbox/flyout block sizing stable even as the main workspace zoom changes.
+      // (Also helps flyout scroll metrics stay sane at extreme zoom levels.)
+      if (typeof flyoutWs.setScale === 'function') flyoutWs.setScale(1);
+      else flyoutWs.scale = 1;
+
+      if (typeof flyout?.reflow === 'function') flyout.reflow();
+    } catch {
+      // ignore
+    }
   };
 
   useEffect(() => {
@@ -117,7 +134,7 @@ export default function BlockEditor({ onSqlChange, onQueryChange, cacheKey, onWo
         trashcan: true,
         grid: { spacing: 20, length: 0, colour: '#0f172a', snap: true },
         move: { scrollbars: true, drag: true, wheel: true },
-        zoom: { controls: false, wheel: false, startScale: 1, maxScale: 2, minScale: 0.3, scaleSpeed: 1.1 }, // ZOOM DISABLED FIRST
+        zoom: { controls: false, wheel: false, startScale: 1, maxScale: 2, minScale: 0.3, scaleSpeed: 1.1 }, // zoom disabled
       });
 
       if (typeof callbacksRef.current.onWorkspaceReady === 'function') {
@@ -136,18 +153,6 @@ export default function BlockEditor({ onSqlChange, onQueryChange, cacheKey, onWo
       });
       resizeObserver.observe(blocklyDiv.current);
 
-      const normalizeFlyoutScale = () => {
-        try {
-          const flyout = workspace.current?.getFlyout?.();
-          const flyoutWs = flyout?.getWorkspace?.() ?? flyout?.workspace_;
-          if (flyoutWs && typeof flyoutWs.setScale === 'function') {
-            flyoutWs.setScale(1);
-          } else if (flyoutWs) {
-            flyoutWs.scale = 1;
-          }
-          if (typeof flyout?.reflow === 'function') flyout.reflow();
-        } catch {}
-      };
       // 3. Optimized Listener
       workspace.current.addChangeListener((event) => {
         // Ignore only pure UI events (click/scroll/selection). We still want field edits (e.g. dropdown/value changes) to regenerate SQL.
@@ -161,13 +166,13 @@ export default function BlockEditor({ onSqlChange, onQueryChange, cacheKey, onWo
           if (cb.onSqlChange) cb.onSqlChange(displaySql);
           scheduleSave();
         }
-        // Keep the toolbox/flyout block sizing stable even as the main workspace zoom changes.
+        // Keep the toolbox/flyout scroll + sizing consistent as the viewport changes.
         if (event.type === Blockly.Events.VIEWPORT_CHANGE) {
-          normalizeFlyoutScale();
+          normalizeFlyoutScale(workspace.current);
         }
       });
 
-      normalizeFlyoutScale();
+      normalizeFlyoutScale(workspace.current);
     }
 
     // 4. Proper Cleanup

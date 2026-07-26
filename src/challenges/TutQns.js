@@ -1,4 +1,6 @@
-export const tutorialQuestions = [
+import { withBlocksNeeded } from './blocksNeeded.js';
+
+const tutorialQuestionsRaw = [
   {
     "id": "TQ1",
     "levelId": "T",
@@ -56,7 +58,7 @@ export const tutorialQuestions = [
     "title": "Sort A→Z",
     "difficulty": "Complete Beginner",
     "prompt": "List all columns of students ordered by name A to Z.",
-    "hint": "connect ORDER BY COLUMN ASC/DESC after FROM to sort by a specefic key.",
+    "hint": "connect ORDER BY COLUMN ASC/DESC after FROM to sort by a specific key.",
     "ans": "SELECT * FROM cefest ORDER BY name ASC;"
   },
   {
@@ -66,7 +68,7 @@ export const tutorialQuestions = [
     "title": "Sort Z→A",
     "difficulty": "Complete Beginner",
     "prompt": "List all columns of students ordered by name Z to A.",
-    "hint": "connect ORDER BY COLUMN ASC/DESC after FROM to sort by a specefic key.",
+    "hint": "connect ORDER BY COLUMN ASC/DESC after FROM to sort by a specific key.",
     "ans": "SELECT * FROM cefest ORDER BY name DESC;"
   },
   {
@@ -220,3 +222,5 @@ export const tutorialQuestions = [
     "ans": "SELECT * FROM cefest WHERE year = 3 AND major LIKE 'C%';"
   }
 ];
+
+export const tutorialQuestions = withBlocksNeeded(tutorialQuestionsRaw);

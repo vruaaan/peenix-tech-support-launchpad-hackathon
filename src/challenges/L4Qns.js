@@ -1,4 +1,6 @@
-export const level4Questions = [
+import { withBlocksNeeded } from './blocksNeeded.js';
+
+const level4QuestionsRaw = [
   {
     "id": "L4Q1",
     "levelId": "L4",
@@ -90,3 +92,5 @@ export const level4Questions = [
     "ans": "SELECT cl.classroom_id, cl.building, COUNT(DISTINCT sec.instructor_id) AS num_instructors, COUNT(DISTINCT c.department_code) AS num_departments FROM classroom cl JOIN section sec ON cl.classroom_id = sec.classroom_id JOIN course c ON sec.course_code = c.course_code GROUP BY cl.classroom_id, cl.building HAVING COUNT(DISTINCT sec.instructor_id) > 1 AND COUNT(DISTINCT c.department_code) > 1;"
   }
 ];
+
+export const level4Questions = withBlocksNeeded(level4QuestionsRaw);

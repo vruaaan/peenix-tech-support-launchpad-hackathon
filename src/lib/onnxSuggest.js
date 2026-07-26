@@ -1,4 +1,4 @@
-import * as ort from 'onnxruntime-web';
+import { getSavedSuggestMode, SUGGEST_MODES } from './suggestMode';
 
 const MODEL_CONFIG = {
   lstm: {
@@ -17,6 +17,29 @@ const MODEL_CONFIG = {
 const LSTM_CONFIDENCE_MARGIN = 0.1;
 const sessionPromises = new Map();
 let tokensPromise = null;
+let ortPromise = null;
+
+async function getOrt() {
+  if (!ortPromise) {
+    ortPromise = (async () => {
+      const globalOrt = globalThis?.ort;
+      if (globalOrt) return globalOrt;
+
+      try {
+        // Avoid Vite/Rollup static resolution when `onnxruntime-web` is not installed.
+        // This keeps the app running (sans suggestions) rather than failing at startup.
+        const importer = new Function('spec', 'return import(spec)');
+        return await importer('onnxruntime-web');
+      } catch (err) {
+        const msg = err?.message ?? String(err);
+        throw new Error(
+          `onnxruntime-web is not available. Run "npm install" to install dependencies, or bundle it via a global "ort" script.\n\nOriginal error: ${msg}`,
+        );
+      }
+    })();
+  }
+  return ortPromise;
+}
 
 function modelUrl(filename) {
   return new URL(`../models/${filename}`, import.meta.url).toString();
@@ -26,6 +49,7 @@ export function getSuggestSession(modelName = 'lstm') {
   const config = MODEL_CONFIG[modelName] ?? MODEL_CONFIG.lstm;
   if (!sessionPromises.has(modelName)) {
     sessionPromises.set(modelName, (async () => {
+      const ort = await getOrt();
       // The app expects a *single-file* ONNX (no external data .onnx.data) so it can run in onnxruntime-web.
       // Place models in src/models/, e.g. lstm.onnx and transformer.onnx.
       const url = modelUrl(config.filename);
@@ -274,7 +298,8 @@ function toInputIdsTensor({ prefixTokens, vocab, maxLen = 64, fixedLength = null
     : sliced;
   const data = BigInt64Array.from(padded.map((n) => BigInt(n)));
   return {
-    tensor: new ort.Tensor('int64', data, [1, padded.length]),
+    data,
+    dims: [1, padded.length],
     lastTokenIndex: Math.max(0, actualLength - 1),
   };
 }
@@ -287,6 +312,7 @@ function softmaxFromLogits(logits) {
 }
 
 async function runModelInference({ modelName, prefixTokens, vocab, complexity }) {
+  const ort = await getOrt();
   const session = await getSuggestSession(modelName);
   const { name: inputName, meta } = pickSingleInput(session);
 
@@ -310,12 +336,13 @@ async function runModelInference({ modelName, prefixTokens, vocab, complexity })
   }
 
   const fixedLength = getFixedSequenceLength(session);
-  const { tensor, lastTokenIndex } = toInputIdsTensor({
+  const { data, dims, lastTokenIndex } = toInputIdsTensor({
     prefixTokens,
     vocab,
     maxLen: MODEL_CONFIG[modelName]?.maxLen ?? MODEL_CONFIG.lstm.maxLen,
     fixedLength,
   });
+  const tensor = new ort.Tensor('int64', data, dims);
 
   const results = await session.run({ [effectiveInputName]: tensor });
   const logits = results?.logits ?? results?.[session.outputNames?.[0]];
@@ -381,17 +408,45 @@ function grammarValiditySummary(suggestions, sqlText, limit = 3) {
 }
 
 export async function runSuggestInference({ sqlText }) {
+  const mode = getSavedSuggestMode();
   const vocab = buildVocab(await getTokens());
   const prefixTokens = encodeSqlToTrainingTokens(sqlText);
   const complexity = analyzeSqlComplexity(sqlText, prefixTokens);
 
-  if (complexity.route === 'transformer') {
+  if (mode === SUGGEST_MODES.lowEffort) {
+    const out = await runModelInference({ modelName: 'lstm', prefixTokens, vocab, complexity });
+    out.debug = { ...out.debug, preferenceMode: mode, routedModel: 'lstm' };
+    return out;
+  }
+
+  if (mode === SUGGEST_MODES.highEffort) {
     try {
-      return await runModelInference({ modelName: 'transformer', prefixTokens, vocab, complexity });
+      const transformerOut = await runModelInference({ modelName: 'transformer', prefixTokens, vocab, complexity });
+      transformerOut.debug = { ...transformerOut.debug, preferenceMode: mode, routedModel: 'transformer' };
+      return transformerOut;
     } catch (err) {
       const out = await runModelInference({ modelName: 'lstm', prefixTokens, vocab, complexity });
       out.debug = {
         ...out.debug,
+        preferenceMode: mode,
+        routedModel: 'transformer',
+        model: 'lstm',
+        fallbackReason: err?.message ?? 'transformer unavailable',
+      };
+      return out;
+    }
+  }
+
+  if (complexity.route === 'transformer') {
+    try {
+      const out = await runModelInference({ modelName: 'transformer', prefixTokens, vocab, complexity });
+      out.debug = { ...out.debug, preferenceMode: mode };
+      return out;
+    } catch (err) {
+      const out = await runModelInference({ modelName: 'lstm', prefixTokens, vocab, complexity });
+      out.debug = {
+        ...out.debug,
+        preferenceMode: mode,
         routedModel: 'transformer',
         model: 'lstm',
         fallbackReason: err?.message ?? 'transformer unavailable',
@@ -411,13 +466,13 @@ export async function runSuggestInference({ sqlText }) {
   };
 
   if (confidence.confident) {
-    lstmOut.debug = { ...lstmOut.debug, confidence, routedModel: 'lstm' };
+    lstmOut.debug = { ...lstmOut.debug, preferenceMode: mode, confidence, routedModel: 'lstm' };
     return lstmOut;
   }
 
   const grammar = grammarValiditySummary(lstmOut.suggestions, sqlText, 3);
   if (!grammar.allInvalid) {
-    lstmOut.debug = { ...lstmOut.debug, confidence, grammar, routedModel: 'lstm' };
+    lstmOut.debug = { ...lstmOut.debug, preferenceMode: mode, confidence, grammar, routedModel: 'lstm' };
     return lstmOut;
   }
 
@@ -425,6 +480,7 @@ export async function runSuggestInference({ sqlText }) {
     const transformerOut = await runModelInference({ modelName: 'transformer', prefixTokens, vocab, complexity });
     transformerOut.debug = {
       ...transformerOut.debug,
+      preferenceMode: mode,
       confidence,
       grammar,
       routedModel: 'lstm',
@@ -435,6 +491,7 @@ export async function runSuggestInference({ sqlText }) {
   } catch (err) {
     lstmOut.debug = {
       ...lstmOut.debug,
+      preferenceMode: mode,
       confidence,
       grammar,
       routedModel: 'lstm',

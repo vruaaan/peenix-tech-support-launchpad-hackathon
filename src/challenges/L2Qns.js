@@ -1,4 +1,6 @@
-export const level2Questions = [
+import { withBlocksNeeded } from './blocksNeeded.js';
+
+const level2QuestionsRaw = [
   {
     "id": "L2Q1",
     "levelId": "L2",
@@ -190,3 +192,5 @@ export const level2Questions = [
     "ans": "SELECT * FROM cefest WHERE faculty NOT IN (SELECT faculty FROM cefest WHERE year = 1);"
   }
 ];
+
+export const level2Questions = withBlocksNeeded(level2QuestionsRaw);
