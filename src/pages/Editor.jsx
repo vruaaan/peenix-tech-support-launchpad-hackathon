@@ -344,13 +344,6 @@ export default function Editor() {
           <div className="bg-slate-900 px-4 py-2 border-b border-slate-800 shrink-0">
             <div className="flex items-center justify-between gap-3">
               <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">Query Results</span>
-              {suggestError ? (
-                <span className="text-[10px] font-bold uppercase tracking-widest text-rose-300">Suggest error</span>
-              ) : suggestResult ? (
-                <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-300">
-                  Suggest ready
-                </span>
-              ) : null}
             </div>
           </div>
           <div className="flex-1 flex items-center justify-center bg-slate-950 overflow-auto p-4">
@@ -361,21 +354,6 @@ export default function Editor() {
             ) : queryError ? (
               <div className="w-full h-full p-4 rounded-lg border border-red-900/40 bg-red-950/20 text-xs text-red-300 font-mono whitespace-pre-wrap overflow-auto">
                 {queryError}
-              </div>
-            ) : suggestError ? (
-              <div className="w-full h-full p-4 rounded-lg border border-rose-900/40 bg-rose-950/20 text-xs text-rose-300 font-mono whitespace-pre-wrap overflow-auto">
-                {suggestError}
-              </div>
-            ) : suggestResult ? (
-              <div className="w-full h-full p-4 rounded-lg border border-emerald-900/40 bg-emerald-950/10 text-xs text-emerald-200 font-mono whitespace-pre-wrap overflow-auto">
-                {JSON.stringify(
-                  {
-                    outputs: Object.keys(suggestResult.results ?? {}),
-                    debug: suggestResult.debug,
-                  },
-                  null,
-                  2,
-                )}
               </div>
             ) : resultRows.length === 0 ? (
               <div className="w-full h-full border-2 border-dashed border-slate-800 rounded-lg flex items-center justify-center text-slate-400 bg-slate-900/40">
