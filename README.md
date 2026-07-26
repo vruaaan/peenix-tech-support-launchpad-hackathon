@@ -41,7 +41,7 @@ npm run preview
 
 The block toolbox and SQL generator live in:
 - `src/components/BlockEditor.jsx`
-- `src/blocks/sqlBlocks.js`
+- `src/blocks/sqlBlocks.js` 
 
 As the workspace changes, the generator produces three outputs:
 
