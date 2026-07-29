@@ -1,45 +1,33 @@
 export const BLOCK_TOOLTIPS = {
-  sql_select: 'start a query, connect column blocks horizontally then connect FROM block below',
-  sql_from: 'link under SELECT, connect table name (or SUBQUERY) horizontally to choose the data source.',
-  sql_where:
-    'filter rows, connecting a condition (e.g. column + =/LIKE/IN/IS NULL), or combine with AND/OR horizonally',
-  sql_group_by: 'group rows by one or more columns, chain columns to make a list.',
-  sql_having: 'filter groups after GROUP BY, using aggregate conditions (e.g. COUNT(*) > 1).',
-  sql_order_by:
-    'order results, pluging in a column list or SORT items (column + ASC/DESC), sorts by ASC by default',
-  sql_limit:
-    'limit the number of returned rows, optionally plug in an OFFSET block to skip certain number of rows.',
-  sql_join:
-    'Choose a JOIN type, plug in a table (or SUBQUERY), then chain AS and ON to add alias + join condition.',
-  sql_subquery: 'wraps a query inside to generate a table. put a SELECT inside and plug this into FROM/JOIN.',
-  sql_distinct:
-    'remove duplicates for selected columns, or plug into an aggregate to make COUNT(DISTINCT column).',
-  sql_select_item:
-    'wrap any column or expression so it can be aliased with AS or chained with another selected item.',
-  sql_column_name:
-    'block to indicate column, chain another column after make a comma list, or chain a modifier (=, LIKE, IN, IS NULL) to start a condition',
-  sql_column_star: 'select all columns; chain another selected item after it when needed',
-  sql_table_name:
-    'block to indicate table name for FROM/JOIN, optionally chain AS (alias) and then ON (join condition).',
-  sql_alias:
-    'add an alias (AS name) for a table, subquery, column, or expression. Chain a column after this for another SELECT item, or ON after a JOIN table alias.',
-  sql_value: 'literal value for comparisons/LIKE/IN; chain another value after it to make a comma list',
-  sql_null_check: 'NULL check modifier (IS NULL / IS NOT NULL) to create conditions',
-  sql_ops: 'Operators, plug a VALUE, COLUMN, expression, or SUBQUERY into the socket.',
-  sql_like: 'LIKE/NOT LIKE for pattern matching, plug in a VALUE or SUBQUERY',
-  sql_between: 'range test, e.g. year BETWEEN 2 AND 4.',
-  sql_in: 'membership test against connected values, columns, or a subquery',
-  sql_exists: 'test whether a connected subquery returns rows.',
-  sql_bool_op:
-    'combine two conditions using AND / OR, can be chained with more AND/OR blocks to chain more conditions',
-  sql_agg_func:
-    'aggregate function like COUNT(col), COUNT(DISTINCT col), or AVG(col). Plug a column or star into the socket.',
-  sql_math_expr: 'chain math behind a column/expression. Add another math block or AS behind it when needed.',
-  sql_func_expr:
-    'single-argument function expression, e.g. ABS(x) or DATE(value). Wrap with ITEM to alias it.',
-  sql_sort_dir: 'sort direction modifier (ASC/DESC). Connect to the back of a column block.',
-  sql_offset: 'offset to chain horizontally with LIMIT, skippng N rows',
-  sql_on: 'join condition for a JOIN (e.g. table1.id = table2.id).',
+  sql_select: 'use SELECT to start a query, connect column blocks horizontally and connect FROM block below',
+  sql_from: 'connect FROM below SELECT, connect table name (or SUBQUERY) horizontally to choose the data source.',
+  sql_where: 'use WHERE to start a filtering condition such as COLUMN + =/LIKE/IN/IS NULL, or combine with AND/OR horizonally',
+  sql_group_by: 'use GROUP BY to group rows by one or more columns, chain columns to group by multiple columns',
+  sql_having: 'use HAVING to filter after GROUP BY, using aggregate conditions (e.g. COUNT(*) > 1).',
+  sql_order_by: 'use ORDER BY to sort results by a certain column, plugging in a column list and adding ASC/DESC to indicate direction. sorts by ASC by default',
+  sql_limit: 'use LIMIT to limit the number of returned rows, optionally plug in an OFFSET block to skip certain number of rows.',
+  sql_join: 'choose a JOIN type, plug in a table (or SUBQUERY), then chain AS and ON to add alias + join condition.',
+  sql_subquery: 'use subquery block to wrap a query inside to generate a table. start by putting a SELECT inside and plug this into FROM/JOIN.',
+  sql_distinct: 'use DISTINCT to remove duplicates for selected columns, or plug into an aggregate to make COUNT(DISTINCT column).',
+  sql_select_item: 'use util to wrap any column or expression so it can be aliased with AS or chained with another selected item.',
+  sql_column_name: 'use COLUMN block to indicate column, chain another column after to make a comma list, or chain a modifier (=, LIKE, IN, IS NULL) to start a condition',
+  sql_column_star: 'use * to select all columns',
+  sql_table_name: 'use TABLE block to indicate table name for FROM/JOIN, optionally chain AS (alias) and then ON (join condition).',
+  sql_alias: 'use AS to create an alias for a table, subquery, column, or expression. Chain a column after this for another SELECT item, or ON after a JOIN table alias.',
+  sql_value: 'use VALUE to type a value for comparisons/LIKE/IN; chain another value after it to make a comma list',
+  sql_null_check: 'use IS NULL/ IS NOT NULL to create null check conditions',
+  sql_ops: 'use operattors by creating a condition, plug a VALUE, COLUMN, expression, or SUBQUERY into the socket.',
+  sql_like: 'use LIKE/NOT LIKE for pattern matching, plug in a VALUE or SUBQUERY',
+  sql_between: 'use BETWEEN for a range test, e.g. year BETWEEN 2 AND 4.',
+  sql_in: 'use IN to conduct membership test against connected values, columns, or a subquery',
+  sql_exists: 'use EXISTS to test whether a connected subquery returns rows.',
+  sql_bool_op: 'use AND/OR to combine two conditions, can be chained with more AND/OR blocks to chain more conditions',
+  sql_agg_func:'use aggregate functions like COUNT(col), COUNT(DISTINCT col), or AVG(col). Plug a column or star into the socket.',
+  sql_math_expr: 'chain math functions behind a column/expression. Add another math block or AS behind it when needed.',
+  sql_func_expr: 'use DATE or ABS function expression, e.g. ABS(x) or DATE(value). Wrap with util to alias it.',
+  sql_sort_dir: 'use ASC/DESC to indicate sorting direction, connect to the back of a column block.',
+  sql_offset: 'use OFFSET horizontally with LIMIT, skippng N rows',
+  sql_on: 'use ON with JOIN to indicate a join condition (e.g. table1.id = table2.id).',
   sql_order_item: 'one ORDER BY item: plug in a column, then plug in ASC/DESC.',
 };
 
@@ -54,7 +42,7 @@ export const BLOCK_LABELS = {
   sql_join: 'JOIN',
   sql_subquery: 'SUBQUERY',
   sql_distinct: 'DISTINCT',
-  sql_select_item: 'ITEM',
+  sql_select_item: 'util',
   sql_column_name: 'COLUMN',
   sql_column_star: '*',
   sql_table_name: 'TABLE',
