@@ -279,4 +279,4 @@ Check that the model files exist under `src/models/` and are real ONNX binaries,
 
 ### Clear local app state
 
-Use **Settings > Data > Clear Cache** to remove saved Blockly workspaces, practice progress, and saved sandbox query metadata. Use **Sandbox delete mode** to remove uploaded databases from IndexedDB.
+Use **Settings > Data > Clear Cache** to remove saved Blockly workspaces, practice progress, and saved sandbox query metadata. Use **Sandbox delete mode** to remove uploaded databases from IndexedDB.~
